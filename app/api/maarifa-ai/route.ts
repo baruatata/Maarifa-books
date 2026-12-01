@@ -142,7 +142,7 @@ async function findBooks(question: string): Promise<BookResult[]> {
 
 function answerFromFaq(question: string, language?: "sw" | "en"): string | null {
   const q = normalize(question);
-  const en = /\b(how|what|where|buy|purchase|coupon|seller|sell|payment|pay|sample|free|account|help|support|guide|price|cost)\b/.test(q);
+  const en = language ? language === "en" : /\b(how|what|where|buy|purchase|coupon|seller|sell|payment|pay|sample|free|account|help|support|guide|price|cost)\b/.test(q);
   const has = (...terms: string[]) => terms.some((term) => q.includes(term));
 
   if (has("habari", "hello", "hi", "mambo", "shikamoo", "salama")) {
@@ -182,8 +182,8 @@ function answerFromFaq(question: string, language?: "sw" | "en"): string | null 
   return null;
 }
 
-function localFallback(question: string): string {
-  const en = /\b(the|how|what|where|when|why|can|please|hello|hi|buy|book|seller|coupon)\b/i.test(question);
+function localFallback(question: string, language?: "sw" | "en"): string {
+  const en = language ? language === "en" : /\b(the|how|what|where|when|why|can|please|hello|hi|buy|book|seller|coupon)\b/i.test(question);
   return en
     ? `I can help with buying books, coupon requests, seller applications and the usage guide. For a question about a specific account, book or payment, please contact human support on WhatsApp: https://wa.me/255717001506`
     : `Naweza kusaidia kuhusu ununuzi wa vitabu, maombi ya coupon, kujiunga kama muuzaji na mwongozo wa matumizi. Kwa swali kuhusu akaunti, kitabu au malipo maalum, wasiliana na mhudumu WhatsApp: https://wa.me/255717001506`;
@@ -222,7 +222,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Muundo wa ujumbe si sahihi." }, { status: 400 });
     }
     const text = item.text.trim();
-    if (!text || text.length > 1200) {
+    if (!text || (item.role === "user" && text.length > 1200) || (item.role === "model" && text.length > 5000)) {
       return NextResponse.json({ error: "Ujumbe wako uwe na herufi zisizozidi 1,200." }, { status: 400 });
     }
     messages.push({ role: item.role, text });
@@ -255,12 +255,12 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const faqAnswer = answerFromFaq(latestQuestion.text);
+  const faqAnswer = answerFromFaq(latestQuestion.text, requestedLanguage);
   if (faqAnswer) return NextResponse.json({ answer: faqAnswer, source: "faq" }, { headers: { "Cache-Control": "no-store" } });
 
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
-    return NextResponse.json({ answer: localFallback(latestQuestion.text), source: "faq-fallback" }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ answer: localFallback(latestQuestion.text, requestedLanguage), source: "faq-fallback" }, { headers: { "Cache-Control": "no-store" } });
   }
 
   const model = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
