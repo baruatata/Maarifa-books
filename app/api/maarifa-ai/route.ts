@@ -257,7 +257,7 @@ function answerFromFaq(question: string, language?: "sw" | "en"): string | null 
 
 function localFallback(question: string, language?: "sw" | "en"): string {
   const q = normalize(question);
-  const en = language ? language === "en" : /\b(the|how|what|where|when|why|can|please|hello|hi|buy|book|seller|coupon)\\b/i.test(q);
+  const en = language ? language === "en" : /\b(the|how|what|where|when|why|can|please|hello|hi|buy|book|seller|coupon)\b/i.test(q);
   if (/\b(nimekuelewa|nimeelewa|sawa|asante|ahsante|shukrani)\\b/.test(q)) {
     return en ? "You’re welcome. What else can I help you with?" : "Karibu. Kuna jambo jingine nikusaidie?";
   }
@@ -265,8 +265,8 @@ function localFallback(question: string, language?: "sw" | "en"): string {
     return en ? "Sorry for repeating myself. Please send the exact question again and I’ll focus on it." : "Samahani kwa kurudia. Tafadhali tuma swali lako tena ili nijibu moja kwa moja.";
   }
   return en
-    ? "I’m temporarily unable to generate a reliable answer. Please try again shortly, or contact our support team on WhatsApp: https://wa.me/255717001506"
-    : "Kwa sasa nimeshindwa kupata jibu sahihi. Tafadhali jaribu tena baada ya muda mfupi, au wasiliana na huduma kwa wateja WhatsApp: https://wa.me/255717001506";
+    ? "I’m temporarily unable to generate a reliable answer right now. Please try again shortly."
+    : "Kwa sasa nimeshindwa kupata jibu sahihi. Tafadhali jaribu tena baada ya muda mfupi.";
 }
 
 const requestCounts = new Map<string, { count: number; resetAt: number }>();
