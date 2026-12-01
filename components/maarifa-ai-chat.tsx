@@ -13,7 +13,7 @@ const suggestions = [
 ];
 
 export function MaarifaAIChat() {
-  const { en } = useLanguage();
+  const { en: siteEn } = useLanguage();\n  const [chatLanguage, setChatLanguage] = useState<"sw" | "en" | null>(null);\n  const en = chatLanguage ? chatLanguage === "en" : siteEn;
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -30,7 +30,7 @@ export function MaarifaAIChat() {
 
   const sendMessage = async (rawText: string) => {
     const text = rawText.trim();
-    if (!text || loading) return;
+    if (!text || loading || !chatLanguage) return;
     const nextMessages: ChatMessage[] = [...messages, { role: "user", text }];
     setMessages(nextMessages);
     setInput("");
@@ -41,7 +41,7 @@ export function MaarifaAIChat() {
       const response = await fetch("/api/maarifa-ai", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: nextMessages.slice(-10), language: en ? "en" : "sw" }),
+        body: JSON.stringify({ messages: nextMessages.slice(-10), language: chatLanguage }),
       });
       const data = await response.json();
       if (!response.ok || typeof data.answer !== "string") {
@@ -79,7 +79,7 @@ export function MaarifaAIChat() {
           </header>
 
           <div className="mai-messages" aria-live="polite">
-            <div className="mai-bubble mai-bot">{greeting}</div>
+            {!chatLanguage ? (\n              <div className="mai-language-prompt">\n                <div className="mai-bubble mai-bot">Karibu MaarifaBooks! Tafadhali chagua lugha ya mazungumzo yako:\n                <br /><strong>1. Kiswahili</strong>\n                <br /><strong>2. English</strong></div>\n                <div className="mai-language-options">\n                  <button type="button" onClick={() => setChatLanguage("sw")}>1 · Kiswahili</button>\n                  <button type="button" onClick={() => setChatLanguage("en")}>2 · English</button>\n                </div>\n              </div>\n            ) : (\n              <div className="mai-bubble mai-bot">{greeting}</div>\n            )}
             {messages.map((message, index) => (
               <div key={index} className={message.role === "user" ? "mai-bubble mai-user" : "mai-bubble mai-bot"}>
                 {message.text}
@@ -106,7 +106,7 @@ export function MaarifaAIChat() {
             ))}
             {loading && <div className="mai-bubble mai-bot mai-typing">{en ? "Thinking…" : "Nafikiri…"}</div>}
             {error && <div className="mai-error" role="alert">{error}</div>}
-            {messages.length === 0 && (
+            {chatLanguage && messages.length === 0 && (
               <div className="mai-suggestions">
                 {suggestions.map((item) => (
                   <button key={item.sw} type="button" onClick={() => void sendMessage(en ? item.en : item.sw)}>
@@ -124,14 +124,14 @@ export function MaarifaAIChat() {
               id="maarifa-ai-message"
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              placeholder={en ? "Write your question…" : "Andika swali lako…"}
+              placeholder={!chatLanguage ? "Chagua lugha kwanza…" : en ? "Write your question…" : "Andika swali lako…"}
               maxLength={1200}
               disabled={loading}
               autoComplete="off"
               autoCorrect="on"
               enterKeyHint="send"
             />
-            <button type="submit" disabled={loading || !input.trim()} aria-label={en ? "Send message" : "Tuma ujumbe"}>➤</button>
+            <button type="submit" disabled={loading || !chatLanguage || !input.trim()} aria-label={en ? "Send message" : "Tuma ujumbe"}>➤</button>
           </form>
           <a className="mai-whatsapp" href={`https://wa.me/255717001506?text=${encodeURIComponent(whatsappText)}`} target="_blank" rel="noopener noreferrer">
             {en ? "Need a person? Chat on WhatsApp" : "Unahitaji mhudumu? Tuandikie WhatsApp"} ↗
@@ -178,7 +178,7 @@ export function MaarifaAIChat() {
         .mai-book-details small{font-size:10px;color:#687386}
         .mai-book-details b{font-size:11px;color:#8a641e}
         .mai-error{padding:9px 11px;border:1px solid #f1caca;border-radius:10px;background:#fff3f3;color:#9a3030;font-size:12px;line-height:1.5}
-        .mai-suggestions{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin-top:2px}
+        .mai-language-prompt{display:flex;flex-direction:column;gap:9px}\n        .mai-language-options{display:flex;gap:8px;flex-wrap:wrap}\n        .mai-language-options button{min-height:40px;padding:8px 13px;border:1px solid #d7ad5a;border-radius:20px;background:#fff;color:#76551d;font-size:13px;font-weight:800;cursor:pointer}\n        .mai-suggestions{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin-top:2px}
         .mai-suggestions button{min-height:38px;padding:7px 11px;border:1px solid #d9c18f;border-radius:20px;background:#fff;color:#76551d;font-size:12px;text-align:left;cursor:pointer}
         .mai-form{display:flex;gap:8px;padding:11px;border-top:1px solid #e7e9ee;background:#fff}
         .mai-form input{flex:1;min-width:0;min-height:44px;padding:0 12px;border:1px solid #dce1e9;border-radius:10px;background:#fff;color:#172033;font-family:inherit;font-size:16px;line-height:1.3;appearance:none;-webkit-appearance:none}
