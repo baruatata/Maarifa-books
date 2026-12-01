@@ -93,7 +93,7 @@ export function MaarifaAIChat() {
   const sendMessage = async (rawText: string) => {
     const text = rawText.trim();
     if (!text || loading) return;
-    const uploadIntent = /(?:nataka|ningependa|naomba)\\s+(?:kuweka|kupakia|kuwasilisha)\\s+(?:kitabu|kitabu\\s+kipya)|(?:upload|submit)\\s+(?:a\\s+)?book/i.test(text);
+    const uploadIntent = /(?:nataka|ningependa|naomba)\s+(?:kuweka|kupakia|kuwasilisha)\s+(?:kitabu|kitabu\s+kipya)|(?:upload|submit)\s+(?:a\s+)?book/i.test(text);
     if (uploadIntent) {
       setMessages((current) => [...current, { role: "user", text }, { role: "model", text: "Sawa. Nitakuongoza kuwasilisha kitabu. Hakikisha umeingia kwa akaunti ya muuzaji iliyoidhinishwa." }]);
       setSellerUploadOpen(true);
