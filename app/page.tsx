@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { HomeHeroSlider } from "@/components/home-hero-slider";
+import { BooksCarousel } from "@/components/books-carousel";
 import { createClient } from "@/lib/supabase/server";
 import { LanguageText } from "@/components/language-provider";
 
@@ -76,7 +77,7 @@ export default async function Home({ searchParams }: HomeProps) {
             {(q || category) && <Link href="/"><LanguageText sw="Ona vitabu vyote" en="View all books" /></Link>}
           </div>
         ) : (
-          <div className="home-book-grid">
+          <BooksCarousel>
             {books.map((book, index) => (
               <Link href={`/kitabu/${book.id}`} className="home-book-card" key={book.id} aria-label={`Angalia maelezo ya ${book.title}`}>
                 {book.cover_path && covers.get(book.cover_path) ? (
@@ -91,7 +92,7 @@ export default async function Home({ searchParams }: HomeProps) {
                 </div>
               </Link>
             ))}
-          </div>
+          </BooksCarousel>
         )}
       </section>
 
