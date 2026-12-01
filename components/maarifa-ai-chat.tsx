@@ -11,22 +11,64 @@ const suggestions = [
   { sw: "Ninawezaje kuwa muuzaji?", en: "How can I become a seller?" },
 ];
 
+function renderInline(text: string, keyPrefix: string) {
+  return text.split(/(\\*\\*[^*]+\\*\\*|<https?:\\/\\/[^>]+>|https?:\\/\\/[^\\s<>]+)/g).filter(Boolean).map((part, index) => {
+    const cleanUrl = part.startsWith("<") && part.endsWith(">") ? part.slice(1, -1) : part;
+    if (/^https?:\\/\\//.test(cleanUrl)) {
+      return <a key={`${keyPrefix}-${index}`} href={cleanUrl} target="_blank" rel="noopener noreferrer">{cleanUrl}</a>;
+    }
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return <strong key={`${keyPrefix}-${index}`}>{part.slice(2, -2)}</strong>;
+    }
+    return <span key={`${keyPrefix}-${index}`}>{part}</span>;
+  });
+}
+
 function renderAssistantText(text: string) {
-  return text.split("\n").map((line, lineIndex, lines) => (
-    <span key={lineIndex}>
-      {line.split(/(\*\*[^*]+\*\*|<https?:\/\/[^>]+>|https?:\/\/[^\s<>]+)/g).filter(Boolean).map((part, index) => {
-        const cleanUrl = part.startsWith("<") && part.endsWith(">") ? part.slice(1, -1) : part;
-        if (/^https?:\/\//.test(cleanUrl)) {
-          return <a key={index} href={cleanUrl} target="_blank" rel="noopener noreferrer">{cleanUrl}</a>;
-        }
-        if (part.startsWith("**") && part.endsWith("**")) {
-          return <strong key={index}>{part.slice(2, -2)}</strong>;
-        }
-        return <span key={index}>{part}</span>;
-      })}
-      {lineIndex < lines.length - 1 && <br />}
-    </span>
-  ));
+  const lines = text.replace(/\\r/g, "").split("\\n");
+  const blocks: React.ReactNode[] = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i].trim();
+    if (!line) { i++; continue; }
+    if (/^---+$/.test(line) || /^\\*\\*\\*+$/.test(line)) {
+      blocks.push(<hr key={`hr-${i}`} />);
+      i++;
+      continue;
+    }
+    const heading = line.match(/^(#{1,3})\\s+(.+)$/);
+    if (heading) {
+      blocks.push(<strong className="mai-response-heading" key={`h-${i}`}>{renderInline(heading[2], `h-${i}`)}</strong>);
+      i++;
+      continue;
+    }
+    if (/^\\|/.test(line) && i + 1 < lines.length && /^\\|?\\s*:?-{2,}/.test(lines[i + 1].trim())) {
+      const rows: string[][] = [];
+      while (i < lines.length && /^\\|/.test(lines[i].trim())) {
+        const cells = lines[i].trim().replace(/^\\|/, "").replace(/\\|$/, "").split("|").map(cell => cell.trim());
+        if (!cells.every(cell => /^:?-{2,}:?$/.test(cell))) rows.push(cells);
+        i++;
+      }
+      blocks.push(<div className="mai-response-table" key={`table-${i}`}>{rows.map((row, ri) => <div className="mai-response-table-row" key={ri}>{row.map((cell, ci) => <span key={ci}>{renderInline(cell, `t-${ri}-${ci}`)}</span>)}</div>)}</div>);
+      continue;
+    }
+    if (/^[-*]\\s+/.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && /^\\s*[-*]\\s+/.test(lines[i])) items.push(lines[i++].replace(/^\\s*[-*]\\s+/, ""));
+      blocks.push(<ul key={`ul-${i}`}>{items.map((item, index) => <li key={index}>{renderInline(item, `ul-${i}-${index}`)}</li>)}</ul>);
+      continue;
+    }
+    if (/^\\d+[.)]\\s+/.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && /^\\s*\\d+[.)]\\s+/.test(lines[i])) items.push(lines[i++].replace(/^\\s*\\d+[.)]\\s+/, ""));
+      blocks.push(<ol key={`ol-${i}`}>{items.map((item, index) => <li key={index}>{renderInline(item, `ol-${i}-${index}`)}</li>)}</ol>);
+      continue;
+    }
+    const paragraph = [lines[i++]];
+    while (i < lines.length && lines[i].trim() && !/^(#{1,3}\\s+|---+$|\\*\\*\\*+$|[-*]\\s+|\\d+[.)]\\s+|\\|)/.test(lines[i].trim())) paragraph.push(lines[i++]);
+    blocks.push(<p key={`p-${i}`}>{paragraph.map((part, index) => <span key={index}>{renderInline(part, `p-${i}-${index}`)}{index < paragraph.length - 1 ? " " : ""}</span>)}</p>);
+  }
+  return <div className="mai-response">{blocks}</div>;
 }
 
 export function MaarifaAIChat() {
@@ -203,7 +245,7 @@ export function MaarifaAIChat() {
         .mai-heading i{width:7px;height:7px;border-radius:50%;background:#75d6a0}
         .mai-close{width:42px;height:42px;border:0;border-radius:50%;background:#ffffff14;color:#fff;font-size:27px;cursor:pointer}
         .mai-messages{display:flex;flex:1;flex-direction:column;gap:10px;overflow-y:auto;padding:15px;background:#f6f7fa}
-        .mai-bubble{max-width:88%;padding:11px 13px;border-radius:14px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+        .mai-bubble{max-width:88%;padding:11px 13px;border-radius:14px;font-size:13px;line-height:1.55;white-space:normal;overflow-wrap:anywhere}.mai-response p{margin:0 0 8px}.mai-response p:last-child{margin-bottom:0}.mai-response-heading{display:block;margin:5px 0 7px;font-size:14px}.mai-response ul,.mai-response ol{margin:4px 0 9px;padding-left:20px}.mai-response li{margin:3px 0}.mai-response hr{border:0;border-top:1px solid #e5e8ef;margin:8px 0}.mai-response-table{max-width:100%;overflow-x:auto;margin:8px 0}.mai-response-table-row{display:flex;border-bottom:1px solid #e5e8ef}.mai-response-table-row:first-child{font-weight:800;background:#f6f7fa}.mai-response-table-row span{flex:1;min-width:72px;padding:6px;font-size:11px}
         .mai-bot{align-self:flex-start;border:1px solid #e5e8ef;border-bottom-left-radius:4px;background:#fff;color:#25324a}
         .mai-user{align-self:flex-end;border-bottom-right-radius:4px;background:#12213b;color:#fff}
         .mai-typing{color:#7b8494;font-style:italic}
