@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, ReactNode, useMemo, useRef, useState } from "react";
+import { MaarifaAISellerUpload } from "@/components/maarifa-ai-seller-upload";
 
 type BookResult = { id: string; title: string; author_name: string | null; description: string | null; language: string; format: string; price_tzs: number; category: string | null; cover_url: string | null; url: string };
 type ChatMessage = { role: "user" | "model"; text: string; books?: BookResult[] };
@@ -79,6 +80,7 @@ export function MaarifaAIChat() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [sellerUploadOpen, setSellerUploadOpen] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   const greeting = useMemo(
@@ -91,6 +93,13 @@ export function MaarifaAIChat() {
   const sendMessage = async (rawText: string) => {
     const text = rawText.trim();
     if (!text || loading) return;
+    const uploadIntent = /(?:nataka|ningependa|naomba)\\s+(?:kuweka|kupakia|kuwasilisha)\\s+(?:kitabu|kitabu\\s+kipya)|(?:upload|submit)\\s+(?:a\\s+)?book/i.test(text);
+    if (uploadIntent) {
+      setMessages((current) => [...current, { role: "user", text }, { role: "model", text: "Sawa. Nitakuongoza kuwasilisha kitabu. Hakikisha umeingia kwa akaunti ya muuzaji iliyoidhinishwa." }]);
+      setSellerUploadOpen(true);
+      setInput(""); setError("");
+      return;
+    }
     const nextMessages: ChatMessage[] = [...messages, { role: "user", text }];
     setMessages(nextMessages);
     setInput("");
@@ -194,6 +203,7 @@ export function MaarifaAIChat() {
                 ))}
               </div>
             )}
+            {sellerUploadOpen && <MaarifaAISellerUpload onClose={() => setSellerUploadOpen(false)} onDone={() => { setMessages((current) => [...current, { role: "model", text: "Nimepokea taarifa zako. Kitabu kimewasilishwa kwa Admin kwa ukaguzi na hakitaonekana sokoni mpaka kiidhinishwe." }]); setSellerUploadOpen(false); }} />}
             <div ref={endRef} />
           </div>
 
@@ -257,6 +267,7 @@ export function MaarifaAIChat() {
         .mai-book-details strong{font-size:12px;line-height:1.35}
         .mai-book-details small{font-size:10px;color:#687386}
         .mai-book-details b{font-size:11px;color:#8a641e}
+        .mai-upload{width:100%;padding:12px;border:1px solid #d9c18f;border-radius:12px;background:#fff;color:#25324a;font-size:12px}.mai-upload-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.mai-upload-head button{border:0;background:transparent;color:#76551d;font-weight:800}.mai-upload>p{line-height:1.5}.mai-upload form{display:grid;gap:9px}.mai-upload label{display:grid;gap:5px;font-weight:700}.mai-upload input,.mai-upload select,.mai-upload textarea{width:100%;min-width:0;box-sizing:border-box;padding:9px;border:1px solid #dce1e9;border-radius:8px;background:#fff;color:#172033;font:inherit}.mai-upload input[type=file]{font-size:11px}.mai-upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mai-upload-hint{color:#687386;font-size:11px}.mai-upload-status{padding:8px;border-radius:8px;background:#eef8f1;color:#17613b}.mai-upload-error{padding:8px;border-radius:8px;background:#fff1f1;color:#9a3030}.mai-upload-submit{min-height:42px;padding:9px;border:0;border-radius:9px;background:#12213b;color:#fff;font-weight:800}.mai-upload-submit:disabled{opacity:.55}
         .mai-error{padding:9px 11px;border:1px solid #f1caca;border-radius:10px;background:#fff3f3;color:#9a3030;font-size:12px;line-height:1.5}
         .mai-suggestions{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin-top:2px}
         .mai-suggestions button{min-height:38px;padding:7px 11px;border:1px solid #d9c18f;border-radius:20px;background:#fff;color:#76551d;font-size:12px;text-align:left;cursor:pointer}
