@@ -1,0 +1,165 @@
+"use client";
+
+import { FormEvent, useMemo, useRef, useState } from "react";
+import { useLanguage } from "@/components/language-provider";
+
+type ChatMessage = { role: "user" | "model"; text: string };
+
+const suggestions = [
+  { sw: "Ninawezaje kununua kitabu?", en: "How do I buy a book?" },
+  { sw: "Ninaombaje coupon?", en: "How do I request a coupon?" },
+  { sw: "Ninawezaje kuwa muuzaji?", en: "How can I become a seller?" },
+];
+
+export function MaarifaAIChat() {
+  const { en } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const endRef = useRef<HTMLDivElement>(null);
+
+  const greeting = useMemo(
+    () => en
+      ? "Hello! I’m Maarifa AI. Ask me about books, buying, coupons, reading or becoming a seller."
+      : "Habari! Mimi ni Maarifa AI. Niulize kuhusu vitabu, ununuzi, coupon, kusoma au kujiunga kama muuzaji.",
+    [en]
+  );
+
+  const sendMessage = async (rawText: string) => {
+    const text = rawText.trim();
+    if (!text || loading) return;
+    const nextMessages: ChatMessage[] = [...messages, { role: "user", text }];
+    setMessages(nextMessages);
+    setInput("");
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await fetch("/api/maarifa-ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: nextMessages.slice(-10), language: en ? "en" : "sw" }),
+      });
+      const data = await response.json();
+      if (!response.ok || typeof data.answer !== "string") {
+        throw new Error(data.error || (en ? "The assistant is temporarily unavailable." : "Msaidizi hapatikani kwa sasa."));
+      }
+      setMessages((current) => [...current, { role: "model", text: data.answer }]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : (en ? "Please try again." : "Tafadhali jaribu tena."));
+    } finally {
+      setLoading(false);
+      window.setTimeout(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 50);
+    }
+  };
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void sendMessage(input);
+  };
+
+  const whatsappText = en
+    ? "Hello MaarifaBooks, I need help from customer support."
+    : "Habari MaarifaBooks, nahitaji msaada kutoka kwa huduma kwa wateja.";
+
+  return (
+    <div className="mai-root">
+      {open && (
+        <section className="mai-panel" aria-label={en ? "Maarifa AI chat" : "Mazungumzo na Maarifa AI"}>
+          <header className="mai-header">
+            <div className="mai-avatar" aria-hidden="true">📚</div>
+            <div className="mai-heading">
+              <strong>Maarifa AI</strong>
+              <span><i /> {en ? "Digital assistant" : "Msaidizi wa kidijitali"}</span>
+            </div>
+            <button className="mai-close" type="button" onClick={() => setOpen(false)} aria-label={en ? "Close chat" : "Funga mazungumzo"}>×</button>
+          </header>
+
+          <div className="mai-messages" aria-live="polite">
+            <div className="mai-bubble mai-bot">{greeting}</div>
+            {messages.map((message, index) => (
+              <div key={index} className={message.role === "user" ? "mai-bubble mai-user" : "mai-bubble mai-bot"}>
+                {message.text}
+              </div>
+            ))}
+            {loading && <div className="mai-bubble mai-bot mai-typing">{en ? "Thinking…" : "Nafikiri…"}</div>}
+            {error && <div className="mai-error" role="alert">{error}</div>}
+            {messages.length === 0 && (
+              <div className="mai-suggestions">
+                {suggestions.map((item) => (
+                  <button key={item.sw} type="button" onClick={() => void sendMessage(en ? item.en : item.sw)}>
+                    {en ? item.en : item.sw}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div ref={endRef} />
+          </div>
+
+          <form className="mai-form" onSubmit={submit}>
+            <label className="mai-sr-only" htmlFor="maarifa-ai-message">{en ? "Your message" : "Ujumbe wako"}</label>
+            <input
+              id="maarifa-ai-message"
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              placeholder={en ? "Write your question…" : "Andika swali lako…"}
+              maxLength={1200}
+              disabled={loading}
+            />
+            <button type="submit" disabled={loading || !input.trim()} aria-label={en ? "Send message" : "Tuma ujumbe"}>➤</button>
+          </form>
+          <a className="mai-whatsapp" href={`https://wa.me/255717001506?text=${encodeURIComponent(whatsappText)}`} target="_blank" rel="noopener noreferrer">
+            {en ? "Need a person? Chat on WhatsApp" : "Unahitaji mhudumu? Tuandikie WhatsApp"} ↗
+          </a>
+          <p className="mai-disclaimer">
+            {en ? "AI can make mistakes. Do not share passwords or OTPs." : "AI inaweza kukosea. Usitume nenosiri au OTP."}
+          </p>
+        </section>
+      )}
+
+      <button
+        type="button"
+        className="mai-launcher"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-label={open ? (en ? "Close Maarifa AI" : "Funga Maarifa AI") : (en ? "Ask Maarifa AI" : "Muulize Maarifa AI")}
+      >
+        {open ? <span aria-hidden="true">×</span> : <><span aria-hidden="true">✦</span><span>{en ? "Ask Maarifa AI" : "Muulize Maarifa AI"}</span></>}
+      </button>
+
+      <style jsx>{`
+        .mai-root{position:fixed;right:18px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:90;font-family:Ubuntu,Arial,sans-serif;color:#14213a}
+        .mai-launcher{display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:0 18px;border:1px solid #e3c27d;border-radius:999px;background:#12213b;color:#fff;font-size:14px;font-weight:800;box-shadow:0 8px 26px #0b152844;cursor:pointer}
+        .mai-launcher span:first-child{color:#e7c783;font-size:19px}
+        .mai-panel{position:absolute;right:0;bottom:64px;display:flex;flex-direction:column;width:min(370px,calc(100vw - 28px));height:min(570px,calc(100dvh - 175px));min-height:360px;overflow:hidden;border:1px solid #dce1e9;border-radius:18px;background:#fff;box-shadow:0 18px 60px #09152d35}
+        .mai-header{display:flex;align-items:center;gap:11px;padding:15px;background:#12213b;color:#fff}
+        .mai-avatar{display:grid;place-items:center;width:42px;height:42px;border:1px solid #d7ad5a88;border-radius:50%;background:#ffffff12;font-size:21px}
+        .mai-heading{display:grid;gap:4px;flex:1}
+        .mai-heading strong{font-size:15px}
+        .mai-heading span{display:flex;align-items:center;gap:6px;color:#d8dfeb;font-size:11px}
+        .mai-heading i{width:7px;height:7px;border-radius:50%;background:#75d6a0}
+        .mai-close{width:42px;height:42px;border:0;border-radius:50%;background:#ffffff14;color:#fff;font-size:27px;cursor:pointer}
+        .mai-messages{display:flex;flex:1;flex-direction:column;gap:10px;overflow-y:auto;padding:15px;background:#f6f7fa}
+        .mai-bubble{max-width:88%;padding:11px 13px;border-radius:14px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+        .mai-bot{align-self:flex-start;border:1px solid #e5e8ef;border-bottom-left-radius:4px;background:#fff;color:#25324a}
+        .mai-user{align-self:flex-end;border-bottom-right-radius:4px;background:#12213b;color:#fff}
+        .mai-typing{color:#7b8494;font-style:italic}
+        .mai-error{padding:9px 11px;border:1px solid #f1caca;border-radius:10px;background:#fff3f3;color:#9a3030;font-size:12px;line-height:1.5}
+        .mai-suggestions{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin-top:2px}
+        .mai-suggestions button{min-height:38px;padding:7px 11px;border:1px solid #d9c18f;border-radius:20px;background:#fff;color:#76551d;font-size:12px;text-align:left;cursor:pointer}
+        .mai-form{display:flex;gap:8px;padding:11px;border-top:1px solid #e7e9ee;background:#fff}
+        .mai-form input{flex:1;min-width:0;min-height:44px;padding:0 12px;border:1px solid #dce1e9;border-radius:10px;background:#fff;color:#172033;font:inherit;font-size:13px}
+        .mai-form input:focus{outline:2px solid #d7ad5a;outline-offset:1px}
+        .mai-form button{width:46px;min-width:46px;min-height:44px;border:0;border-radius:10px;background:#d7ad5a;color:#12213b;font-size:20px;font-weight:900;cursor:pointer}
+        .mai-form button:disabled{opacity:.45;cursor:not-allowed}
+        .mai-whatsapp{display:block;padding:10px 12px;background:#fff;color:#16734b!important;font-size:12px;font-weight:800;text-align:center}
+        .mai-disclaimer{margin:0;padding:0 10px 10px;background:#fff;color:#8790a0;font-size:10px;text-align:center}
+        .mai-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+        @media(max-width:480px){.mai-root{right:12px;bottom:calc(78px + env(safe-area-inset-bottom))}.mai-panel{right:0;bottom:62px;width:calc(100vw - 24px);height:min(570px,calc(100dvh - 145px))}.mai-launcher{min-height:50px;padding:0 15px}}
+        @media(prefers-reduced-motion:reduce){.mai-launcher,.mai-panel{scroll-behavior:auto}}
+      `}</style>
+    </div>
+  );
+}
