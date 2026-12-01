@@ -205,7 +205,7 @@ export async function POST(request: NextRequest) {
     for (const [key, value] of requestCounts) if (value.resetAt <= now) requestCounts.delete(key);
   }
 
-  let body: { messages?: ChatMessage[] };
+  let body: { messages?: ChatMessage[]; language?: "sw" | "en" };
   try {
     body = await request.json();
   } catch {
