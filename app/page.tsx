@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HomeHeroSlider } from "@/components/home-hero-slider";
+import { HomeSearchBar } from "@/components/home-hero-slider";
 import { BooksCarousel } from "@/components/books-carousel";
 import { createClient } from "@/lib/supabase/server";
 import { LanguageText } from "@/components/language-provider";
@@ -49,7 +49,7 @@ export default async function Home({ searchParams }: HomeProps) {
 
   return (
     <main className="home-shell">
-      <HomeHeroSlider q={q} category={category} />
+      <HomeSearchBar q={q} category={category} />
 
       <section className="home-section" id="vitabu">
         <div className="home-section-head">
