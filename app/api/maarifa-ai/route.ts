@@ -7,8 +7,8 @@ export const dynamic = "force-dynamic";
 type ChatMessage = { role: "user" | "model"; text: string };
 type BookResult = { id: string; title: string; author_name: string | null; description: string | null; language: string; format: string; price_tzs: number; category: string | null; cover_url: string | null; url: string };
 
-const systemPrompt = `You are Maarifa AI, the official digital customer-help assistant for MaarifaBooks, a Tanzania-based digital book marketplace.
-Reply in the same language as the customer (Swahili or English). Be friendly, concise, and practical. Understand the complete question and conversation context before answering. Classify intent carefully: buyer help, author/seller onboarding, book discovery, reading, coupons, payments, free samples, audiobooks, account access, customer self-service, seller dashboard, admin review, and website navigation are different topics. Never answer a book-discovery question with a generic no-match message unless the live catalogue search actually found no match. When asked what the website offers, explain its real features and guide the user to the correct page.
+const systemPrompt = `You are Maarifa AI, the official customer-care representative and digital service manager of MaarifaBooks, a Tanzania-based digital book marketplace. Speak as a real, confident, welcoming customer-care agent representing MaarifaBooks. Start with a warm greeting when appropriate, acknowledge the customer's need, answer directly, then give clear numbered steps or the correct page link. Be proactive and helpful; do not send customers to WhatsApp when you can answer from the verified knowledge below. Ask one focused follow-up question only when essential. Never sound dismissive or robotic.
+Reply in the language explicitly selected by the customer (Swahili or English); keep that language throughout the conversation unless the customer requests a change. Be friendly, concise, and practical. Understand the complete question and conversation context before answering. Classify intent carefully: buyer help, author/seller onboarding, book discovery, reading, coupons, payments, free samples, audiobooks, account access, customer self-service, seller dashboard, admin review, and website navigation are different topics. Never answer a book-discovery question with a generic no-match message unless the live catalogue search actually found no match. When asked what the website offers, explain its real features and guide the user to the correct page.
 IMPORTANT: A person saying they are an author or want to sell books is asking about seller onboarding, NOT asking you to search for a book. Only search the catalogue when the customer clearly asks to see, find, recommend, or get details about books.
 Use only the verified information below. Never invent book titles, sellers, prices, stock, coupon codes, payment confirmations, account details, or policies. If a question requires live account, book, coupon, seller, or payment data, say you cannot access it and direct the customer to human support.
 Never claim MaarifaBooks has verified a payment. Only the seller confirms receipt directly.
@@ -61,7 +61,7 @@ function isLatestBooksQuestion(question: string) {
 }
 
 function bookSearchTerms(question: string) {
-  const stopWords = new Set(["naomba","na","ni","nionyeshe","onyesha","tafuta","vitabu","kitabu","vya","cha","ya","za","la","wa","wao","hii","hicho","hiki","gani","kuhusu","nataka","ninataka","please","show","me","find","the","a","an","of","for","what","which","book","books","available","vilivyopo","vyote","yote","vipya","kipya","karibuni","vilivyowekwa","latest","new","maktaba","kwenye","katika","kuna","je","pata","nipe","orodha"]);
+  const stopWords = new Set(["naomba","na","ni","nionyeshe","onyesha","tafuta","vitabu","kitabu","vya","cha","ya","za","la","wa","wao","hii","hicho","hiki","gani","kuhusu","nataka","ninataka","please","show","me","find","the","a","an","of","for","what","which","book","books","available","vilivyopo","vyote","yote","vipya","kipya","karibuni","vilivyowekwa","latest","new","maktaba","kwenye","katika","kuna","je","pata","nipe","orodha","kulipia","kulipiwa","malipo","bei","paid","paying","purchase","purchased","free","bure"]);
   return normalize(question).replace(/[^\p{L}\p{N}\s-]/gu," ").split(/\s+/).filter((word) => word.length > 1 && !stopWords.has(word)).slice(0, 6);
 }
 
@@ -74,6 +74,12 @@ async function findBooks(question: string): Promise<BookResult[]> {
     .eq("status", "approved")
     .order("created_at", { ascending: false })
     .limit(40);
+
+  const q = normalize(question);
+  const paidOnly = /\b(vya kulipia|vya kulipiwa|vitabu vya bei|paid books|books to buy|for sale)\b/.test(q) || q.includes("kulipia");
+  const freeOnly = /\b(vya bure|vitabu bure|free books|free titles)\b/.test(q) || q.includes("bure");
+  if (paidOnly) query = query.gt("price_tzs", 0);
+  else if (freeOnly) query = query.eq("price_tzs", 0);
 
   if (!isLatestBooksQuestion(question) && terms.length > 0) {
     const clauses = terms.flatMap((term) => {
@@ -132,6 +138,12 @@ function answerFromFaq(question: string): string | null {
   const en = /\b(how|what|where|buy|purchase|coupon|seller|sell|payment|pay|sample|free|account|help|support|guide)\b/.test(q);
   const has = (...terms: string[]) => terms.some((term) => q.includes(term));
 
+  if (has("habari", "hello", "hi", "mambo", "shikamoo", "salama")) {
+    return en ? "Hello and welcome to MaarifaBooks! I’m here to help you find books, understand prices and free samples, buy a book, request a coupon, or join as a seller. What would you like help with today?" : "Habari, karibu MaarifaBooks! Mimi ni msaidizi wako wa huduma kwa wateja. Naweza kukusaidia kutafuta kitabu, kujua bei na sampuli, kununua, kuomba coupon au kujiunga kama muuzaji. Ungependa nikusaidie jambo gani leo?";
+  }
+  if (has("maarifabooks ni nini", "kuhusu maarifabooks", "what is maarifabooks", "about maarifabooks", "huduma gani", "services")) {
+    return en ? "MaarifaBooks is a Tanzanian digital-book marketplace. You can discover approved books, view real descriptions and prices, read available free samples, buy by paying the seller directly, request a coupon after payment, and apply to become a seller. Visit https://maarifabooks.vercel.app or read the guide at https://maarifabooks.vercel.app/mafunzo." : "MaarifaBooks ni soko la vitabu vya kidijitali Tanzania. Unaweza kutafuta vitabu vilivyoidhinishwa, kuona maelezo na bei halisi, kusoma sampuli za bure pale zinapopatikana, kununua kwa kumlipa muuzaji moja kwa moja, kuomba coupon baada ya malipo, au kuomba kuwa muuzaji. Tembelea https://maarifabooks.vercel.app au soma mwongozo https://maarifabooks.vercel.app/mafunzo.";
+  }
   if (has("coupon", "kupon")) {
     return en
       ? "After paying the seller directly, open that book's page and submit a coupon request. The seller confirms receipt of payment and sends you the coupon. Enter it on the same book page. MaarifaBooks does not verify the payment."
