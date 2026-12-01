@@ -8,7 +8,8 @@ type ChatMessage = { role: "user" | "model"; text: string };
 type BookResult = { id: string; title: string; author_name: string | null; format: string; price_tzs: number; category: string | null; cover_url: string | null; url: string };
 
 const systemPrompt = `You are Maarifa AI, the official digital customer-help assistant for MaarifaBooks, a Tanzania-based digital book marketplace.
-Reply in the same language as the customer (Swahili or English). Be friendly, concise, and practical.
+Reply in the same language as the customer (Swahili or English). Be friendly, concise, and practical. Understand the customer intent before answering: buyer help, author/seller onboarding, book discovery, coupons, payments, free samples, audiobooks, and website navigation are different topics.
+IMPORTANT: A person saying they are an author or want to sell books is asking about seller onboarding, NOT asking you to search for a book. Only search the catalogue when the customer clearly asks to see, find, recommend, or get details about books.
 Use only the verified information below. Never invent book titles, sellers, prices, stock, coupon codes, payment confirmations, account details, or policies. If a question requires live account, book, coupon, seller, or payment data, say you cannot access it and direct the customer to human support.
 Never claim MaarifaBooks has verified a payment. Only the seller confirms receipt directly.
 
@@ -17,7 +18,14 @@ VERIFIED INFORMATION:
 - Customers browse books and open a book page to see its description, price, and any available free sample.
 - For a paid book, contact the seller using the WhatsApp contact shown for that book and pay the seller directly using the seller's instructions. MaarifaBooks does not currently collect payment for the seller.
 - After paying, return to the relevant book page and submit a coupon request. The seller checks receipt of payment and sends the coupon. Enter the coupon on that book page to access the book.
-- To apply to sell books, visit https://maarifabooks.vercel.app/wauzaji. Applications are reviewed by MaarifaBooks.
+- To apply to sell books, visit https://maarifabooks.vercel.app/wauzaji. The applicant must sign in or register first.
+- The seller application asks for store name, a valid Tanzania WhatsApp number for receiving customer orders, store description, and acceptance of seller terms. Optional email-marketing consent is not required to apply.
+- MaarifaBooks reviews seller applications. Applicants should wait for approval. After approval, the seller signs in to the dashboard and uploads the book and its details. A submitted book appears in the marketplace only after administrator approval.
+- The current seller terms require truthful book information, rights to sell the book, an active WhatsApp number, confirming payment before issuing a coupon, issuing coupons only to buyers who paid, not reusing coupons, and supplying the promised book. MaarifaBooks may suspend accounts for fraud or rule violations.
+- Under the current arrangement, sellers receive 100% of their sales. Buyers pay sellers directly; MaarifaBooks does not collect the book payment.
+- Buyers can browse and read available samples without creating an account. The guide says a buyer does not need an account to browse or buy. Seller applications and dashboards require sign-in.
+- For buyers: open a book page to see its details, price and available free sample. For a paid book, contact the seller via WhatsApp, pay the seller directly, return to the book page, submit a coupon request with phone number and transaction reference (name optional), then enter the coupon after the seller confirms payment and sends it.
+- For audiobooks, the guide describes chapter-based audio, playback controls, speed options, and seller upload requirements. Sellers can upload MP3 or M4A chapters up to 100 MB each, up to 100 chapters, and mark a free preview chapter. Covers can be JPG, PNG or WebP up to 8 MB. The guide says paid audiobooks must have at least one free preview chapter.
 - Usage guide: https://maarifabooks.vercel.app/mafunzo
 - Help centre: https://maarifabooks.vercel.app/whatsapp
 - Human support WhatsApp: https://wa.me/255717001506
@@ -101,10 +109,10 @@ function answerFromFaq(question: string): string | null {
       ? "After paying the seller directly, open that book's page and submit a coupon request. The seller confirms receipt of payment and sends you the coupon. Enter it on the same book page. MaarifaBooks does not verify the payment."
       : "Baada ya kumlipa muuzaji moja kwa moja, fungua ukurasa wa kitabu husika na tuma ombi la coupon. Muuzaji akihakikisha amepokea malipo atakutumia coupon. Kisha iingize kwenye ukurasa huo wa kitabu. MaarifaBooks haithibitishi malipo hayo.";
   }
-  if (has("muuzaji", "wauzaji", "seller", "sell", "kuuza", "kujiunga kama")) {
+  if (has("mwandishi", "waandishi", "muuzaji", "wauzaji", "seller", "sell", "kuuza", "kujiunga kama", "nataka kuuza", "kuwasilisha kitabu", "kupakia kitabu")) {
     return en
-      ? "To apply as a seller, visit https://maarifabooks.vercel.app/wauzaji and submit the application. MaarifaBooks reviews applications before approval."
-      : "Kuomba kuwa muuzaji, tembelea https://maarifabooks.vercel.app/wauzaji kisha jaza fomu ya maombi. MaarifaBooks hukagua maombi kabla ya kutoa idhini.";
+      ? "Karibu kujiunga na wauzaji wa MaarifaBooks! 1) Sign in or register first. 2) Visit https://maarifabooks.vercel.app/wauzaji. 3) Enter your store name, Tanzania WhatsApp number for customer orders, and a short store description. 4) Accept the seller terms and submit your application. 5) Wait for the MaarifaBooks team to review and approve it. After approval, sign in to your seller dashboard to upload your book and its details. Your book will appear to customers after administrator approval. Sellers currently receive 100% of their sales; customers pay sellers directly."
+      : "Karibu kujiunga na wauzaji wa MaarifaBooks! Hatua za kufuata: 1) Ingia au jisajili kwanza. 2) Fungua https://maarifabooks.vercel.app/wauzaji. 3) Jaza jina la duka, namba yako ya WhatsApp ya Tanzania kwa ajili ya kupokea oda, na maelezo mafupi ya duka. 4) Kubali masharti ya muuzaji kisha tuma ombi. 5) Subiri timu ya MaarifaBooks ikague na kuidhinisha ombi lako. Baada ya kuidhinishwa, ingia kwenye dashibodi ya muuzaji kupakia kitabu na taarifa zake. Kitabu kitaonekana kwa wateja baada ya msimamizi kukiidhinisha. Kwa sasa muuzaji hupata 100% ya mauzo yake na mteja humlipa moja kwa moja.";
   }
   if (has("nunua", "kununua", "buy", "purchase", "bei", "malipo", "kulipa", "pay", "payment")) {
     return en
@@ -178,7 +186,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Ujumbe wa mwisho lazima uwe wa mteja." }, { status: 400 });
   }
 
-  // Answer common marketplace questions locally: no external AI request or API key required.
+  // Resolve help/service intent first. Seller questions may mention "vitabu" but must not trigger catalogue search.
+  const faqAnswer = answerFromFaq(latestQuestion.text);
+  if (faqAnswer) return NextResponse.json({ answer: faqAnswer, source: "faq" }, { headers: { "Cache-Control": "no-store" } });
+
+  // Search the live catalogue only when the customer is actually asking to discover books.
   if (isBookDiscoveryQuestion(latestQuestion.text)) {
     try {
       const books = await findBooks(latestQuestion.text);
@@ -191,9 +203,6 @@ export async function POST(request: NextRequest) {
       console.error("Maarifa AI catalogue lookup error", error);
     }
   }
-
-  const faqAnswer = answerFromFaq(latestQuestion.text);
-  if (faqAnswer) return NextResponse.json({ answer: faqAnswer, source: "faq" }, { headers: { "Cache-Control": "no-store" } });
 
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
