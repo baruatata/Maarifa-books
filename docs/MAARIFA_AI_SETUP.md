@@ -3,7 +3,7 @@
 ## Architecture
 - A floating bilingual (Swahili/English) customer-help chat widget.
 - A server-side Next.js route at `/api/maarifa-ai`.
-- Common questions (buying books, coupon requests, seller applications, free samples, and usage guide) are answered locally from verified FAQs. These replies do not call an AI provider and do not require an API key.
+- Common questions (buying books, coupon requests, author/seller onboarding, free samples, audiobook guidance, and usage guide) are answered locally from verified website content. Seller/service intent is checked before book discovery so an author asking to sell books is not mistakenly treated as a book search. These replies do not call an AI provider and do not require an API key.
 - Book-discovery questions query the live `books` table for approved books, newest first, and return signed cover-image URLs from the `book-files` storage bucket. The chat displays real cover images, title, author, price, and a link to each book page. Signed cover URLs expire after one hour.
 - Less common questions can use Groq through a server-side API key. If Groq is unavailable or not configured, the assistant falls back to a safe local answer and WhatsApp handoff.
 - Gemini is no longer used by this Preview implementation.
