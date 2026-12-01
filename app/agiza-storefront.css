@@ -136,3 +136,38 @@ body { background: var(--agiza-white) !important; color: var(--agiza-black) !imp
     max-height:2.9em!important;
   }
 }
+
+
+/* AGIZA-style storefront: remove the promotional hero completely; keep search directly under the header. */
+.home-search-area{
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+  padding:22px clamp(15px,4vw,48px)!important;
+  background:#f4f4f4!important;
+  border:0!important;
+}
+.home-search-area .book-search{
+  width:min(900px,100%)!important;
+  margin:0 auto!important;
+  padding:7px 8px 7px 16px!important;
+  background:#fff!important;
+  border:1px solid #d5d5d5!important;
+  border-radius:3px!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.06)!important;
+}
+.home-search-area .book-search button{
+  background:#ffb900!important;
+  color:#080808!important;
+  border-radius:2px!important;
+  font-weight:800!important;
+}
+.home-search-area .book-search>span{color:#333!important}
+.home-search-area .book-search input{color:#111!important}
+.home-section{padding-top:24px!important}
+@media(max-width:640px){
+  .home-search-area{padding:14px 12px!important}
+  .home-search-area .book-search{gap:6px!important;padding:5px 6px 5px 11px!important}
+  .home-search-area .book-search input{font-size:14px!important}
+  .home-search-area .book-search button{padding:0 13px!important}
+}
