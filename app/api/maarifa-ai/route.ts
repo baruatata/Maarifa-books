@@ -174,6 +174,15 @@ function answerFromFaq(question: string, language?: "sw" | "en"): string | null 
   const en = language ? language === "en" : /\b(how|what|where|buy|purchase|coupon|seller|sell|payment|pay|sample|free|account|help|support|guide|price|cost)\b/.test(q);
   const has = (...terms: string[]) => terms.some((term) => q.includes(term));
 
+  if (has("nimekuelewa", "nimeelewa", "sawa nimeelewa", "understood", "i understand", "got it")) {
+    return en ? "Great! Is there anything else you would like me to help you with?" : "Vizuri! Je, kuna jambo jingine ungependa nikusaidie?";
+  }
+  if (has("asante", "ahsante", "shukrani", "thank you", "thanks")) {
+    return en ? "You’re welcome! I’m here whenever you need help." : "Karibu sana! Nipo hapa kukusaidia wakati wowote.";
+  }
+  if (has("mbona warudia", "unarudia", "umerudia", "unarudia ujumbe", "repeat yourself", "repeating")) {
+    return en ? "Sorry for repeating that. I’ll answer your exact question instead. Please send it once more, and I’ll focus on it." : "Samahani kwa kurudia jibu lilelile. Nitazingatia swali lako moja kwa moja. Tafadhali liandike tena, nami nitajibu husika.";
+  }
   if (has("habari", "hello", "hi", "mambo", "shikamoo", "salama")) {
     return en ? "Hello and welcome to MaarifaBooks! I’m here to help you find books, understand prices and free samples, buy a book, request a coupon, or join as a seller. What would you like help with today?" : "Habari, karibu MaarifaBooks! Mimi ni msaidizi wako wa huduma kwa wateja. Naweza kukusaidia kutafuta kitabu, kujua bei na sampuli, kununua, kuomba coupon au kujiunga kama muuzaji. Ungependa nikusaidie jambo gani leo?";
   }
@@ -212,10 +221,17 @@ function answerFromFaq(question: string, language?: "sw" | "en"): string | null 
 }
 
 function localFallback(question: string, language?: "sw" | "en"): string {
-  const en = language ? language === "en" : /\b(the|how|what|where|when|why|can|please|hello|hi|buy|book|seller|coupon)\b/i.test(question);
+  const q = normalize(question);
+  const en = language ? language === "en" : /\\b(the|how|what|where|when|why|can|please|hello|hi|buy|book|seller|coupon)\\b/i.test(q);
+  if (/\\b(nimekuelewa|nimeelewa|sawa|asante|ahsante|shukrani)\\b/.test(q)) {
+    return en ? "You’re welcome. What else can I help you with?" : "Karibu. Kuna jambo jingine nikusaidie?";
+  }
+  if (/\\b(mbona warudia|unarudia|umerudia|repeat yourself|repeating)\\b/.test(q)) {
+    return en ? "Sorry for repeating myself. Please send the exact question again and I’ll focus on it." : "Samahani kwa kurudia. Tafadhali tuma swali lako tena ili nijibu moja kwa moja.";
+  }
   return en
-    ? `I can help with buying books, coupon requests, seller applications and the usage guide. For a question about a specific account, book or payment, please contact human support on WhatsApp: https://wa.me/255717001506`
-    : `Naweza kusaidia kuhusu ununuzi wa vitabu, maombi ya coupon, kujiunga kama muuzaji na mwongozo wa matumizi. Kwa swali kuhusu akaunti, kitabu au malipo maalum, wasiliana na mhudumu WhatsApp: https://wa.me/255717001506`;
+    ? "I’m temporarily unable to generate a reliable answer. Please try again shortly, or contact our support team on WhatsApp: https://wa.me/255717001506"
+    : "Kwa sasa nimeshindwa kupata jibu sahihi. Tafadhali jaribu tena baada ya muda mfupi, au wasiliana na huduma kwa wateja WhatsApp: https://wa.me/255717001506";
 }
 
 const requestCounts = new Map<string, { count: number; resetAt: number }>();
