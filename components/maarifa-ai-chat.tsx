@@ -193,6 +193,7 @@ export function MaarifaAIChat() {
         .mai-root{position:fixed;right:18px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:90;font-family:Ubuntu,Arial,sans-serif;color:#14213a}
         .mai-launcher{display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:0 18px;border:1px solid #e3c27d;border-radius:999px;background:#12213b;color:#fff;font-size:14px;font-weight:800;box-shadow:0 8px 26px #0b152844;cursor:pointer}
         .mai-launcher span:first-child{color:#e7c783;font-size:19px}
+        .mai-launcher[aria-expanded="true"]{visibility:hidden;pointer-events:none}
         .mai-panel{position:absolute;right:0;bottom:64px;display:flex;flex-direction:column;width:min(370px,calc(100vw - 28px));height:min(570px,calc(100dvh - 175px));min-height:360px;overflow:hidden;border:1px solid #dce1e9;border-radius:18px;background:#fff;box-shadow:0 18px 60px #09152d35}
         .mai-header{display:flex;align-items:center;gap:11px;padding:15px;background:#12213b;color:#fff}
         .mai-avatar{display:grid;place-items:center;width:42px;height:42px;border:1px solid #d7ad5a88;border-radius:50%;background:#ffffff12;font-size:21px}
@@ -225,7 +226,7 @@ export function MaarifaAIChat() {
         .mai-whatsapp{display:block;padding:10px 12px;background:#fff;color:#16734b!important;font-size:12px;font-weight:800;text-align:center}
         .mai-disclaimer{margin:0;padding:0 10px 10px;background:#fff;color:#8790a0;font-size:10px;text-align:center}
         .mai-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-        @media(max-width:480px){.mai-root{right:12px;bottom:calc(78px + env(safe-area-inset-bottom))}.mai-panel{right:0;bottom:62px;width:calc(100vw - 24px);height:min(570px,calc(100dvh - 145px))}.mai-launcher{min-height:50px;padding:0 15px}}
+        @media(max-width:480px){.mai-root{right:12px;bottom:calc(78px + env(safe-area-inset-bottom))}.mai-panel{right:0;bottom:62px;width:calc(100vw - 24px);height:min(570px,calc(100dvh - 145px))}.mai-launcher{min-height:50px;padding:0 15px};transform:translateX(-76px)}
         @media(prefers-reduced-motion:reduce){.mai-launcher,.mai-panel{scroll-behavior:auto}}
       `}</style>
     </div>
