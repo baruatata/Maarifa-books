@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useRef, useState } from "react";
+import { FormEvent, ReactNode, useMemo, useRef, useState } from "react";
 
 type BookResult = { id: string; title: string; author_name: string | null; description: string | null; language: string; format: string; price_tzs: number; category: string | null; cover_url: string | null; url: string };
 type ChatMessage = { role: "user" | "model"; text: string; books?: BookResult[] };
@@ -26,7 +26,7 @@ function renderInline(text: string, keyPrefix: string) {
 
 function renderAssistantText(text: string) {
   const lines = text.replace(/\r/g, "").split("\n");
-  const blocks: React.ReactNode[] = [];
+  const blocks: ReactNode[] = [];
   let i = 0;
   while (i < lines.length) {
     const line = lines[i].trim();
