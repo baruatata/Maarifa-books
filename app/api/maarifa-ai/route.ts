@@ -112,6 +112,7 @@ async function findBooks(question: string): Promise<BookResult[]> {
     return [];
   }
   let books = data ?? [];
+  let usedAlternatives = false;
   // If a title/author phrase has no exact match, offer real alternatives
   // from the same paid/free segment instead of claiming the catalogue is empty.
   if (books.length === 0 && !isLatestBooksQuestion(question) && terms.length > 0) {
@@ -124,9 +125,12 @@ async function findBooks(question: string): Promise<BookResult[]> {
     if (paidOnly) alternatives = alternatives.gt("price_tzs", 0);
     else if (freeOnly) alternatives = alternatives.eq("price_tzs", 0);
     const fallback = await alternatives;
-    if (!fallback.error) books = fallback.data ?? [];
+    if (!fallback.error) {
+      books = fallback.data ?? [];
+      usedAlternatives = books.length > 0;
+    }
   }
-  if (!isLatestBooksQuestion(question) && terms.length > 0) {
+  if (!usedAlternatives && !isLatestBooksQuestion(question) && terms.length > 0) {
     const score = (book: (typeof books)[number]) => {
       const title = normalize(book.title);
       const author = normalize(book.author_name ?? "");
