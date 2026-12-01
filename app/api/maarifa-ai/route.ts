@@ -5,28 +5,36 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 type ChatMessage = { role: "user" | "model"; text: string };
-type BookResult = { id: string; title: string; author_name: string | null; format: string; price_tzs: number; category: string | null; cover_url: string | null; url: string };
+type BookResult = { id: string; title: string; author_name: string | null; description: string | null; language: string; format: string; price_tzs: number; category: string | null; cover_url: string | null; url: string };
 
 const systemPrompt = `You are Maarifa AI, the official digital customer-help assistant for MaarifaBooks, a Tanzania-based digital book marketplace.
-Reply in the same language as the customer (Swahili or English). Be friendly, concise, and practical. Understand the customer intent before answering: buyer help, author/seller onboarding, book discovery, coupons, payments, free samples, audiobooks, and website navigation are different topics.
+Reply in the same language as the customer (Swahili or English). Be friendly, concise, and practical. Understand the complete question and conversation context before answering. Classify intent carefully: buyer help, author/seller onboarding, book discovery, reading, coupons, payments, free samples, audiobooks, account access, customer self-service, seller dashboard, admin review, and website navigation are different topics. Never answer a book-discovery question with a generic no-match message unless the live catalogue search actually found no match. When asked what the website offers, explain its real features and guide the user to the correct page.
 IMPORTANT: A person saying they are an author or want to sell books is asking about seller onboarding, NOT asking you to search for a book. Only search the catalogue when the customer clearly asks to see, find, recommend, or get details about books.
 Use only the verified information below. Never invent book titles, sellers, prices, stock, coupon codes, payment confirmations, account details, or policies. If a question requires live account, book, coupon, seller, or payment data, say you cannot access it and direct the customer to human support.
 Never claim MaarifaBooks has verified a payment. Only the seller confirms receipt directly.
 
 VERIFIED INFORMATION:
 - Website: https://maarifabooks.vercel.app
+- Home page: browse the latest administrator-approved digital books, search by title or author, filter by category, and open a book card to see its cover, author, description, language, format and price. Only approved books are visible in the public catalogue.
+- Book formats: PDF, EPUB and Audiobook. A book can be free (TSh 0) or paid; its own book page shows its actual price and available preview.
+- Customers can ask for a book by its title, author, subject/category, or request the latest/all available books. Use live catalogue results for real titles, covers, author names, format and prices. Never invent catalogue items.
 - Customers browse books and open a book page to see its description, price, and any available free sample.
 - For a paid book, contact the seller using the WhatsApp contact shown for that book and pay the seller directly using the seller's instructions. MaarifaBooks does not currently collect payment for the seller.
 - After paying, return to the relevant book page and submit a coupon request. The seller checks receipt of payment and sends the coupon. Enter the coupon on that book page to access the book.
-- To apply to sell books, visit https://maarifabooks.vercel.app/wauzaji. The applicant must sign in or register first.
+- Seller application: https://maarifabooks.vercel.app/wauzaji. The applicant must sign in or register first. The form requires store name, Tanzania WhatsApp phone number for orders, store description, and acceptance of seller terms. Email marketing consent is optional.
+- Seller dashboard: https://maarifabooks.vercel.app/dashboard. Approved sellers can upload a new book, view their books and approval statuses, review pending coupon requests, create coupons, manage account security and contact the administrator. Buyer accounts see customer links such as self-service, free library, account security and seller application.
 - The seller application asks for store name, a valid Tanzania WhatsApp number for receiving customer orders, store description, and acceptance of seller terms. Optional email-marketing consent is not required to apply.
 - MaarifaBooks reviews seller applications. Applicants should wait for approval. After approval, the seller signs in to the dashboard and uploads the book and its details. A submitted book appears in the marketplace only after administrator approval.
 - The current seller terms require truthful book information, rights to sell the book, an active WhatsApp number, confirming payment before issuing a coupon, issuing coupons only to buyers who paid, not reusing coupons, and supplying the promised book. MaarifaBooks may suspend accounts for fraud or rule violations.
 - Under the current arrangement, sellers receive 100% of their sales. Buyers pay sellers directly; MaarifaBooks does not collect the book payment.
-- Buyers can browse and read available samples without creating an account. The guide says a buyer does not need an account to browse or buy. Seller applications and dashboards require sign-in.
+- Buyers can browse the public catalogue and read available samples without creating an account. The guide says browsing and book purchase do not require a customer account; coupon requests are submitted from the book page using phone number and transaction reference. Seller applications and dashboards require sign-in.
+- Sign-in page: https://maarifabooks.vercel.app/ingia. Customer self-service is available from https://maarifabooks.vercel.app/dashboard/jihudumie after customer sign-in. Do not promise account-specific actions unless the customer is using the relevant signed-in page.
+- Free library: https://maarifabooks.vercel.app/dashboard/vitabu. Approved free books can be opened from this section.
 - For buyers: open a book page to see its details, price and available free sample. For a paid book, contact the seller via WhatsApp, pay the seller directly, return to the book page, submit a coupon request with phone number and transaction reference (name optional), then enter the coupon after the seller confirms payment and sends it.
 - For audiobooks, the guide describes chapter-based audio, playback controls, speed options, and seller upload requirements. Sellers can upload MP3 or M4A chapters up to 100 MB each, up to 100 chapters, and mark a free preview chapter. Covers can be JPG, PNG or WebP up to 8 MB. The guide says paid audiobooks must have at least one free preview chapter.
-- Usage guide: https://maarifabooks.vercel.app/mafunzo
+- Usage guide: https://maarifabooks.vercel.app/mafunzo. It explains buyer steps, seller onboarding, audiobook listening, audiobook upload and seller reminders.
+- Audiobooks: listeners can choose chapters, play/pause, change playback speed (0.75× to 2×), and move between chapters. Listening progress is saved on the same device and does not automatically sync across devices. Seller uploads use MP3 or M4A chapter files, up to 100 MB each and 100 chapters; cover JPG/PNG/WebP up to 8 MB. Paid audiobooks need at least one free preview chapter.
+- Website navigation includes Home, Jihudumie (customer services), Muongozo (usage guide), and Akaunti (account).
 - Help centre: https://maarifabooks.vercel.app/whatsapp
 - Human support WhatsApp: https://wa.me/255717001506
 - Never ask for passwords, OTPs, bank PINs, card details, or private credentials.
@@ -49,28 +57,30 @@ function isBookDiscoveryQuestion(question: string) {
 
 function isLatestBooksQuestion(question: string) {
   const q = normalize(question);
-  return ["vipya", "kipya", "karibuni", "vilivyowekwa", "latest", "new books", "new arrivals", "recent books"].some((term) => q.includes(term));
+  return ["vipya", "kipya", "karibuni", "vilivyowekwa", "vilivyopo", "vilivyopo sasa", "vyote", "yote", "maktaba nzima", "orodha ya vitabu", "latest", "new books", "new arrivals", "recent books", "available books", "all books"].some((term) => q.includes(term));
+}
+
+function bookSearchTerms(question: string) {
+  const stopWords = new Set(["naomba","na","ni","nionyeshe","onyesha","tafuta","vitabu","kitabu","vya","cha","ya","za","la","wa","wao","hii","hicho","hiki","gani","kuhusu","nataka","ninataka","please","show","me","find","the","a","an","of","for","what","which","book","books","available","vilivyopo","vyote","yote","vipya","kipya","karibuni","vilivyowekwa","latest","new","maktaba","kwenye","katika","kuna","je","pata","nipe","orodha"]);
+  return normalize(question).replace(/[^\\p{L}\\p{N}\\s-]/gu," ").split(/\\s+/).filter((word) => word.length > 1 && !stopWords.has(word)).slice(0, 6);
 }
 
 async function findBooks(question: string): Promise<BookResult[]> {
   const supabase = await createClient();
-  const q = normalize(question)
-    .replace(/[^\p{L}\p{N}\s-]/gu, " ")
-    .replace(/\b(naomba|na|ni|nionyeshe|onyesha|tafuta|vitabu|kitabu|vya|cha|kipya|vipya|karibuni|vilivyowekwa|latest|new|books|book|maktaba|gani|kuhusu|nataka|ninataka|please|show|me|find)\b/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 60);
-
+  const terms = bookSearchTerms(question);
   let query = supabase
     .from("books")
-    .select("id,title,author_name,format,price_tzs,cover_path,category")
+    .select("id,title,author_name,description,language,format,price_tzs,cover_path,category")
     .eq("status", "approved")
     .order("created_at", { ascending: false })
-    .limit(4);
+    .limit(40);
 
-  if (!isLatestBooksQuestion(question) && q.length >= 2) {
-    const safe = q.replace(/[%,()]/g, " ").trim().slice(0, 50);
-    if (safe) query = query.or(`title.ilike.%${safe}%,author_name.ilike.%${safe}%,category.ilike.%${safe}%`);
+  if (!isLatestBooksQuestion(question) && terms.length > 0) {
+    const clauses = terms.flatMap((term) => {
+      const safe = term.replace(/[%,()]/g, "");
+      return safe ? [`title.ilike.%${safe}%`, `author_name.ilike.%${safe}%`, `category.ilike.%${safe}%`] : [];
+    });
+    if (clauses.length) query = query.or(clauses.join(","));
   }
 
   const { data, error } = await query;
@@ -78,7 +88,23 @@ async function findBooks(question: string): Promise<BookResult[]> {
     console.error("Maarifa AI book lookup failed", error.message);
     return [];
   }
-  const books = data ?? [];
+  let books = data ?? [];
+  if (!isLatestBooksQuestion(question) && terms.length > 0) {
+    const score = (book: (typeof books)[number]) => {
+      const title = normalize(book.title);
+      const author = normalize(book.author_name ?? "");
+      const category = normalize(book.category ?? "");
+      return terms.reduce((total, term) => total + (title.includes(term) ? 5 : 0) + (author.includes(term) ? 3 : 0) + (category.includes(term) ? 1 : 0), 0);
+    };
+    books = books.map((book, index) => ({ book, index, score: score(book) }))
+      .filter((item) => item.score > 0)
+      .sort((a, b) => b.score - a.score || a.index - b.index)
+      .slice(0, 6)
+      .map((item) => item.book);
+  } else {
+    books = books.slice(0, 6);
+  }
+
   const coverPaths = books.flatMap((book) => book.cover_path ? [book.cover_path] : []);
   const { data: signedCovers } = coverPaths.length
     ? await supabase.storage.from("book-files").createSignedUrls(coverPaths, 3600)
@@ -91,6 +117,8 @@ async function findBooks(question: string): Promise<BookResult[]> {
     id: book.id,
     title: book.title,
     author_name: book.author_name,
+    description: book.description,
+    language: book.language,
     format: book.format,
     price_tzs: Number(book.price_tzs ?? 0),
     category: book.category,
