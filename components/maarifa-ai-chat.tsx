@@ -3,7 +3,8 @@
 import { FormEvent, useMemo, useRef, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
 
-type ChatMessage = { role: "user" | "model"; text: string };
+type BookResult = { id: string; title: string; author_name: string | null; format: string; price_tzs: number; category: string | null; cover_url: string | null; url: string };
+type ChatMessage = { role: "user" | "model"; text: string; books?: BookResult[] };
 
 const suggestions = [
   { sw: "Ninawezaje kununua kitabu?", en: "How do I buy a book?" },
@@ -46,7 +47,7 @@ export function MaarifaAIChat() {
       if (!response.ok || typeof data.answer !== "string") {
         throw new Error(data.error || (en ? "The assistant is temporarily unavailable." : "Msaidizi hapatikani kwa sasa."));
       }
-      setMessages((current) => [...current, { role: "model", text: data.answer }]);
+      setMessages((current) => [...current, { role: "model", text: data.answer, books: Array.isArray(data.books) ? data.books : undefined }]);
     } catch (err) {
       setError(err instanceof Error ? err.message : (en ? "Please try again." : "Tafadhali jaribu tena."));
     } finally {
@@ -82,6 +83,25 @@ export function MaarifaAIChat() {
             {messages.map((message, index) => (
               <div key={index} className={message.role === "user" ? "mai-bubble mai-user" : "mai-bubble mai-bot"}>
                 {message.text}
+                {message.books && message.books.length > 0 && (
+                  <div className="mai-book-list">
+                    {message.books.map((book) => (
+                      <a className="mai-book-card" href={book.url} key={book.id}>
+                        {book.cover_url ? (
+                          <img src={book.cover_url} alt={`Jalada la ${book.title}`} loading="lazy" />
+                        ) : (
+                          <div className="mai-book-placeholder">📚</div>
+                        )}
+                        <span className="mai-book-details">
+                          <strong>{book.title}</strong>
+                          <small>{book.author_name || (en ? "Author not specified" : "Mwandishi hajatajwa")}</small>
+                          <b>{book.price_tzs > 0 ? "TSh " + new Intl.NumberFormat("sw-TZ").format(book.price_tzs) : (en ? "FREE" : "BURE")}</b>
+                          <small>{en ? "Open book" : "Fungua kitabu"} ↗</small>
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
             {loading && <div className="mai-bubble mai-bot mai-typing">{en ? "Thinking…" : "Nafikiri…"}</div>}
@@ -149,6 +169,14 @@ export function MaarifaAIChat() {
         .mai-bot{align-self:flex-start;border:1px solid #e5e8ef;border-bottom-left-radius:4px;background:#fff;color:#25324a}
         .mai-user{align-self:flex-end;border-bottom-right-radius:4px;background:#12213b;color:#fff}
         .mai-typing{color:#7b8494;font-style:italic}
+        .mai-book-list{display:grid;gap:9px;margin-top:10px;width:100%}
+        .mai-book-card{display:flex;gap:10px;align-items:stretch;padding:8px;border:1px solid #e3e7ee;border-radius:11px;background:#fff;color:#1b2940!important;text-decoration:none!important}
+        .mai-book-card img,.mai-book-placeholder{width:66px;height:88px;flex:0 0 66px;object-fit:cover;border-radius:6px;background:#edf0f5}
+        .mai-book-placeholder{display:grid;place-items:center;font-size:25px}
+        .mai-book-details{display:flex;min-width:0;flex:1;flex-direction:column;gap:4px;justify-content:center}
+        .mai-book-details strong{font-size:12px;line-height:1.35}
+        .mai-book-details small{font-size:10px;color:#687386}
+        .mai-book-details b{font-size:11px;color:#8a641e}
         .mai-error{padding:9px 11px;border:1px solid #f1caca;border-radius:10px;background:#fff3f3;color:#9a3030;font-size:12px;line-height:1.5}
         .mai-suggestions{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin-top:2px}
         .mai-suggestions button{min-height:38px;padding:7px 11px;border:1px solid #d9c18f;border-radius:20px;background:#fff;color:#76551d;font-size:12px;text-align:left;cursor:pointer}
