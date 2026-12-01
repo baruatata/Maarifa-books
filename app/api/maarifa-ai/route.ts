@@ -140,7 +140,7 @@ async function findBooks(question: string): Promise<BookResult[]> {
   }));
 }
 
-function answerFromFaq(question: string): string | null {
+function answerFromFaq(question: string, language?: "sw" | "en"): string | null {
   const q = normalize(question);
   const en = /\b(how|what|where|buy|purchase|coupon|seller|sell|payment|pay|sample|free|account|help|support|guide|price|cost)\b/.test(q);
   const has = (...terms: string[]) => terms.some((term) => q.includes(term));
@@ -158,8 +158,8 @@ function answerFromFaq(question: string): string | null {
   }
   if (has("mwandishi", "waandishi", "muuzaji", "wauzaji", "seller", "sell", "kuuza", "kujiunga kama", "nataka kuuza", "kuwasilisha kitabu", "kupakia kitabu")) {
     return en
-      ? "Karibu kujiunga na wauzaji wa MaarifaBooks! 1) Sign in or register first. 2) Visit https://maarifabooks.vercel.app/wauzaji. 3) Enter your store name, Tanzania WhatsApp number for customer orders, and a short store description. 4) Accept the seller terms and submit your application. 5) Wait for the MaarifaBooks team to review and approve it. After approval, sign in to your seller dashboard to upload your book and its details. Your book will appear to customers after administrator approval. Sellers currently receive 100% of their sales; customers pay sellers directly."
-      : "Karibu kujiunga na wauzaji wa MaarifaBooks! Hatua za kufuata: 1) Ingia au jisajili kwanza. 2) Fungua https://maarifabooks.vercel.app/wauzaji. 3) Jaza jina la duka, namba yako ya WhatsApp ya Tanzania kwa ajili ya kupokea oda, na maelezo mafupi ya duka. 4) Kubali masharti ya muuzaji kisha tuma ombi. 5) Subiri timu ya MaarifaBooks ikague na kuidhinisha ombi lako. Baada ya kuidhinishwa, ingia kwenye dashibodi ya muuzaji kupakia kitabu na taarifa zake. Kitabu kitaonekana kwa wateja baada ya msimamizi kukiidhinisha. Kwa sasa muuzaji hupata 100% ya mauzo yake na mteja humlipa moja kwa moja.";
+      ? "Welcome! To sell your book on MaarifaBooks: 1) Sign in or create an account. 2) Open https://maarifabooks.vercel.app/wauzaji. 3) Enter your store name, Tanzanian WhatsApp number and store description. 4) Accept the seller terms and submit your application. 5) Wait for approval. Once approved, use your dashboard to upload your book. It becomes visible after administrator approval. Sellers currently receive 100% of their sales; buyers pay sellers directly."
+      : "Karibu! Unaweza kuuza kitabu chako MaarifaBooks kwa hatua hizi: 1) Ingia au jisajili. 2) Fungua https://maarifabooks.vercel.app/wauzaji. 3) Jaza jina la duka, namba ya WhatsApp ya Tanzania na maelezo ya duka. 4) Kubali masharti kisha tuma ombi. 5) Subiri timu ikague na kuidhinisha ombi lako. Ukikubaliwa, ingia kwenye dashibodi kupakia kitabu. Kitabu kitaonekana sokoni baada ya msimamizi kukiidhinisha. Kwa sasa unapata 100% ya mauzo; mnunuzi anakulipa moja kwa moja.";
   }
   if (has("nunua", "kununua", "buy", "purchase", "bei", "malipo", "kulipa", "pay", "payment")) {
     return en
@@ -223,7 +223,7 @@ export async function POST(request: NextRequest) {
     }
     const text = item.text.trim();
     if (!text || text.length > 1200) {
-      return NextResponse.json({ error: "Kila ujumbe uwe na herufi 1 hadi 1,200." }, { status: 400 });
+      return NextResponse.json({ error: "Ujumbe wako uwe na herufi zisizozidi 1,200." }, { status: 400 });
     }
     messages.push({ role: item.role, text });
   }
@@ -236,7 +236,7 @@ export async function POST(request: NextRequest) {
 
   // Seller onboarding is a service request, not a catalogue search, even when it mentions books.
   if (isSellerServiceQuestion(latestQuestion.text)) {
-    const faqAnswer = answerFromFaq(latestQuestion.text);
+    const faqAnswer = answerFromFaq(latestQuestion.text, requestedLanguage);
     if (faqAnswer) return NextResponse.json({ answer: faqAnswer, source: "faq" }, { headers: { "Cache-Control": "no-store" } });
   }
 
