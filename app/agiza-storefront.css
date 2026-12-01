@@ -88,3 +88,51 @@ body { background: var(--agiza-white) !important; color: var(--agiza-black) !imp
 @media (prefers-reduced-motion: reduce) {
   .agiza-books-carousel { scroll-behavior: auto !important; }
 }
+
+
+/* Keep every rotating hero message at the same height, even when copy is longer. */
+.home-hero .hero-slider{
+  height:270px!important;
+  min-height:270px!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+.home-hero .hero-message{
+  width:min(760px,100%)!important;
+  min-height:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+.home-hero .hero-message h1{
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2!important;
+  overflow:hidden!important;
+  min-height:2.26em!important;
+  max-height:2.26em!important;
+}
+.home-hero .hero-description{
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2!important;
+  overflow:hidden!important;
+  min-height:3em!important;
+  max-height:3em!important;
+}
+@media(max-width:640px){
+  .home-hero .hero-slider{
+    height:238px!important;
+    min-height:238px!important;
+    padding:20px 16px 16px!important;
+  }
+  .home-hero .hero-message h1{
+    min-height:2.3em!important;
+    max-height:2.3em!important;
+  }
+  .home-hero .hero-description{
+    min-height:2.9em!important;
+    max-height:2.9em!important;
+  }
+}
