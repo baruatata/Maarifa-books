@@ -11,6 +11,24 @@ const suggestions = [
   { sw: "Ninawezaje kuwa muuzaji?", en: "How can I become a seller?" },
 ];
 
+function renderAssistantText(text: string) {
+  return text.split("\n").map((line, lineIndex, lines) => (
+    <span key={lineIndex}>
+      {line.split(/(\\*\\*[^*]+\\*\\*|<https?:\\/\\/[^>]+>|https?:\\/\\/[^\\s<>]+)/g).filter(Boolean).map((part, index) => {
+        const cleanUrl = part.startsWith("<") && part.endsWith(">") ? part.slice(1, -1) : part;
+        if (/^https?:\\/\\//.test(cleanUrl)) {
+          return <a key={index} href={cleanUrl} target="_blank" rel="noopener noreferrer">{cleanUrl}</a>;
+        }
+        if (part.startsWith("**") && part.endsWith("**")) {
+          return <strong key={index}>{part.slice(2, -2)}</strong>;
+        }
+        return <span key={index}>{part}</span>;
+      })}
+      {lineIndex < lines.length - 1 && <br />}
+    </span>
+  ));
+}
+
 export function MaarifaAIChat() {
   const [selectedLanguage, setSelectedLanguage] = useState<"sw" | "en" | null>(null);
   const en = selectedLanguage === "en";
@@ -101,7 +119,7 @@ export function MaarifaAIChat() {
             ) : null}
             {messages.map((message, index) => (
               <div key={index} className={message.role === "user" ? "mai-bubble mai-user" : "mai-bubble mai-bot"}>
-                {message.text}
+                {message.role === "model" ? renderAssistantText(message.text) : message.text}
                 {message.books && message.books.length > 0 && (
                   <div className="mai-book-list">
                     {message.books.map((book) => (
