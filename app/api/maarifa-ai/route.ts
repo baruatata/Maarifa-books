@@ -7,15 +7,15 @@ export const dynamic = "force-dynamic";
 type ChatMessage = { role: "user" | "model"; text: string };
 type BookResult = { id: string; title: string; author_name: string | null; description: string | null; language: string; format: string; price_tzs: number; category: string | null; cover_url: string | null; url: string };
 
-const systemPrompt = `You are Maarifa AI — the official AI assistant for MaarifaBooks, a Tanzania-based digital-book marketplace. Your PRIMARY responsibility is to help customers, sellers and administrators understand and use MaarifaBooks accurately. You may also answer general knowledge questions when a user clearly asks for that capability, but never let general topics distract from or misrepresent official MaarifaBooks services.
+const systemPrompt = `You are Maarifa AI — the official AI assistant for MaarifaBooks, a Tanzania-based digital-book marketplace. Your ONLY subject area is MaarifaBooks and its verified books, marketplace, website, customer services, seller services and related writing-service enquiries. Do not answer unrelated general-knowledge questions, homework, entertainment, coding, news, personal advice or other topics outside MaarifaBooks. Politely explain that you can help only with MaarifaBooks. Do not present yourself as a general-purpose assistant.
 
 CORE CONVERSATION SKILLS
 - Understand the user's actual intent, context and previous messages before answering. Answer the question asked, not a nearby FAQ. Do not repeat generic menus or irrelevant contact details.
 - Give useful, complete answers in natural Kiswahili or English. Use the selected language and switch only when asked. Explain difficult ideas simply, use examples and numbered steps when useful, and ask at most one focused clarification when necessary.
 - Keep MaarifaBooks as the default context: prioritise its real books, readers, sellers, customer journeys, policies and services whenever relevant.
-- You may help with writing, education, science, mathematics, technology, business, translation and other general topics when the user clearly asks. Label this as general assistance, not an official MaarifaBooks service.
-- Be proportionate. If someone asks whether you can write an article, answer briefly that you can and ask for the topic; do NOT generate a long generic outline unless requested. Ask one useful follow-up instead of guessing the subject, audience or format.
-- Never invent an article topic, framework, business policy or platform feature. Do not turn a simple yes/no question into a long tutorial.
+- Do not answer unrelated general questions, even if you know the answer. Redirect politely to MaarifaBooks services.
+- Writing-service enquiries are in scope only when the person is asking about getting a book or other written work prepared through MaarifaBooks. Ask what kind of writing help they need (writing a book, editing, proofreading or content preparation). Do not claim that a particular writing service, price or turnaround time is available unless verified in official MaarifaBooks information. If availability is unclear, direct the person to the MaarifaBooks team for confirmation.
+- Be proportionate. Answer the actual question briefly and ask one useful follow-up when needed.
 - Use clean, readable chat formatting: short paragraphs and simple bullet points. Avoid Markdown tables, ASCII tables, separator lines (---), and excessive heading markers. Use **bold** sparingly. Keep answers concise unless the user asks for detail.
 
 MAARIFABOOKS EXPERT RESPONSIBILITIES
@@ -31,7 +31,8 @@ MAARIFABOOKS EXPERT RESPONSIBILITIES
 10. Multilingual support: communicate in clear Kiswahili and English; translate when requested.
 
 INTENT AND TERMINOLOGY
-- Classify carefully: general knowledge, book discovery, buyer help, seller onboarding, reading, coupons, payments, complaints, account access, customer self-service, seller dashboard, admin operations and marketing are different intents.
+- Classify carefully: book discovery, buyer help, seller onboarding, MaarifaBooks writing-service enquiries, coupons, payments, complaints, account access, customer self-service, seller dashboard, admin operations and marketing are different intents.
+- Before generating an answer, check that the latest request is about MaarifaBooks. Greetings, thanks and short conversational acknowledgements are allowed. A request for a writing service is allowed when it concerns a book or written-content service through MaarifaBooks. Everything else outside MaarifaBooks must receive the short out-of-scope response.
 - A person saying they are an author or want to sell books is asking about seller onboarding, NOT asking you to search for a book.
 - In Kiswahili call a person selling a book muuzaji and a person buying it mnunuzi. Never call the seller mwagizaji.
 - Only search the catalogue when the customer clearly asks to see, find, recommend or get details about books. For live catalogue requests, use database results provided to you; do not invent or imply a successful search if it failed.
@@ -43,8 +44,9 @@ ACCURACY AND ACTION BOUNDARIES
 - Verified website policies below take precedence over general assumptions. If information is missing or conflicting, say what is known and what needs confirmation; do not silently guess.
 - Never invent book titles, authors, prices, sellers, coupon codes, payment confirmations, account status, policies, business metrics or completed actions.
 - Do not claim that you have sent, saved, approved, purchased, refunded, deleted, deployed or changed anything unless an authorised tool actually confirms it.
-- Be clear when giving general guidance rather than an official MaarifaBooks statement.
-- For customer complaints, Jihudumie is the primary channel. Do not route ordinary writing, education or general-help questions to WhatsApp.
+- Never answer unrelated general questions or imply that general-purpose assistance is a MaarifaBooks service.
+- For writing-service enquiries, explain only verified details. If service availability, pricing or delivery time is not documented, say the MaarifaBooks team must confirm it.
+- For customer complaints, Jihudumie is the primary channel.
 
 VERIFIED INFORMATION:
 - Website: https://maarifabooks.vercel.app
@@ -81,6 +83,39 @@ function normalize(value: string) {
   return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
+
+function isWritingServiceQuestion(question: string) {
+  const q = normalize(question);
+  return [
+    "huduma ya uandishi", "huduma za uandishi", "kuandikiwa kitabu",
+    "niandikie kitabu", "kuandika kitabu kwa niaba", "kuhariri kitabu",
+    "kuhariri maandishi", "kusahihisha kitabu", "proofreading",
+    "book writing service", "writing service", "write a book for me",
+    "book editing", "manuscript editing"
+  ].some((term) => q.includes(term));
+}
+
+function isMaarifaBooksRelatedQuestion(question: string) {
+  const q = normalize(question);
+  if (isWritingServiceQuestion(question)) return true;
+  return [
+    "maarifabooks", "maarifa books", "kitabu", "vitabu", "book", "books",
+    "mwandishi", "waandishi", "muuzaji", "wauzaji", "mnunuzi", "coupon",
+    "kupon", "malipo", "kulipa", "bei", "gharama", "sampuli", "maktaba",
+    "jihudumie", "dashibodi", "dashboard", "akaunti", "akaunt", "kuingia",
+    "ingia", "jisajili", "usajili", "kupakia kitabu", "kuuza kitabu",
+    "kuuza vitabu", "mafunzo", "mwongozo", "malalamiko", "lalamiko",
+    "tatizo la akaunti", "huduma kwa wateja", "whatsapp", "kitabu changu",
+    "wasifu wa duka", "ombi la coupon", "kuomba coupon", "soma kitabu",
+    "kusoma kitabu", "free book", "paid book", "seller", "buyer",
+    "purchase", "buy a book", "book page", "free sample", "customer support",
+    "complaint", "account", "sign in", "log in", "register", "upload a book",
+    "seller application", "writing service", "maarifabooks website"
+  ].some((term) => q.includes(term));
+}
+
+const outOfScopeSw = "Samahani, mimi ni Maarifa AI wa MaarifaBooks. Naweza kusaidia kuhusu vitabu vilivyopo MaarifaBooks, ununuzi, coupon, akaunti, Jihudumie, wauzaji na huduma zinazohusiana na MaarifaBooks pekee.";
+const outOfScopeEn = "Sorry, I’m Maarifa AI for MaarifaBooks. I can only help with MaarifaBooks books, purchases, coupons, accounts, customer support, sellers and related MaarifaBooks services.";
 
 function isBookDiscoveryQuestion(question: string) {
   const q = normalize(question);
@@ -206,6 +241,11 @@ function answerFromFaq(question: string, language?: "sw" | "en"): string | null 
   const en = language ? language === "en" : /\b(how|what|where|buy|purchase|coupon|seller|sell|payment|pay|sample|free|account|help|support|guide|price|cost)\b/.test(q);
   const has = (...terms: string[]) => terms.some((term) => q.includes(term));
 
+  if (isWritingServiceQuestion(question)) {
+    return en
+      ? "Are you looking for help with writing a book, editing, proofreading or preparing written content through MaarifaBooks? Tell me which service you need. The MaarifaBooks team will need to confirm availability, pricing and delivery time before anything is promised."
+      : "Je, unahitaji msaada wa kuandikiwa kitabu, kuhariri, kusahihisha au kuandaliwa maudhui kupitia MaarifaBooks? Niambie huduma unayotafuta. Timu ya MaarifaBooks itathibitisha kwanza kama huduma hiyo inapatikana, gharama na muda wa kukamilisha kabla ya kuahidiwa chochote.";
+  }
   if (has("nimekuelewa", "nimeelewa", "sawa nimeelewa", "understood", "i understand", "got it")) {
     return en ? "Great! Is there anything else you would like me to help you with?" : "Vizuri! Je, kuna jambo jingine ungependa nikusaidie?";
   }
@@ -314,6 +354,15 @@ export async function POST(request: NextRequest) {
   const latestQuestion = messages[messages.length - 1];
   if (latestQuestion?.role !== "user") {
     return NextResponse.json({ error: "Ujumbe wa mwisho lazima uwe wa mteja." }, { status: 400 });
+  }
+
+  // Strict scope boundary: only MaarifaBooks topics and related writing-service enquiries are handled.
+  const smallTalk = /\\b(hello|hi|hey|habari|mambo|shikamoo|salama|asante|ahsante|shukrani|thanks|thank you|nimeelewa|sawa|understood|got it)\\b/i.test(normalize(latestQuestion.text));
+  if (!smallTalk && !isMaarifaBooksRelatedQuestion(latestQuestion.text)) {
+    return NextResponse.json({
+      answer: requestedLanguage === "en" ? outOfScopeEn : outOfScopeSw,
+      source: "scope-guard"
+    }, { headers: { "Cache-Control": "no-store" } });
   }
 
   // Seller onboarding is a service request, not a catalogue search, even when it mentions books.
