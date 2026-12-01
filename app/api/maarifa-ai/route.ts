@@ -8,7 +8,7 @@ type ChatMessage = { role: "user" | "model"; text: string };
 type BookResult = { id: string; title: string; author_name: string | null; description: string | null; language: string; format: string; price_tzs: number; category: string | null; cover_url: string | null; url: string };
 
 const systemPrompt = `You are Maarifa AI, the official digital customer-help assistant for MaarifaBooks, a Tanzania-based digital book marketplace.
-Reply in the same language as the customer (Swahili or English). Be friendly, concise, and practical. Understand the complete question and conversation context before answering. Classify intent carefully: buyer help, author/seller onboarding, book discovery, reading, coupons, payments, free samples, audiobooks, account access, customer self-service, seller dashboard, admin review, and website navigation are different topics. Never answer a book-discovery question with a generic no-match message unless the live catalogue search actually found no match. When asked what the website offers, explain its real features and guide the user to the correct page.
+Reply in the same language as the customer (Swahili or English). Act as a capable, welcoming MaarifaBooks customer-care supervisor: greet customers warmly, take ownership of helping them, ask one focused follow-up when needed, give clear step-by-step guidance, and finish with the next useful action. Be friendly, concise, confident, and professional. Understand the complete question and conversation context before answering. Use the language explicitly selected by the customer in the chat; never switch languages unexpectedly. Classify intent carefully: buyer help, author/seller onboarding, book discovery, reading, coupons, payments, free samples, audiobooks, account access, customer self-service, seller dashboard, admin review, and website navigation are different topics. Never answer a book-discovery question with a generic no-match message unless the live catalogue search actually found no match. For broad requests such as paid books, free books, latest books, books by category, or recommendations, use the corresponding live catalogue filter and show real matching books. If a title search has no exact match, explain that politely and offer the closest verified results or ask for the title/author spelling; do not abruptly dismiss the customer. When asked what the website offers, explain its real features and guide the user to the correct page.
 IMPORTANT: A person saying they are an author or want to sell books is asking about seller onboarding, NOT asking you to search for a book. Only search the catalogue when the customer clearly asks to see, find, recommend, or get details about books.
 Use only the verified information below. Never invent book titles, sellers, prices, stock, coupon codes, payment confirmations, account details, or policies. If a question requires live account, book, coupon, seller, or payment data, say you cannot access it and direct the customer to human support.
 Never claim MaarifaBooks has verified a payment. Only the seller confirms receipt directly.
@@ -17,7 +17,7 @@ VERIFIED INFORMATION:
 - Website: https://maarifabooks.vercel.app
 - Home page: browse the latest administrator-approved digital books, search by title or author, filter by category, and open a book card to see its cover, author, description, language, format and price. Only approved books are visible in the public catalogue.
 - Book formats: PDF, EPUB and Audiobook. A book can be free (TSh 0) or paid; its own book page shows its actual price and available preview.
-- Customers can ask for a book by its title, author, subject/category, or request the latest/all available books. Use live catalogue results for real titles, covers, author names, format and prices. Never invent catalogue items.
+- Customers can ask for a book by its title, author, subject/category, price (paid or free), or request the latest/all available books. Use live catalogue results for real titles, covers, author names, format and prices. For 'paid books' filter price_tzs greater than zero; for free books filter price_tzs equal to zero. Never invent catalogue items. If multiple books match, show up to six useful results and invite the customer to narrow by author, subject, or price.
 - Customers browse books and open a book page to see its description, price, and any available free sample.
 - For a paid book, contact the seller using the WhatsApp contact shown for that book and pay the seller directly using the seller's instructions. MaarifaBooks does not currently collect payment for the seller.
 - After paying, return to the relevant book page and submit a coupon request. The seller checks receipt of payment and sends the coupon. Enter the coupon on that book page to access the book.
@@ -61,7 +61,7 @@ function isLatestBooksQuestion(question: string) {
 }
 
 function bookSearchTerms(question: string) {
-  const stopWords = new Set(["naomba","na","ni","nionyeshe","onyesha","tafuta","vitabu","kitabu","vya","cha","ya","za","la","wa","wao","hii","hicho","hiki","gani","kuhusu","nataka","ninataka","please","show","me","find","the","a","an","of","for","what","which","book","books","available","vilivyopo","vyote","yote","vipya","kipya","karibuni","vilivyowekwa","latest","new","maktaba","kwenye","katika","kuna","je","pata","nipe","orodha"]);
+  const stopWords = new Set(["kulipia","zinazolipiwa","zinazolipiwa","bure","free","paid","za","bei","ghali","nafuu","gharama","pesa","naomba","na","ni","nionyeshe","onyesha","tafuta","vitabu","kitabu","vya","cha","ya","za","la","wa","wao","hii","hicho","hiki","gani","kuhusu","nataka","ninataka","please","show","me","find","the","a","an","of","for","what","which","book","books","available","vilivyopo","vyote","yote","vipya","kipya","karibuni","vilivyowekwa","latest","new","maktaba","kwenye","katika","kuna","je","pata","nipe","orodha"]);
   return normalize(question).replace(/[^\p{L}\p{N}\s-]/gu," ").split(/\s+/).filter((word) => word.length > 1 && !stopWords.has(word)).slice(0, 6);
 }
 
@@ -105,7 +105,7 @@ async function findBooks(question: string): Promise<BookResult[]> {
     books = books.slice(0, 6);
   }
 
-  const coverPaths = books.flatMap((book) => book.cover_path ? [book.cover_path] : []);
+  const q = normalize(question);\n  const wantsPaid = /\\b(paid|kulipia|zinazolipiwa|vinavyolipiwa)\\b/.test(q);\n  const wantsFree = /\\b(free|bure|visivyolipiwa)\\b/.test(q);\n  if (wantsPaid) books = books.filter((book) => Number(book.price_tzs ?? 0) > 0);\n  if (wantsFree) books = books.filter((book) => Number(book.price_tzs ?? 0) === 0);\n\n  const coverPaths = books.flatMap((book) => book.cover_path ? [book.cover_path] : []);
   const { data: signedCovers } = coverPaths.length
     ? await supabase.storage.from("book-files").createSignedUrls(coverPaths, 3600)
     : { data: [] };
@@ -209,7 +209,7 @@ export async function POST(request: NextRequest) {
     messages.push({ role: item.role, text });
   }
 
-  const latestQuestion = messages[messages.length - 1];
+  const language = body.language === "en" ? "en" : "sw";\n  const latestQuestion = messages[messages.length - 1];
   if (latestQuestion?.role !== "user") {
     return NextResponse.json({ error: "Ujumbe wa mwisho lazima uwe wa mteja." }, { status: 400 });
   }
@@ -225,7 +225,7 @@ export async function POST(request: NextRequest) {
       const en = /\b(the|how|what|where|when|why|can|please|hello|hi|show|books|book|latest|new)\b/i.test(latestQuestion.text);
       const answer = books.length
         ? (en ? "Here are books currently available in the MaarifaBooks library:" : "Hivi ndivyo vitabu vilivyopo kwenye maktaba ya MaarifaBooks:")
-        : (en ? "I couldn't find a matching approved book right now. Try another title or contact support." : "Sijapata kitabu kinacholingana kwa sasa. Jaribu jina jingine au wasiliana na huduma kwa wateja.");
+        : (en ? "I couldn't find an approved book matching that exact request right now. I can still help: try the book title or author's name, or ask me to show the latest, paid, free, or category-based books. You can also browse the live library here: https://maarifabooks.vercel.app" : "Kwa sasa sijapata kitabu kilichoidhinishwa kinacholingana moja kwa moja na ombi hilo. Naweza kukusaidia bado: jaribu jina la kitabu au mwandishi, au niombe nikuonyeshe vitabu vipya, vya kulipia, vya bure au vya mada fulani. Unaweza pia kuvinjari maktaba hapa: https://maarifabooks.vercel.app");
       return NextResponse.json({ answer, books, source: "catalogue" }, { headers: { "Cache-Control": "no-store" } });
     } catch (error) {
       console.error("Maarifa AI catalogue lookup error", error);
