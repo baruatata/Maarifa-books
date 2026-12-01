@@ -105,7 +105,14 @@ async function findBooks(question: string): Promise<BookResult[]> {
     books = books.slice(0, 6);
   }
 
-  const q = normalize(question);\n  const wantsPaid = /\\b(paid|kulipia|zinazolipiwa|vinavyolipiwa)\\b/.test(q);\n  const wantsFree = /\\b(free|bure|visivyolipiwa)\\b/.test(q);\n  if (wantsPaid) books = books.filter((book) => Number(book.price_tzs ?? 0) > 0);\n  if (wantsFree) books = books.filter((book) => Number(book.price_tzs ?? 0) === 0);\n\n  const coverPaths = books.flatMap((book) => book.cover_path ? [book.cover_path] : []);
+  const q = normalize(question);
+  const wantsPaid = /\b(paid|kulipia|zinazolipiwa|vinavyolipiwa)\b/.test(q);
+  const wantsFree = /\b(free|bure|visivyolipiwa)\b/.test(q);
+  if (wantsPaid) books = books.filter((book) => Number(book.price_tzs ?? 0) > 0);
+  if (wantsFree) books = books.filter((book) => Number(book.price_tzs ?? 0) === 0);
+  books = books.slice(0, 6);
+
+  const coverPaths = books.flatMap((book) => book.cover_path ? [book.cover_path] : []);
   const { data: signedCovers } = coverPaths.length
     ? await supabase.storage.from("book-files").createSignedUrls(coverPaths, 3600)
     : { data: [] };
