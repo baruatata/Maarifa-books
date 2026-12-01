@@ -52,7 +52,14 @@ function normalize(value: string) {
 function isBookDiscoveryQuestion(question: string) {
   const q = normalize(question);
   return /\b(kitabu|vitabu|book|books|maktaba)\b/.test(q) ||
-    q.includes("kitabu cha") || q.includes("vitabu vya");
+    q.includes("kitabu cha") || q.includes("vitabu vya") ||
+    /\b(bei|gharama|price|prices|how much|cost)\b/.test(q);
+}
+
+function isSellerServiceQuestion(question: string) {
+  const q = normalize(question);
+  return /\b(mwandishi|waandishi|muuzaji|wauzaji|seller|sell|kuuza|kujiunga)\b/.test(q) ||
+    q.includes("nataka kuuza") || q.includes("kuwasilisha kitabu") || q.includes("kupakia kitabu");
 }
 
 function isLatestBooksQuestion(question: string) {
@@ -61,7 +68,7 @@ function isLatestBooksQuestion(question: string) {
 }
 
 function bookSearchTerms(question: string) {
-  const stopWords = new Set(["naomba","na","ni","nionyeshe","onyesha","tafuta","vitabu","kitabu","vya","cha","ya","za","la","wa","wao","hii","hicho","hiki","gani","kuhusu","nataka","ninataka","please","show","me","find","the","a","an","of","for","what","which","book","books","available","vilivyopo","vyote","yote","vipya","kipya","karibuni","vilivyowekwa","latest","new","maktaba","kwenye","katika","kuna","je","pata","nipe","orodha","kulipia","kulipiwa","malipo","bei","paid","paying","purchase","purchased","free","bure"]);
+  const stopWords = new Set(["naomba","na","ni","nionyeshe","onyesha","tafuta","vitabu","kitabu","vya","cha","ya","za","la","wa","wao","hii","hicho","hiki","gani","kuhusu","nataka","ninataka","please","show","me","find","the","a","an","of","for","what","which","book","books","available","vilivyopo","vyote","yote","vipya","kipya","karibuni","vilivyowekwa","latest","new","maktaba","kwenye","katika","kuna","je","pata","nipe","orodha","kulipia","kulipiwa","malipo","bei","gharama","price","prices","cost","how","much","ninaweza","nawezaje","kujua","nataka","kununua","nunua","paid","paying","purchase","purchased","free","bure"]);
   return normalize(question).replace(/[^\p{L}\p{N}\s-]/gu," ").split(/\s+/).filter((word) => word.length > 1 && !stopWords.has(word)).slice(0, 6);
 }
 
@@ -76,7 +83,7 @@ async function findBooks(question: string): Promise<BookResult[]> {
     .limit(40);
 
   const q = normalize(question);
-  const paidOnly = /\b(vya kulipia|vya kulipiwa|vitabu vya bei|paid books|books to buy|for sale)\b/.test(q) || q.includes("kulipia");
+  const paidOnly = /\b(vya kulipia|vya kulipiwa|vitabu vya bei|paid books|books to buy|for sale|bei|gharama|price|prices|how much|cost)\b/.test(q) || q.includes("kulipia");
   const freeOnly = /\b(vya bure|vitabu bure|free books|free titles)\b/.test(q) || q.includes("bure");
   if (paidOnly) query = query.gt("price_tzs", 0);
   else if (freeOnly) query = query.eq("price_tzs", 0);
@@ -135,7 +142,7 @@ async function findBooks(question: string): Promise<BookResult[]> {
 
 function answerFromFaq(question: string): string | null {
   const q = normalize(question);
-  const en = /\b(how|what|where|buy|purchase|coupon|seller|sell|payment|pay|sample|free|account|help|support|guide)\b/.test(q);
+  const en = /\b(how|what|where|buy|purchase|coupon|seller|sell|payment|pay|sample|free|account|help|support|guide|price|cost)\b/.test(q);
   const has = (...terms: string[]) => terms.some((term) => q.includes(term));
 
   if (has("habari", "hello", "hi", "mambo", "shikamoo", "salama")) {
@@ -221,28 +228,35 @@ export async function POST(request: NextRequest) {
     messages.push({ role: item.role, text });
   }
 
+  const requestedLanguage = body.language === "en" ? "en" : body.language === "sw" ? "sw" : null;
   const latestQuestion = messages[messages.length - 1];
   if (latestQuestion?.role !== "user") {
     return NextResponse.json({ error: "Ujumbe wa mwisho lazima uwe wa mteja." }, { status: 400 });
   }
 
-  // Resolve help/service intent first. Seller questions may mention "vitabu" but must not trigger catalogue search.
-  const faqAnswer = answerFromFaq(latestQuestion.text);
-  if (faqAnswer) return NextResponse.json({ answer: faqAnswer, source: "faq" }, { headers: { "Cache-Control": "no-store" } });
+  // Seller onboarding is a service request, not a catalogue search, even when it mentions books.
+  if (isSellerServiceQuestion(latestQuestion.text)) {
+    const faqAnswer = answerFromFaq(latestQuestion.text);
+    if (faqAnswer) return NextResponse.json({ answer: faqAnswer, source: "faq" }, { headers: { "Cache-Control": "no-store" } });
+  }
 
-  // Search the live catalogue only when the customer is actually asking to discover books.
-  if (isBookDiscoveryQuestion(latestQuestion.text)) {
+  // Catalogue and price questions must be answered from live approved-book records before generic FAQs.
+  if (!isSellerServiceQuestion(latestQuestion.text) && isBookDiscoveryQuestion(latestQuestion.text)) {
     try {
       const books = await findBooks(latestQuestion.text);
-      const en = /\b(the|how|what|where|when|why|can|please|hello|hi|show|books|book|latest|new)\b/i.test(latestQuestion.text);
+      const en = requestedLanguage ? requestedLanguage === "en" : /\b(the|how|what|where|when|why|can|please|hello|hi|show|books|book|latest|new|price|cost)\b/i.test(latestQuestion.text);
+      const asksPrice = /\b(bei|gharama|price|prices|how much|cost)\b/i.test(normalize(latestQuestion.text));
       const answer = books.length
-        ? (en ? "Here are books currently available in the MaarifaBooks library:" : "Hivi ndivyo vitabu vilivyopo kwenye maktaba ya MaarifaBooks:")
-        : (en ? "I couldn't find a matching approved book right now. Try another title or contact support." : "Sijapata kitabu kinacholingana kwa sasa. Jaribu jina jingine au wasiliana na huduma kwa wateja.");
+        ? (asksPrice ? (en ? "Here are the currently approved paid books and their actual prices. You can see each cover and details below:" : "Hivi hapa vitabu vilivyoidhinishwa vinavyolipiwa pamoja na bei zake halisi. Unaweza kuona jalada na maelezo ya kila kitabu hapa chini:") : (en ? "Here are books currently available in the MaarifaBooks library:" : "Hivi ndivyo vitabu vilivyopo kwenye maktaba ya MaarifaBooks:"))
+        : (en ? "I couldn't find a matching approved book right now. Try another title or author." : "Sijapata kitabu kilichoidhinishwa kinacholingana kwa sasa. Jaribu jina la kitabu au mwandishi mwingine.");
       return NextResponse.json({ answer, books, source: "catalogue" }, { headers: { "Cache-Control": "no-store" } });
     } catch (error) {
       console.error("Maarifa AI catalogue lookup error", error);
     }
   }
+
+  const faqAnswer = answerFromFaq(latestQuestion.text);
+  if (faqAnswer) return NextResponse.json({ answer: faqAnswer, source: "faq" }, { headers: { "Cache-Control": "no-store" } });
 
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
