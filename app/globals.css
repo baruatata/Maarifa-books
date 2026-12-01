@@ -957,3 +957,16 @@ body{background:#f7f8fb}
     z-index:1200;
   }
 }
+
+
+/* User-requested orange top menu tabs — header navigation only */
+.site-header nav .nav-cta{
+  background:#f28c28!important;
+  color:#172033!important;
+  border:1px solid #f28c28!important;
+}
+.site-header nav .nav-cta:hover{
+  background:#e97817!important;
+  color:#111827!important;
+  border-color:#e97817!important;
+}
