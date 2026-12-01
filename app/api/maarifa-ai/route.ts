@@ -43,7 +43,6 @@ ACCURACY AND ACTION BOUNDARIES
 - Do not claim that you have sent, saved, approved, purchased, refunded, deleted, deployed or changed anything unless an authorised tool actually confirms it.
 - Be clear when giving general guidance rather than an official MaarifaBooks statement.
 - For customer complaints, Jihudumie is the primary channel. Do not route ordinary writing, education or general-help questions to WhatsApp.
-`;
 
 VERIFIED INFORMATION:
 - Website: https://maarifabooks.vercel.app
