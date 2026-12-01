@@ -12,61 +12,61 @@ const suggestions = [
 ];
 
 function renderInline(text: string, keyPrefix: string) {
-  return text.split(/(\\*\\*[^*]+\\*\\*|<https?:\\/\\/[^>]+>|https?:\\/\\/[^\\s<>]+)/g).filter(Boolean).map((part, index) => {
+  return text.split(/(\*\*[^*]+\*\*|<https?:\/\/[^>]+>|https?:\/\/[^\s<>]+)/g).filter(Boolean).map((part, index) => {
     const cleanUrl = part.startsWith("<") && part.endsWith(">") ? part.slice(1, -1) : part;
-    if (/^https?:\\/\\//.test(cleanUrl)) {
-      return <a key={`${keyPrefix}-${index}`} href={cleanUrl} target="_blank" rel="noopener noreferrer">{cleanUrl}</a>;
+    if (/^https?:\/\//.test(cleanUrl)) {
+      return <a key={keyPrefix + "-" + index} href={cleanUrl} target="_blank" rel="noopener noreferrer">{cleanUrl}</a>;
     }
     if (part.startsWith("**") && part.endsWith("**")) {
-      return <strong key={`${keyPrefix}-${index}`}>{part.slice(2, -2)}</strong>;
+      return <strong key={keyPrefix + "-" + index}>{part.slice(2, -2)}</strong>;
     }
-    return <span key={`${keyPrefix}-${index}`}>{part}</span>;
+    return <span key={keyPrefix + "-" + index}>{part}</span>;
   });
 }
 
 function renderAssistantText(text: string) {
-  const lines = text.replace(/\\r/g, "").split("\\n");
+  const lines = text.replace(/\r/g, "").split("\n");
   const blocks: React.ReactNode[] = [];
   let i = 0;
   while (i < lines.length) {
     const line = lines[i].trim();
     if (!line) { i++; continue; }
-    if (/^---+$/.test(line) || /^\\*\\*\\*+$/.test(line)) {
-      blocks.push(<hr key={`hr-${i}`} />);
+    if (/^---+$/.test(line) || /^\*\*\*+$/.test(line)) {
+      blocks.push(<hr key={"hr-" + i} />);
       i++;
       continue;
     }
-    const heading = line.match(/^(#{1,3})\\s+(.+)$/);
+    const heading = line.match(/^(#{1,3})\s+(.+)$/);
     if (heading) {
-      blocks.push(<strong className="mai-response-heading" key={`h-${i}`}>{renderInline(heading[2], `h-${i}`)}</strong>);
+      blocks.push(<strong className="mai-response-heading" key={"h-" + i}>{renderInline(heading[2], "h-" + i)}</strong>);
       i++;
       continue;
     }
-    if (/^\\|/.test(line) && i + 1 < lines.length && /^\\|?\\s*:?-{2,}/.test(lines[i + 1].trim())) {
+    if (/^\|/.test(line) && i + 1 < lines.length && /^\|?\s*:?-{2,}/.test(lines[i + 1].trim())) {
       const rows: string[][] = [];
-      while (i < lines.length && /^\\|/.test(lines[i].trim())) {
-        const cells = lines[i].trim().replace(/^\\|/, "").replace(/\\|$/, "").split("|").map(cell => cell.trim());
+      while (i < lines.length && /^\|/.test(lines[i].trim())) {
+        const cells = lines[i].trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(cell => cell.trim());
         if (!cells.every(cell => /^:?-{2,}:?$/.test(cell))) rows.push(cells);
         i++;
       }
-      blocks.push(<div className="mai-response-table" key={`table-${i}`}>{rows.map((row, ri) => <div className="mai-response-table-row" key={ri}>{row.map((cell, ci) => <span key={ci}>{renderInline(cell, `t-${ri}-${ci}`)}</span>)}</div>)}</div>);
+      blocks.push(<div className="mai-response-table" key={"table-" + i}>{rows.map((row, ri) => <div className="mai-response-table-row" key={ri}>{row.map((cell, ci) => <span key={ci}>{renderInline(cell, "t-" + ri + "-" + ci)}</span>)}</div>)}</div>);
       continue;
     }
-    if (/^[-*]\\s+/.test(line)) {
+    if (/^[-*]\s+/.test(line)) {
       const items: string[] = [];
-      while (i < lines.length && /^\\s*[-*]\\s+/.test(lines[i])) items.push(lines[i++].replace(/^\\s*[-*]\\s+/, ""));
-      blocks.push(<ul key={`ul-${i}`}>{items.map((item, index) => <li key={index}>{renderInline(item, `ul-${i}-${index}`)}</li>)}</ul>);
+      while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*[-*]\s+/, ""));
+      blocks.push(<ul key={"ul-" + i}>{items.map((item, index) => <li key={index}>{renderInline(item, "ul-" + i + "-" + index)}</li>)}</ul>);
       continue;
     }
-    if (/^\\d+[.)]\\s+/.test(line)) {
+    if (/^\d+[.)]\s+/.test(line)) {
       const items: string[] = [];
-      while (i < lines.length && /^\\s*\\d+[.)]\\s+/.test(lines[i])) items.push(lines[i++].replace(/^\\s*\\d+[.)]\\s+/, ""));
-      blocks.push(<ol key={`ol-${i}`}>{items.map((item, index) => <li key={index}>{renderInline(item, `ol-${i}-${index}`)}</li>)}</ol>);
+      while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*\d+[.)]\s+/, ""));
+      blocks.push(<ol key={"ol-" + i}>{items.map((item, index) => <li key={index}>{renderInline(item, "ol-" + i + "-" + index)}</li>)}</ol>);
       continue;
     }
     const paragraph = [lines[i++]];
-    while (i < lines.length && lines[i].trim() && !/^(#{1,3}\\s+|---+$|\\*\\*\\*+$|[-*]\\s+|\\d+[.)]\\s+|\\|)/.test(lines[i].trim())) paragraph.push(lines[i++]);
-    blocks.push(<p key={`p-${i}`}>{paragraph.map((part, index) => <span key={index}>{renderInline(part, `p-${i}-${index}`)}{index < paragraph.length - 1 ? " " : ""}</span>)}</p>);
+    while (i < lines.length && lines[i].trim() && !/^(#{1,3}\s+|---+$|\*\*\*+$|[-*]\s+|\d+[.)]\s+|\|)/.test(lines[i].trim())) paragraph.push(lines[i++]);
+    blocks.push(<p key={"p-" + i}>{paragraph.map((part, index) => <span key={index}>{renderInline(part, "p-" + i + "-" + index)}{index < paragraph.length - 1 ? " " : ""}</span>)}</p>);
   }
   return <div className="mai-response">{blocks}</div>;
 }
