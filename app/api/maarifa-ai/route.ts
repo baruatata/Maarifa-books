@@ -119,6 +119,8 @@ export async function POST(request: NextRequest) {
           { status: 429 }
         );
       }
+      const detail = await upstream.text().catch(() => "");
+      console.error("Maarifa AI Gemini API error", { status: upstream.status, detail: detail.slice(0, 1200) });
       return NextResponse.json(
         { error: "Samahani, msaidizi amepata hitilafu ya muda. Jaribu tena au wasiliana nasi WhatsApp." },
         { status: 502 }
@@ -139,7 +141,11 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json({ answer }, { headers: { "Cache-Control": "no-store" } });
-  } catch {
+  } catch (error) {
+    const detail = error instanceof Error
+      ? { name: error.name, message: error.message }
+      : { message: String(error) };
+    console.error("Maarifa AI Gemini connection failure", detail);
     return NextResponse.json(
       { error: "Muunganisho umekatika kwa muda. Tafadhali jaribu tena." },
       { status: 503 }
