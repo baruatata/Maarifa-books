@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { HomeBackToTop } from "@/components/home-back-to-top";
 import { HomeHeroSlider } from "@/components/home-hero-slider";
 import { createClient } from "@/lib/supabase/server";
 import { LanguageText } from "@/components/language-provider";
@@ -105,7 +104,6 @@ export default async function Home({ searchParams }: HomeProps) {
         <Link href="/wauzaji"><LanguageText sw="Anza kuuza vitabu" en="Start selling books" /> <span aria-hidden="true">→</span></Link>
       </section>
       <footer className="home-footer">MaarifaBooks <span>·</span> Sehemu ya Lumbwa Digital</footer>
-      <HomeBackToTop />
     </main>
   );
 }
