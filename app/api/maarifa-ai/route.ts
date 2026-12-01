@@ -357,7 +357,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Strict scope boundary: only MaarifaBooks topics and related writing-service enquiries are handled.
-  const smallTalk = /\\b(hello|hi|hey|habari|mambo|shikamoo|salama|asante|ahsante|shukrani|thanks|thank you|nimeelewa|sawa|understood|got it)\\b/i.test(normalize(latestQuestion.text));
+  const smallTalk = /\b(hello|hi|hey|habari|mambo|shikamoo|salama|asante|ahsante|shukrani|thanks|thank you|nimeelewa|sawa|understood|got it)\b/i.test(normalize(latestQuestion.text));
   if (!smallTalk && !isMaarifaBooksRelatedQuestion(latestQuestion.text)) {
     return NextResponse.json({
       answer: requestedLanguage === "en" ? outOfScopeEn : outOfScopeSw,
