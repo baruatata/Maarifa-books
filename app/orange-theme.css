@@ -17,33 +17,33 @@
   color: #172033;
 }
 
-/* Homepage hero: orange background across the full hero banner */
+/* Homepage hero: deep navy and soft blue, distinct from the orange navigation */
 .home-hero {
-  background: linear-gradient(125deg, #f28c28 0%, #ffad52 55%, #f7bd76 100%) !important;
-  border-color: #e97817 !important;
+  background: linear-gradient(125deg, #101d35 0%, #203b63 58%, #31547a 100%) !important;
+  border-color: #c69b4a !important;
 }
 .home-hero .hero-slider {
-  background: linear-gradient(125deg, #f28c28 0%, #ff9b3d 58%, #ffc078 100%) !important;
-  color: #172033 !important;
+  background: linear-gradient(125deg, #101d35 0%, #1d3558 58%, #2d4c70 100%) !important;
+  color: #fff !important;
 }
 .home-hero .hero-eyebrow {
-  color: #542b08 !important;
+  color: #e6c27a !important;
 }
 .home-hero .hero-message h1 {
-  color: #172033 !important;
+  color: #fff !important;
 }
 .home-hero .hero-description {
-  color: #3f2b1a !important;
+  color: #e2e9f2 !important;
 }
 .home-hero .hero-cta {
   background: #172033 !important;
   color: #fff !important;
 }
 .home-hero .hero-slider-dot {
-  background: #9b581d !important;
+  background: #aebdd0 !important;
 }
 .home-hero .hero-slider-dot.active {
-  background: #172033 !important;
+  background: #e6c27a !important;
 }
 
 /* Orange background for the mobile bottom tab navigation */
