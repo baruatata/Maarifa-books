@@ -14,9 +14,9 @@ const suggestions = [
 function renderAssistantText(text: string) {
   return text.split("\n").map((line, lineIndex, lines) => (
     <span key={lineIndex}>
-      {line.split(/(\\*\\*[^*]+\\*\\*|<https?:\\/\\/[^>]+>|https?:\\/\\/[^\\s<>]+)/g).filter(Boolean).map((part, index) => {
+      {line.split(/(\*\*[^*]+\*\*|<https?:\/\/[^>]+>|https?:\/\/[^\s<>]+)/g).filter(Boolean).map((part, index) => {
         const cleanUrl = part.startsWith("<") && part.endsWith(">") ? part.slice(1, -1) : part;
-        if (/^https?:\\/\\//.test(cleanUrl)) {
+        if (/^https?:\/\//.test(cleanUrl)) {
           return <a key={index} href={cleanUrl} target="_blank" rel="noopener noreferrer">{cleanUrl}</a>;
         }
         if (part.startsWith("**") && part.endsWith("**")) {
