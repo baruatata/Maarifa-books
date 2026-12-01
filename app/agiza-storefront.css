@@ -1,0 +1,90 @@
+/* AGIZA-inspired MaarifaBooks storefront. Presentation only; no data or auth changes. */
+:root {
+  --agiza-yellow: #ffb900;
+  --agiza-black: #080808;
+  --agiza-white: #ffffff;
+  --agiza-muted: #666666;
+}
+body { background: var(--agiza-white) !important; color: var(--agiza-black) !important; }
+.site-header {
+  min-height: 88px !important;
+  padding: 13px clamp(16px, 5vw, 64px) !important;
+  flex-direction: row !important;
+  justify-content: space-between !important;
+  background: var(--agiza-yellow) !important;
+  border: 0 !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.08);
+}
+.site-header .brand { width: auto !important; justify-content: flex-start !important; }
+.site-header .brand-wordmark, .site-header .brand-name { color: #050505 !important; }
+.site-header .brand-wordmark > span:last-child > span { color: #050505 !important; }
+.site-header nav { gap: 9px !important; }
+.site-header nav .nav-cta,
+.site-header nav summary.nav-cta {
+  background: #080808 !important; color: #fff !important;
+  border: 1px solid #080808 !important; border-radius: 5px !important;
+}
+.site-header nav .nav-cta:hover { background: #333 !important; }
+.site-header .account-menu-panel { background: #fff !important; color: #111 !important; }
+.home-shell { background: #fff !important; color: #080808 !important; }
+.home-hero {
+  max-width: none !important; margin: 0 !important; padding: 42px 22px 35px !important;
+  border: 0 !important; border-radius: 0 !important;
+  background: var(--agiza-yellow) !important; color: #080808 !important;
+}
+.home-hero .hero-slider { background: transparent !important; color: #080808 !important; }
+.home-hero .hero-eyebrow, .home-hero .hero-message h1 { color: #080808 !important; }
+.home-hero .hero-description { color: #292929 !important; }
+.home-hero .hero-cta { background: #080808 !important; color: #fff !important; border-radius: 4px !important; }
+.home-hero .hero-slider-dot { background: rgba(0,0,0,.35) !important; }
+.home-hero .hero-slider-dot.active { background: #080808 !important; }
+.book-search { border-radius: 0 !important; box-shadow: none !important; }
+.book-search button { background: #080808 !important; color: #fff !important; border-radius: 0 !important; }
+.home-section { max-width: none !important; padding: 35px 22px 48px !important; background: #fff !important; }
+.home-section-head { padding: 13px 16px; background: #f3f3f3; border-bottom: 1px solid #ddd; align-items: center !important; }
+.home-section-head h2 { color: #080808 !important; font-size: clamp(22px, 3vw, 30px) !important; }
+.home-kicker { color: #555 !important; }
+.book-count { color: #666 !important; }
+.category-chips a { color: #111 !important; border-color: #ddd !important; }
+.category-chips a.active { background: var(--agiza-yellow) !important; border-color: var(--agiza-yellow) !important; color: #080808 !important; }
+.agiza-books-carousel {
+  display: flex !important; flex-wrap: nowrap !important; gap: 18px !important;
+  overflow-x: auto !important; overflow-y: hidden !important; padding: 8px 2px 18px !important;
+  scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y;
+}
+.agiza-books-carousel::-webkit-scrollbar { display: none; }
+.agiza-books-carousel .home-book-card {
+  flex: 0 0 clamp(205px, 23vw, 255px) !important; width: clamp(205px, 23vw, 255px);
+  scroll-snap-align: start; background: #fff !important; border: 0 !important;
+  border-radius: 0 !important; box-shadow: none !important;
+}
+.home-book-cover, .home-book-placeholder {
+  height: 245px !important; margin: 0 !important; width: 100% !important;
+  object-fit: contain !important; background: #fafafa !important;
+}
+.home-book-info { padding: 12px 2px 15px !important; }
+.home-book-info h3 { color: #0566c5 !important; font-size: 16px !important; }
+.home-book-info p { color: #666 !important; }
+.home-book-meta span { color: #666 !important; }
+.home-book-meta strong { color: #080808 !important; }
+.home-seller { background: #ffb900 !important; border: 0 !important; border-radius: 0 !important; color: #080808 !important; }
+.home-seller h2, .home-seller p:not(.home-kicker) { color: #080808 !important; }
+.home-seller > a { background: #080808 !important; color: #fff !important; border-radius: 4px !important; }
+.home-footer { background: #080808 !important; color: #ddd !important; }
+.mobile-app-nav { background: #ffb900 !important; border-top: 1px solid #e0a400 !important; box-shadow: 0 -5px 18px rgba(0,0,0,.12) !important; }
+.mobile-app-nav-item, .mobile-app-nav-icon { color: #111 !important; }
+.mobile-app-nav-item.active { background: #080808 !important; color: #fff !important; }
+.mobile-app-nav-item.active .mobile-app-nav-icon { color: #fff !important; }
+@media (max-width: 640px) {
+  .site-header { min-height: 76px !important; padding: 12px 16px !important; }
+  .home-hero { padding: 30px 16px 27px !important; }
+  .home-section { padding: 25px 15px 36px !important; }
+  .home-section-head { margin-bottom: 12px !important; padding: 12px !important; }
+  .agiza-books-carousel { gap: 15px !important; }
+  .agiza-books-carousel .home-book-card { flex-basis: min(43vw, 220px) !important; width: min(43vw, 220px); }
+  .home-book-cover, .home-book-placeholder { height: 190px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .agiza-books-carousel { scroll-behavior: auto !important; }
+}
