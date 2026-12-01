@@ -3,7 +3,7 @@
 import { FormEvent, useMemo, useRef, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
 
-type BookResult = { id: string; title: string; author_name: string | null; format: string; price_tzs: number; category: string | null; cover_url: string | null; url: string };
+type BookResult = { id: string; title: string; author_name: string | null; description: string | null; language: string; format: string; price_tzs: number; category: string | null; cover_url: string | null; url: string };
 type ChatMessage = { role: "user" | "model"; text: string; books?: BookResult[] };
 
 const suggestions = [
@@ -94,7 +94,7 @@ export function MaarifaAIChat() {
                         )}
                         <span className="mai-book-details">
                           <strong>{book.title}</strong>
-                          <small>{book.author_name || (en ? "Author not specified" : "Mwandishi hajatajwa")}</small>
+                          <small>{book.author_name || (en ? "Author not specified" : "Mwandishi hajatajwa")}</small>\n                          {book.category && <small>{book.category} · {book.format.toUpperCase()}</small>}\n                          {book.description && <small>{book.description.length > 105 ? book.description.slice(0, 102) + "…" : book.description}</small>}
                           <b>{book.price_tzs > 0 ? "TSh " + new Intl.NumberFormat("sw-TZ").format(book.price_tzs) : (en ? "FREE" : "BURE")}</b>
                           <small>{en ? "Open book" : "Fungua kitabu"} ↗</small>
                         </span>
