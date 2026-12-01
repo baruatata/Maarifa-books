@@ -107,6 +107,9 @@ export function MaarifaAIChat() {
               placeholder={en ? "Write your question…" : "Andika swali lako…"}
               maxLength={1200}
               disabled={loading}
+              autoComplete="off"
+              autoCorrect="on"
+              enterKeyHint="send"
             />
             <button type="submit" disabled={loading || !input.trim()} aria-label={en ? "Send message" : "Tuma ujumbe"}>➤</button>
           </form>
@@ -150,7 +153,7 @@ export function MaarifaAIChat() {
         .mai-suggestions{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin-top:2px}
         .mai-suggestions button{min-height:38px;padding:7px 11px;border:1px solid #d9c18f;border-radius:20px;background:#fff;color:#76551d;font-size:12px;text-align:left;cursor:pointer}
         .mai-form{display:flex;gap:8px;padding:11px;border-top:1px solid #e7e9ee;background:#fff}
-        .mai-form input{flex:1;min-width:0;min-height:44px;padding:0 12px;border:1px solid #dce1e9;border-radius:10px;background:#fff;color:#172033;font:inherit;font-size:13px}
+        .mai-form input{flex:1;min-width:0;min-height:44px;padding:0 12px;border:1px solid #dce1e9;border-radius:10px;background:#fff;color:#172033;font-family:inherit;font-size:16px;line-height:1.3;appearance:none;-webkit-appearance:none}
         .mai-form input:focus{outline:2px solid #d7ad5a;outline-offset:1px}
         .mai-form button{width:46px;min-width:46px;min-height:44px;border:0;border-radius:10px;background:#d7ad5a;color:#12213b;font-size:20px;font-weight:900;cursor:pointer}
         .mai-form button:disabled{opacity:.45;cursor:not-allowed}
