@@ -1,0 +1,67 @@
+/* Orange theme requested for the main menu tabs and homepage hero */
+.site-header nav .nav-cta,
+.site-header nav summary.nav-cta {
+  background: #f28c28 !important;
+  color: #172033 !important;
+  border: 1px solid #f28c28 !important;
+  border-radius: 9px !important;
+}
+.site-header nav .nav-cta:hover,
+.site-header nav summary.nav-cta:hover {
+  background: #e97817 !important;
+  border-color: #e97817 !important;
+  color: #172033 !important;
+}
+.site-header nav .account-menu-panel {
+  background: #fff;
+  color: #172033;
+}
+
+/* Homepage hero: orange background across the full hero banner */
+.home-hero {
+  background: linear-gradient(125deg, #f28c28 0%, #ffad52 55%, #f7bd76 100%) !important;
+  border-color: #e97817 !important;
+}
+.home-hero .hero-slider {
+  background: linear-gradient(125deg, #f28c28 0%, #ff9b3d 58%, #ffc078 100%) !important;
+  color: #172033 !important;
+}
+.home-hero .hero-eyebrow {
+  color: #542b08 !important;
+}
+.home-hero .hero-message h1 {
+  color: #172033 !important;
+}
+.home-hero .hero-description {
+  color: #3f2b1a !important;
+}
+.home-hero .hero-cta {
+  background: #172033 !important;
+  color: #fff !important;
+}
+.home-hero .hero-slider-dot {
+  background: #9b581d !important;
+}
+.home-hero .hero-slider-dot.active {
+  background: #172033 !important;
+}
+
+/* Orange background for the mobile bottom tab navigation */
+@media (max-width: 640px) {
+  .mobile-app-nav {
+    background: #f28c28 !important;
+    border-top: 1px solid #e97817 !important;
+    box-shadow: 0 -8px 24px rgba(80, 42, 8, .2) !important;
+  }
+  .mobile-app-nav-item,
+  .mobile-app-nav-icon {
+    color: #172033 !important;
+  }
+  .mobile-app-nav-item.active {
+    color: #fff !important;
+    background: #172033 !important;
+  }
+  .mobile-app-nav-item.active .mobile-app-nav-icon {
+    color: #fff !important;
+  }
+}
