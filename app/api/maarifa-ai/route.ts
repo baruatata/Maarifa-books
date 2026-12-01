@@ -62,9 +62,20 @@ function isSellerServiceQuestion(question: string) {
     q.includes("nataka kuuza") || q.includes("kuwasilisha kitabu") || q.includes("kupakia kitabu");
 }
 
+function isPaidBooksQuestion(question: string) {
+  const q = normalize(question);
+  return ["vya kulipia", "vya kulipiwa", "vitabu vya bei", "vitabu vya kununua", "vitabu vya pesa", "paid books", "books to buy", "for sale", "bei za vitabu", "gharama za vitabu"].some((term) => q.includes(term)) ||
+    /\\b(bei|gharama|price|prices|how much|cost)\\b/.test(q);
+}
+
+function isFreeBooksQuestion(question: string) {
+  const q = normalize(question);
+  return ["vya bure", "vitabu bure", "vitabu vya bure", "free books", "free titles"].some((term) => q.includes(term)) || q.includes("bure");
+}
+
 function isLatestBooksQuestion(question: string) {
   const q = normalize(question);
-  return ["vipya", "kipya", "karibuni", "vilivyowekwa", "vilivyopo", "vilivyopo sasa", "vyote", "yote", "maktaba nzima", "orodha ya vitabu", "latest", "new books", "new arrivals", "recent books", "available books", "all books"].some((term) => q.includes(term));
+  return ["vipya", "kipya", "karibuni", "vilivyowekwa", "vilivyopo", "vilivyopo sasa", "vyote", "yote", "maktaba nzima", "orodha ya vitabu", "latest", "new books", "new arrivals", "recent books", "available books", "all books", "vya kulipia", "vya kulipiwa", "vitabu vya bure", "free books", "paid books"].some((term) => q.includes(term));
 }
 
 function bookSearchTerms(question: string) {
@@ -82,9 +93,8 @@ async function findBooks(question: string): Promise<BookResult[]> {
     .order("created_at", { ascending: false })
     .limit(40);
 
-  const q = normalize(question);
-  const paidOnly = /\b(vya kulipia|vya kulipiwa|vitabu vya bei|paid books|books to buy|for sale|bei|gharama|price|prices|how much|cost)\b/.test(q) || q.includes("kulipia");
-  const freeOnly = /\b(vya bure|vitabu bure|free books|free titles)\b/.test(q) || q.includes("bure");
+  const paidOnly = isPaidBooksQuestion(question);
+  const freeOnly = !paidOnly && isFreeBooksQuestion(question);
   if (paidOnly) query = query.gt("price_tzs", 0);
   else if (freeOnly) query = query.eq("price_tzs", 0);
 
@@ -102,6 +112,20 @@ async function findBooks(question: string): Promise<BookResult[]> {
     return [];
   }
   let books = data ?? [];
+  // If a title/author phrase has no exact match, offer real alternatives
+  // from the same paid/free segment instead of claiming the catalogue is empty.
+  if (books.length === 0 && !isLatestBooksQuestion(question) && terms.length > 0) {
+    let alternatives = supabase
+      .from("books")
+      .select("id,title,author_name,description,language,format,price_tzs,cover_path,category")
+      .eq("status", "approved")
+      .order("created_at", { ascending: false })
+      .limit(40);
+    if (paidOnly) alternatives = alternatives.gt("price_tzs", 0);
+    else if (freeOnly) alternatives = alternatives.eq("price_tzs", 0);
+    const fallback = await alternatives;
+    if (!fallback.error) books = fallback.data ?? [];
+  }
   if (!isLatestBooksQuestion(question) && terms.length > 0) {
     const score = (book: (typeof books)[number]) => {
       const title = normalize(book.title);
@@ -284,7 +308,7 @@ export async function POST(request: NextRequest) {
     if (!upstream.ok) {
       const detail = await upstream.text().catch(() => "");
       console.error("Maarifa AI Groq API error", { status: upstream.status, detail: detail.slice(0, 1000) });
-      return NextResponse.json({ answer: localFallback(latestQuestion.text), source: "faq-fallback" }, { headers: { "Cache-Control": "no-store" } });
+      return NextResponse.json({ answer: localFallback(latestQuestion.text, requestedLanguage ?? undefined), source: "faq-fallback" }, { headers: { "Cache-Control": "no-store" } });
     }
 
     const data = await upstream.json();
