@@ -215,7 +215,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Resolve help/service intent first. Seller questions may mention "vitabu" but must not trigger catalogue search.
-  const faqAnswer = answerFromFaq(latestQuestion.text);
+  const faqAnswer = answerFromFaq(latestQuestion.text, language);
   if (faqAnswer) return NextResponse.json({ answer: faqAnswer, source: "faq" }, { headers: { "Cache-Control": "no-store" } });
 
   // Search the live catalogue only when the customer is actually asking to discover books.
@@ -234,7 +234,7 @@ export async function POST(request: NextRequest) {
 
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
-    return NextResponse.json({ answer: localFallback(latestQuestion.text), source: "faq-fallback" }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ answer: localFallback(latestQuestion.text, language), source: "faq-fallback" }, { headers: { "Cache-Control": "no-store" } });
   }
 
   const model = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
