@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useMemo, useRef, useState } from "react";
-import { useLanguage } from "@/components/language-provider";
 
 type BookResult = { id: string; title: string; author_name: string | null; description: string | null; language: string; format: string; price_tzs: number; category: string | null; cover_url: string | null; url: string };
 type ChatMessage = { role: "user" | "model"; text: string; books?: BookResult[] };
@@ -13,7 +12,8 @@ const suggestions = [
 ];
 
 export function MaarifaAIChat() {
-  const { en } = useLanguage();
+  const [selectedLanguage, setSelectedLanguage] = useState<"sw" | "en" | null>(null);
+  const en = selectedLanguage === "en";
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -23,8 +23,8 @@ export function MaarifaAIChat() {
 
   const greeting = useMemo(
     () => en
-      ? "Hello! I’m Maarifa AI. Ask me about books, buying, coupons, reading or becoming a seller."
-      : "Habari! Mimi ni Maarifa AI. Niulize kuhusu vitabu, ununuzi, coupon, kusoma au kujiunga kama muuzaji.",
+      ? "Welcome to MaarifaBooks! I’m your customer-care assistant. I can help you find books, check real prices and samples, understand purchases and coupons, or apply to sell your books. How may I help you today?"
+      : "Karibu MaarifaBooks! Mimi ni msaidizi wako wa huduma kwa wateja. Naweza kukusaidia kutafuta vitabu, kuona bei na sampuli halisi, kuelewa ununuzi na coupon, au kujiunga kama muuzaji. Nikusaidie nini leo?",
     [en]
   );
 
@@ -58,6 +58,21 @@ export function MaarifaAIChat() {
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!selectedLanguage) {
+      const choice = input.trim();
+      if (choice === "1") {
+        setSelectedLanguage("sw");
+        setMessages([{ role: "user", text: "1" }, { role: "model", text: "Karibu! Umechagua Kiswahili. " + "Mimi ni Maarifa AI, msaidizi wa huduma kwa wateja wa MaarifaBooks. Naweza kukusaidia nini leo?" }]);
+        setInput("");
+      } else if (choice === "2") {
+        setSelectedLanguage("en");
+        setMessages([{ role: "user", text: "2" }, { role: "model", text: "Welcome! You selected English. I’m Maarifa AI, the MaarifaBooks customer-care assistant. How can I help you today?" }]);
+        setInput("");
+      } else {
+        setError("Tafadhali chagua 1 kwa Kiswahili au 2 kwa English.");
+      }
+      return;
+    }
     void sendMessage(input);
   };
 
@@ -79,7 +94,11 @@ export function MaarifaAIChat() {
           </header>
 
           <div className="mai-messages" aria-live="polite">
-            <div className="mai-bubble mai-bot">{greeting}</div>
+            {!selectedLanguage ? (
+              <div className="mai-bubble mai-bot">Karibu MaarifaBooks! Tafadhali chagua lugha unayotaka kutumia:\n1. Kiswahili\n2. English\nAndika 1 au 2 kisha tutaendelea na mazungumzo.</div>
+            ) : messages.length === 0 ? (
+              <div className="mai-bubble mai-bot">{greeting}</div>
+            ) : null}
             {messages.map((message, index) => (
               <div key={index} className={message.role === "user" ? "mai-bubble mai-user" : "mai-bubble mai-bot"}>
                 {message.text}
@@ -106,7 +125,7 @@ export function MaarifaAIChat() {
             ))}
             {loading && <div className="mai-bubble mai-bot mai-typing">{en ? "Thinking…" : "Nafikiri…"}</div>}
             {error && <div className="mai-error" role="alert">{error}</div>}
-            {messages.length === 0 && (
+            {selectedLanguage && messages.length === 0 && (
               <div className="mai-suggestions">
                 {suggestions.map((item) => (
                   <button key={item.sw} type="button" onClick={() => void sendMessage(en ? item.en : item.sw)}>
@@ -124,14 +143,14 @@ export function MaarifaAIChat() {
               id="maarifa-ai-message"
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              placeholder={en ? "Write your question…" : "Andika swali lako…"}
+              placeholder={!selectedLanguage ? "Andika 1 au 2 kuchagua lugha…" : en ? "Write your question…" : "Andika swali lako…"}
               maxLength={1200}
               disabled={loading}
               autoComplete="off"
               autoCorrect="on"
               enterKeyHint="send"
             />
-            <button type="submit" disabled={loading || !input.trim()} aria-label={en ? "Send message" : "Tuma ujumbe"}>➤</button>
+            <button type="submit" disabled={loading || !input.trim()} aria-label={!selectedLanguage ? "Chagua lugha" : en ? "Send message" : "Tuma ujumbe"}>➤</button>
           </form>
           <a className="mai-whatsapp" href={`https://wa.me/255717001506?text=${encodeURIComponent(whatsappText)}`} target="_blank" rel="noopener noreferrer">
             {en ? "Need a person? Chat on WhatsApp" : "Unahitaji mhudumu? Tuandikie WhatsApp"} ↗
