@@ -258,10 +258,10 @@ function answerFromFaq(question: string, language?: "sw" | "en"): string | null 
 function localFallback(question: string, language?: "sw" | "en"): string {
   const q = normalize(question);
   const en = language ? language === "en" : /\b(the|how|what|where|when|why|can|please|hello|hi|buy|book|seller|coupon)\b/i.test(q);
-  if (/\b(nimekuelewa|nimeelewa|sawa|asante|ahsante|shukrani)\\b/.test(q)) {
+  if (/\b(nimekuelewa|nimeelewa|sawa|asante|ahsante|shukrani)\b/.test(q)) {
     return en ? "You’re welcome. What else can I help you with?" : "Karibu. Kuna jambo jingine nikusaidie?";
   }
-  if (/\b(mbona warudia|unarudia|umerudia|repeat yourself|repeating)\\b/.test(q)) {
+  if (/\b(mbona warudia|unarudia|umerudia|repeat yourself|repeating)\b/.test(q)) {
     return en ? "Sorry for repeating myself. Please send the exact question again and I’ll focus on it." : "Samahani kwa kurudia. Tafadhali tuma swali lako tena ili nijibu moja kwa moja.";
   }
   return en
