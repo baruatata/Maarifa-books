@@ -62,7 +62,7 @@ function isLatestBooksQuestion(question: string) {
 
 function bookSearchTerms(question: string) {
   const stopWords = new Set(["naomba","na","ni","nionyeshe","onyesha","tafuta","vitabu","kitabu","vya","cha","ya","za","la","wa","wao","hii","hicho","hiki","gani","kuhusu","nataka","ninataka","please","show","me","find","the","a","an","of","for","what","which","book","books","available","vilivyopo","vyote","yote","vipya","kipya","karibuni","vilivyowekwa","latest","new","maktaba","kwenye","katika","kuna","je","pata","nipe","orodha"]);
-  return normalize(question).replace(/[^\\p{L}\\p{N}\\s-]/gu," ").split(/\\s+/).filter((word) => word.length > 1 && !stopWords.has(word)).slice(0, 6);
+  return normalize(question).replace(/[^\p{L}\p{N}\s-]/gu," ").split(/\s+/).filter((word) => word.length > 1 && !stopWords.has(word)).slice(0, 6);
 }
 
 async function findBooks(question: string): Promise<BookResult[]> {
