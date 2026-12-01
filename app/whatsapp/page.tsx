@@ -120,19 +120,19 @@ export default function WhatsAppHelpPage() {
 
         <div className="wa-grid">
           {helpItems.map((item, index) => (
-            <button
-              type="button"
+            <a
               key={item.id}
-              className={`wa-card ${selectedId === item.id ? "is-selected" : ""}`}
-              onClick={() => setSelectedId(selectedId === item.id ? null : item.id)}
-              aria-expanded={selectedId === item.id}
-              aria-controls="wa-detail"
+              className="wa-card"
+              href={whatsappUrl(t(item.titleSw, item.titleEn))}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t(`Wasiliana nasi WhatsApp kuhusu ${item.titleSw}`, `Contact us on WhatsApp about ${item.titleEn}`)}
             >
               <span className="wa-card-top"><span className="wa-icon" aria-hidden="true">{item.icon}</span><span className="wa-number">0{index + 1}</span></span>
               <strong>{t(item.titleSw, item.titleEn)}</strong>
               <span className="wa-card-summary">{t(item.summarySw, item.summaryEn)}</span>
-              <span className="wa-card-more">{t("Fungua maelezo", "View details")} <span aria-hidden="true">↗</span></span>
-            </button>
+              <span className="wa-card-more">{t("Endelea WhatsApp", "Continue to WhatsApp")} <span aria-hidden="true">↗</span></span>
+            </a>
           ))}
         </div>
 
@@ -180,8 +180,8 @@ export default function WhatsAppHelpPage() {
         .wa-section-heading h2,.wa-detail h2{margin:0;color:var(--wa-navy);font-size:28px}
         .wa-count{padding:8px 11px;border:1px solid #e6d8b8;border-radius:99px;color:#8b672d;font-size:10px;font-weight:800;letter-spacing:1px;white-space:nowrap}
         .wa-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
-        .wa-card{min-height:190px;padding:19px;text-align:left;border:1px solid #e7e8ed;border-radius:13px;background:#fff;color:#172033;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;transition:border-color .18s,transform .18s,box-shadow .18s}
-        .wa-card:hover,.wa-card:focus-visible,.wa-card.is-selected{border-color:#d7ad5a;box-shadow:0 9px 25px #101d3610;transform:translateY(-2px);outline:none}
+        .wa-card{min-height:190px;text-decoration:none;padding:19px;text-align:left;border:1px solid #e7e8ed;border-radius:13px;background:#fff;color:#172033;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;transition:border-color .18s,transform .18s,box-shadow .18s}
+        .wa-card:hover,.wa-card:focus-visible{border-color:#d7ad5a;box-shadow:0 9px 25px #101d3610;transform:translateY(-2px);outline:none}
         .wa-card-top{display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:13px}
         .wa-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:11px;background:#f6f0e3;font-size:22px;flex:0 0 42px}
         .wa-number{color:#a3a9b5;font-size:11px;font-weight:800;letter-spacing:1px}
