@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { FormEvent, useState } from "react";
 import { createBrowserClient } from "@supabase/ssr";
 import { createBookDraft, finishBookUpload } from "@/app/dashboard/kitabu/actions";
 import { createFirstChapterPreview } from "@/lib/book-preview";
@@ -15,12 +15,12 @@ export function MaarifaAISellerUpload({ onClose, onDone }: Props) {
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
     setBusy(true); setError(""); setStatus("");
     const uploaded: string[] = [];
-    let draftId = "";
+
     try {
       const form = new FormData(event.currentTarget);
       const title = String(form.get("title") || "").trim();
@@ -55,7 +55,7 @@ export function MaarifaAISellerUpload({ onClose, onDone }: Props) {
       for (const [key, value] of Object.entries({ title, author_name: author, description, category, format, language, price_tzs: String(price) })) metadata.set(key, value);
       const draft = await createBookDraft(metadata);
       if (!draft.ok) throw new Error(draft.error);
-      draftId = draft.bookId;
+
 
       const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
       const { data: { user } } = await supabase.auth.getUser();
