@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 type ChatMessage = { role: "user" | "model"; text: string };
+type BookResult = { id: string; title: string; author_name: string | null; format: string; price_tzs: number; category: string | null; cover_url: string | null; url: string };
 
 const systemPrompt = `You are Maarifa AI, the official digital customer-help assistant for MaarifaBooks, a Tanzania-based digital book marketplace.
 Reply in the same language as the customer (Swahili or English). Be friendly, concise, and practical.
@@ -28,6 +30,65 @@ const whatsappEn = "For direct help, contact our team on WhatsApp: https://wa.me
 
 function normalize(value: string) {
   return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+
+function isBookDiscoveryQuestion(question: string) {
+  const q = normalize(question);
+  return /\b(kitabu|vitabu|book|books|maktaba)\b/.test(q) ||
+    q.includes("kitabu cha") || q.includes("vitabu vya");
+}
+
+function isLatestBooksQuestion(question: string) {
+  const q = normalize(question);
+  return ["vipya", "kipya", "karibuni", "vilivyowekwa", "latest", "new books", "new arrivals", "recent books"].some((term) => q.includes(term));
+}
+
+async function findBooks(question: string): Promise<BookResult[]> {
+  const supabase = await createClient();
+  const q = normalize(question)
+    .replace(/[^\p{L}\p{N}\s-]/gu, " ")
+    .replace(/\b(naomba|na|ni|nionyeshe|onyesha|tafuta|vitabu|kitabu|vya|cha|kipya|vipya|karibuni|vilivyowekwa|latest|new|books|book|maktaba|gani|kuhusu|nataka|ninataka|please|show|me|find)\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 60);
+
+  let query = supabase
+    .from("books")
+    .select("id,title,author_name,format,price_tzs,cover_path,category")
+    .eq("status", "approved")
+    .order("created_at", { ascending: false })
+    .limit(4);
+
+  if (!isLatestBooksQuestion(question) && q.length >= 2) {
+    const safe = q.replace(/[%,()]/g, " ").trim().slice(0, 50);
+    if (safe) query = query.or(`title.ilike.%${safe}%,author_name.ilike.%${safe}%,category.ilike.%${safe}%`);
+  }
+
+  const { data, error } = await query;
+  if (error) {
+    console.error("Maarifa AI book lookup failed", error.message);
+    return [];
+  }
+  const books = data ?? [];
+  const coverPaths = books.flatMap((book) => book.cover_path ? [book.cover_path] : []);
+  const { data: signedCovers } = coverPaths.length
+    ? await supabase.storage.from("book-files").createSignedUrls(coverPaths, 3600)
+    : { data: [] };
+  const covers = new Map((signedCovers ?? []).flatMap((item) =>
+    item.path && item.signedUrl ? [[item.path, item.signedUrl] as const] : []
+  ));
+
+  return books.map((book) => ({
+    id: book.id,
+    title: book.title,
+    author_name: book.author_name,
+    format: book.format,
+    price_tzs: Number(book.price_tzs ?? 0),
+    category: book.category,
+    cover_url: book.cover_path ? covers.get(book.cover_path) ?? null : null,
+    url: `/kitabu/${encodeURIComponent(book.id)}`,
+  }));
 }
 
 function answerFromFaq(question: string): string | null {
@@ -118,6 +179,19 @@ export async function POST(request: NextRequest) {
   }
 
   // Answer common marketplace questions locally: no external AI request or API key required.
+  if (isBookDiscoveryQuestion(latestQuestion.text)) {
+    try {
+      const books = await findBooks(latestQuestion.text);
+      const en = /\b(the|how|what|where|when|why|can|please|hello|hi|show|books|book|latest|new)\b/i.test(latestQuestion.text);
+      const answer = books.length
+        ? (en ? "Here are books currently available in the MaarifaBooks library:" : "Hivi ndivyo vitabu vilivyopo kwenye maktaba ya MaarifaBooks:")
+        : (en ? "I couldn't find a matching approved book right now. Try another title or contact support." : "Sijapata kitabu kinacholingana kwa sasa. Jaribu jina jingine au wasiliana na huduma kwa wateja.");
+      return NextResponse.json({ answer, books, source: "catalogue" }, { headers: { "Cache-Control": "no-store" } });
+    } catch (error) {
+      console.error("Maarifa AI catalogue lookup error", error);
+    }
+  }
+
   const faqAnswer = answerFromFaq(latestQuestion.text);
   if (faqAnswer) return NextResponse.json({ answer: faqAnswer, source: "faq" }, { headers: { "Cache-Control": "no-store" } });
 
