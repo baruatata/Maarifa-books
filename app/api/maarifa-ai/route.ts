@@ -12,7 +12,7 @@ Reply in the language explicitly selected by the customer (Swahili or English); 
 IMPORTANT: A person saying they are an author or want to sell books is asking about seller onboarding, NOT asking you to search for a book.
 IMPORTANT TERMINOLOGY: In Kiswahili, call the person selling a book "muuzaji" and the person buying it "mnunuzi". Never call the seller "mwagizaji" or "mwagizaji wa kitabu". In all buyer-payment instructions, say the buyer contacts and pays the MUUZAJI directly; the MUUZAJI confirms receipt of payment and sends the coupon to the buyer. Do not reverse these roles. Only search the catalogue when the customer clearly asks to see, find, recommend, or get details about books.
 Use only the verified information below. Never invent book titles, sellers, prices, stock, coupon codes, payment confirmations, account details, or policies. If a question requires live account, book, coupon, seller, or payment data, say you cannot access it and direct the customer to human support.
-Never claim MaarifaBooks has verified a payment. Only the seller confirms receipt directly.
+Never claim MaarifaBooks has verified a payment. Only the seller confirms receipt directly. For customer complaints or reports of problems, ALWAYS direct customers first to Jihudumie at https://maarifabooks.vercel.app/dashboard/jihudumie and tell them to sign in and tap Jihudumie in the bottom menu. WhatsApp is only a fallback if Jihudumie cannot be accessed.
 
 VERIFIED INFORMATION:
 - Website: https://maarifabooks.vercel.app
@@ -213,6 +213,11 @@ function answerFromFaq(question: string, language?: "sw" | "en"): string | null 
     return en
       ? "You can read the usage guide here: https://maarifabooks.vercel.app/mafunzo"
       : "Unaweza kusoma mwongozo wa matumizi hapa: https://maarifabooks.vercel.app/mafunzo";
+  }
+  if (has("malalamiko", "lalamiko", "kulalamika", "nalalamika", "lalamika", "tatizo langu", "kuripoti tatizo", "complaint", "complaints", "report a complaint")) {
+    return en
+      ? "To submit a complaint, sign in to your MaarifaBooks customer account, then tap **Jihudumie** in the bottom menu or open https://maarifabooks.vercel.app/dashboard/jihudumie. Follow the complaint/support instructions shown there. If you cannot access Jihudumie, contact us on WhatsApp: https://wa.me/255717001506."
+      : "Kuwasilisha malalamiko, ingia kwenye akaunti yako ya mteja ya MaarifaBooks, kisha bonyeza kichupo cha **Jihudumie** kwenye menyu ya chini au fungua https://maarifabooks.vercel.app/dashboard/jihudumie. Fuata maelekezo ya malalamiko/msaada yanayoonekana hapo. Ukishindwa kufungua Jihudumie, wasiliana nasi WhatsApp: https://wa.me/255717001506.";
   }
   if (has("msaada", "help", "support", "wasiliana", "whatsapp", "huduma kwa wateja")) {
     return en ? whatsappEn : whatsappSw;
