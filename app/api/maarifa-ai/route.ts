@@ -65,7 +65,7 @@ function isSellerServiceQuestion(question: string) {
 function isPaidBooksQuestion(question: string) {
   const q = normalize(question);
   return ["vya kulipia", "vya kulipiwa", "vitabu vya bei", "vitabu vya kununua", "vitabu vya pesa", "paid books", "books to buy", "for sale", "bei za vitabu", "gharama za vitabu"].some((term) => q.includes(term)) ||
-    /\\b(bei|gharama|price|prices|how much|cost)\\b/.test(q);
+    /\b(bei|gharama|price|prices|how much|cost)\b/.test(q);
 }
 
 function isFreeBooksQuestion(question: string) {
