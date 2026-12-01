@@ -236,7 +236,7 @@ export async function POST(request: NextRequest) {
 
   // Seller onboarding is a service request, not a catalogue search, even when it mentions books.
   if (isSellerServiceQuestion(latestQuestion.text)) {
-    const faqAnswer = answerFromFaq(latestQuestion.text, requestedLanguage);
+    const faqAnswer = answerFromFaq(latestQuestion.text, requestedLanguage ?? undefined);
     if (faqAnswer) return NextResponse.json({ answer: faqAnswer, source: "faq" }, { headers: { "Cache-Control": "no-store" } });
   }
 
@@ -255,12 +255,12 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const faqAnswer = answerFromFaq(latestQuestion.text, requestedLanguage);
+  const faqAnswer = answerFromFaq(latestQuestion.text, requestedLanguage ?? undefined);
   if (faqAnswer) return NextResponse.json({ answer: faqAnswer, source: "faq" }, { headers: { "Cache-Control": "no-store" } });
 
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
-    return NextResponse.json({ answer: localFallback(latestQuestion.text, requestedLanguage), source: "faq-fallback" }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ answer: localFallback(latestQuestion.text, requestedLanguage ?? undefined), source: "faq-fallback" }, { headers: { "Cache-Control": "no-store" } });
   }
 
   const model = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
