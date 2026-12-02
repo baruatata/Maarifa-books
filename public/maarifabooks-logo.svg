@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
 <title id="title">MaarifaBooks — Soma, Jifunze, Endelea</title><desc id="desc">Kitabu kilicho wazi chenye alama ya kucheza na miraba ya kidijitali, kwa rangi ya bluu bahari na njano.</desc>
-<rect width="1200" height="620" fill="#fff"/>
+
 <g transform="translate(160 24)">
 <path d="M115 245 160 55 Q300 40 440 175 Q560 35 710 55 L755 245 Q600 190 440 300 Q280 190 115 245Z" fill="#102f62"/>
 <path d="M115 245 160 55 135 250 Q300 190 440 300 Q280 190 115 245Z" fill="#f5b400"/>
