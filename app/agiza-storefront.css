@@ -571,3 +571,70 @@ body { background: var(--agiza-white) !important; color: var(--agiza-black) !imp
     font-size:14px!important;
   }
 }
+
+
+/* Mobile stability: prevent page-level horizontal overflow and iOS input auto-zoom. */
+html, body {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+@media (max-width: 767px) {
+  html, body {
+    overflow-x: clip !important;
+    overscroll-behavior-x: none !important;
+  }
+  body {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  body * {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  img, video, iframe, canvas, svg {
+    max-width: 100%;
+  }
+  input, select, textarea, button {
+    font-size: 16px !important;
+  }
+  .site-header,
+  .home-shell,
+  .home-search-area,
+  .home-section,
+  .home-footer {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  .site-header {
+    grid-template-columns: auto minmax(0, 1fr) auto !important;
+    overflow: visible !important;
+  }
+  .site-header .brand-image-logo,
+  .site-header .brand-image-logo img {
+    min-width: 0 !important;
+    max-width: min(100%, calc(100vw - 104px)) !important;
+  }
+  .home-search-area .book-search {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  .home-search-area .book-search input {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  .home-section-head,
+  .home-section-head h2 {
+    min-width: 0 !important;
+    overflow-wrap: anywhere !important;
+  }
+  .agiza-books-carousel {
+    width: 100% !important;
+    max-width: 100% !important;
+    overscroll-behavior-x: contain !important;
+  }
+  .home-book-card {
+    min-width: 0 !important;
+  }
+}
