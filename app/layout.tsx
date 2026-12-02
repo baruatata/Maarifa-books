@@ -6,7 +6,6 @@ import "./globals.css";
 import "./orange-theme.css";
 import "./agiza-storefront.css";
 import { SiteHeader } from "@/components/site-header";
-import { MobileAppNav } from "@/components/mobile-app-nav";
 import { LanguageProvider } from "@/components/language-provider";
 import { MaarifaAIChat } from "@/components/maarifa-ai-chat";
 import { createClient } from "@/lib/supabase/server";
@@ -53,7 +52,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <LanguageProvider initialLanguage={initialLanguage}>
           <SiteHeader />
           {children}
-          <MobileAppNav accountHref={accountHref} />
           <MaarifaAIChat />
         </LanguageProvider>
         <Analytics />
