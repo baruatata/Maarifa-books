@@ -293,3 +293,67 @@ body { background: var(--agiza-white) !important; color: var(--agiza-black) !imp
  .site-header .menu-label{display:none!important}
  .site-header .site-menu-trigger{width:44px!important;height:44px!important;padding:10px!important;justify-content:center!important}
 }
+
+
+/* Final mobile menu sizing and contrast refinement. */
+.site-header .site-menu-panel{
+  width:260px!important;
+  max-width:calc(100vw - 48px)!important;
+  box-sizing:border-box!important;
+  padding:10px!important;
+  background:#fff!important;
+}
+.site-header .site-menu-panel nav{
+  width:100%!important;
+  box-sizing:border-box!important;
+}
+.site-header .site-menu-panel nav .nav-cta,
+.site-header .site-menu-panel nav summary.nav-cta,
+.site-header .site-menu-panel nav a,
+.site-header .site-menu-panel nav .account-menu>summary{
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-height:46px!important;
+  padding:11px 14px!important;
+  background:#fff!important;
+  color:#080808!important;
+  border:1px solid #e5e5e5!important;
+  border-radius:6px!important;
+  font-weight:700!important;
+}
+.site-header .site-menu-panel nav .nav-cta:hover,
+.site-header .site-menu-panel nav a:hover{
+  background:#f4f4f4!important;color:#080808!important;
+}
+.site-header .site-menu-panel .account-menu-panel{
+  background:#fff!important;color:#080808!important;
+}
+@media(max-width:640px){
+  .site-header{
+    min-height:112px!important;
+    padding:8px 14px!important;
+    align-items:center!important;
+  }
+  .site-header .brand-image-logo{
+    margin-left:auto!important;
+    margin-right:auto!important;
+  }
+  .site-header .brand-image-logo img{
+    width:240px!important;
+    max-width:calc(100vw - 110px)!important;
+    height:auto!important;
+    max-height:none!important;
+  }
+  .site-header .site-menu-panel{
+    width:250px!important;
+    max-width:calc(100vw - 36px)!important;
+    left:0!important;
+    padding:9px!important;
+  }
+  .site-header .site-menu-panel nav .nav-cta,
+  .site-header .site-menu-panel nav summary.nav-cta{
+    min-height:44px!important;
+    padding:10px 12px!important;
+    background:#fff!important;color:#080808!important;
+  }
+}
