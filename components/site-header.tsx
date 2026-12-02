@@ -20,7 +20,13 @@ export async function SiteHeader() {
       <Link className="brand brand-image-logo" href="/" aria-label="MaarifaBooks mwanzo">
         <img src="/maarifabooks-logo.svg" alt="MaarifaBooks — Soma, Jifunze, Endelea" />
       </Link>
-      <nav aria-label="Main menu">
+      <details className="site-menu">
+        <summary className="site-menu-trigger" aria-label="Fungua menyu" title="Menyu">
+          <span className="menu-lines" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span className="menu-label">Menyu</span>
+        </summary>
+        <div className="site-menu-panel">
+        <nav aria-label="Main menu">
         <Link className="nav-cta" href="/#vitabu"><LanguageText sw="Vitabu" en="Books" /></Link>
         <Link className="nav-cta" href="/mafunzo"><LanguageText sw="Muongozo" en="Guide" /></Link>
         {user ? (
@@ -47,7 +53,9 @@ export async function SiteHeader() {
             <Link className="nav-cta" href="/ingia#jisajili"><LanguageText sw="Jisajili" en="Sign up" /></Link>
           </>
         )}
-      </nav>
+        </nav>
+        </div>
+      </details>
       <LanguageToggle />
     </header>
   );
