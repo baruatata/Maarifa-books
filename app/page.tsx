@@ -104,7 +104,7 @@ export default async function Home({ searchParams }: HomeProps) {
         </div>
         <Link href="/wauzaji"><LanguageText sw="Anza kuuza vitabu" en="Start selling books" /> <span aria-hidden="true">→</span></Link>
       </section>
-      <footer className="home-footer">MaarifaBooks <span>·</span> Sehemu ya Lumbwa Digital</footer>
+      <footer className="home-footer">MaarifaBooks <span>by</span> <a href="https://lumbwadigital.vercel.app" target="_blank" rel="noopener noreferrer">lumbwadigital</a></footer>
     </main>
   );
 }
