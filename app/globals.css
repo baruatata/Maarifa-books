@@ -993,3 +993,48 @@ body{background:#f7f8fb}
   text-decoration:underline!important;
   text-underline-offset:3px!important;
 }
+
+
+/* Homepage document layout: header first, growing content, footer at true document end. */
+body:has(.home-shell){
+  min-height:100vh!important;
+  min-height:100svh!important;
+  display:flex!important;
+  flex-direction:column!important;
+  padding-bottom:0!important;
+}
+body:has(.home-shell)>.language-provider,
+body:has(.home-shell)>div:has(>.home-shell){
+  display:flex!important;
+  flex:1 0 auto!important;
+  flex-direction:column!important;
+  min-height:0!important;
+}
+body:has(.home-shell) .site-header{flex:0 0 auto!important}
+body:has(.home-shell) .home-shell{
+  flex:1 0 auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  height:auto!important;
+  padding-bottom:0!important;
+}
+body:has(.home-shell) .home-shell>.home-footer{
+  position:static!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  margin-top:auto!important;
+  background:#101d36!important;
+  color:#fff!important;
+  padding:24px 20px!important;
+  text-align:center!important;
+}
+body:has(.home-shell) .home-footer span{color:#f4bd32!important}
+body:has(.home-shell) .home-footer a{color:#fff!important;text-decoration:underline!important;text-underline-offset:3px!important}
+@media(max-width:640px){
+  body:has(.home-shell){padding-bottom:0!important}
+  body:has(.home-shell) .home-shell{padding-bottom:0!important}
+  body:has(.home-shell) .home-shell>.home-footer{
+    padding:22px 18px calc(88px + env(safe-area-inset-bottom))!important;
+  }
+}
