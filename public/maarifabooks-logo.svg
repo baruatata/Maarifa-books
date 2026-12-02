@@ -15,7 +15,7 @@
 <path d="M100 290 Q275 230 440 320 Q600 230 780 290" fill="none" stroke="#102f62" stroke-width="18"/>
 <path d="M150 335 Q300 290 440 345 Q590 290 730 335" fill="none" stroke="#f5b400" stroke-width="10"/>
 </g>
-<text x="600" y="510" text-anchor="middle" font-family="Ubuntu,Arial,sans-serif" font-size="112" font-weight="800" letter-spacing="-5" fill="#102f62">Maarifa<tspan fill="#f5b400">Books</tspan></text>
+<text x="600" y="510" text-anchor="middle" font-family="Ubuntu,Arial,sans-serif" font-size="112" font-weight="800" letter-spacing="-5" fill="#102f62">Maarifa<tspan fill="#102f62">Books</tspan></text>
 <path d="M90 575 H280 M920 575 H1110" stroke="#f5b400" stroke-width="6"/>
 <text x="600" y="590" text-anchor="middle" font-family="Ubuntu,Arial,sans-serif" font-size="42" font-style="italic" font-weight="700" fill="#102f62">Soma <tspan fill="#f5b400">•</tspan> Jifunze <tspan fill="#f5b400">•</tspan> Endelea</text>
 </svg>
