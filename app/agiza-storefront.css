@@ -171,3 +171,18 @@ body { background: var(--agiza-white) !important; color: var(--agiza-black) !imp
   .home-search-area .book-search input{font-size:14px!important}
   .home-search-area .book-search button{padding:0 13px!important}
 }
+
+
+/* Header navigation is now in the upper-left; remove the fixed bottom tab bar. */
+.site-header{display:flex!important;align-items:center!important;gap:18px!important}
+.site-header nav{order:-1!important;margin-right:auto!important;justify-content:flex-start!important;flex:1 1 auto!important}
+.site-header .brand-image-logo{order:2!important;display:flex!important;align-items:center!important;flex:0 0 auto!important}
+.site-header .brand-image-logo img{display:block!important;width:clamp(150px,19vw,230px)!important;height:auto!important;max-height:72px!important;object-fit:contain!important}
+.site-header>.language-toggle,.site-header>[class*="language"]{order:3!important}
+.mobile-app-nav{display:none!important}
+@media(max-width:640px){
+ .site-header{flex-wrap:wrap!important;gap:8px!important;padding:8px 12px!important}
+ .site-header nav{order:1!important;flex:1 1 100%!important;overflow-x:auto!important;white-space:nowrap!important;justify-content:flex-start!important}
+ .site-header .brand-image-logo{order:0!important}
+ .site-header .brand-image-logo img{width:145px!important;max-height:52px!important}
+}
