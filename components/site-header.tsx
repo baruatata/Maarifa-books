@@ -17,9 +17,8 @@ export async function SiteHeader() {
 
   return (
     <header className="site-header">
-      <Link className="brand brand-text-logo" href="/" aria-label="MaarifaBooks mwanzo">
-        <span className="brand-mark" aria-hidden="true">📚</span>
-        <span className="brand-name">Maarifa<span>Books</span></span>
+      <Link className="brand brand-image-logo" href="/" aria-label="MaarifaBooks mwanzo">
+        <img src="/maarifabooks-logo.svg" alt="MaarifaBooks — Soma, Jifunze, Endelea" />
       </Link>
       <nav aria-label="Main menu">
         <Link className="nav-cta" href="/#vitabu"><LanguageText sw="Vitabu" en="Books" /></Link>
