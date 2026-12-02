@@ -970,3 +970,26 @@ body{background:#f7f8fb}
   color:#111827!important;
   border-color:#e97817!important;
 }
+
+/* Keep the homepage footer at the bottom on short screens, after content on long pages. */
+.home-shell{
+  min-height:100vh!important;
+  min-height:100svh!important;
+  display:flex!important;
+  flex-direction:column!important;
+}
+.home-shell>.home-footer{
+  position:static!important;
+  inset:auto!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  margin-top:auto!important;
+  padding:25px 20px calc(25px + env(safe-area-inset-bottom))!important;
+  text-align:center!important;
+  white-space:normal!important;
+}
+.home-footer a{
+  color:inherit!important;
+  text-decoration:underline!important;
+  text-underline-offset:3px!important;
+}
