@@ -638,3 +638,36 @@ html, body {
     min-width: 0 !important;
   }
 }
+
+
+/* Requested brand update: make the entire header red with high-contrast controls. */
+.site-header {
+  background: #c62828 !important;
+}
+.site-header .brand-wordmark,
+.site-header .brand-name,
+.site-header .brand-wordmark > span:last-child > span {
+  color: #fff !important;
+}
+.site-header .site-menu-trigger {
+  color: #fff !important;
+}
+.site-header .site-menu-trigger .menu-lines i {
+  background: #fff !important;
+}
+.site-header .site-menu-panel nav .nav-cta,
+.site-header .site-menu-panel nav summary.nav-cta,
+.site-header .site-menu-panel nav a,
+.site-header .site-menu-panel nav .account-menu > summary {
+  color: #fff !important;
+}
+.site-header .site-menu-panel nav .nav-cta:hover,
+.site-header .site-menu-panel nav a:hover,
+.site-header .site-menu-panel nav summary:hover {
+  color: #ffe0e0 !important;
+}
+.site-header .language-toggle,
+.site-header .language-toggle button,
+.site-header [class*="language"] {
+  color: #fff !important;
+}
