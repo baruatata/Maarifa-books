@@ -1,4 +1,4 @@
-/* AGIZA-inspired MaarifaBooks storefront. Presentation only; no data or auth changes. */
+/* AGIZA-inspired MaarifaBooks storefront. Presentation only; no data or auth changes. *//* AGIZA-inspired MaarifaBooks storefront. Presentation only; no data or auth changes. */
 :root {
   --agiza-yellow: #ffb900;
   --agiza-black: #080808;
@@ -673,18 +673,14 @@ html, body {
 }
 
 
-/* Glossy red header finish: layered red gradient with a subtle reflective highlight. */
+/* Header color matched to the user's reference: vivid crimson with a glossy highlight. */
 .site-header {
-  background: linear-gradient(
-    180deg,
-    #ff6b6b 0%,
-    #ef3038 22%,
-    #d71920 58%,
-    #a90f18 100%
-  ) !important;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,.07) 24%, rgba(255,255,255,0) 48%),
+    linear-gradient(135deg, #ff536d 0%, #E80028 48%, #bf0024 100%) !important;
   border-bottom: 1px solid rgba(105, 0, 8, .35) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.48),
-    inset 0 2px 9px rgba(255,255,255,.16),
-    0 5px 18px rgba(120,0,0,.22) !important;
+    inset 0 1px 0 rgba(255,255,255,.52),
+    inset 0 -3px 9px rgba(90,0,12,.2),
+    0 5px 18px rgba(120,0,0,.2) !important;
 }
