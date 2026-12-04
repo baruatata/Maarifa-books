@@ -13,12 +13,19 @@ type Book = {
 
 export default async function Home() {
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("books")
-    .select("id,title,author_name,format,price_tzs,cover_path,category")
-    .eq("status", "approved")
-    .order("created_at", { ascending: false })
-    .limit(60);
+  const [{ data, count }, { count: freeCount }] = await Promise.all([
+    supabase
+      .from("books")
+      .select("id,title,author_name,format,price_tzs,cover_path,category", { count: "exact" })
+      .eq("status", "approved")
+      .order("created_at", { ascending: false })
+      .limit(60),
+    supabase
+      .from("books")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "approved")
+      .lte("price_tzs", 0),
+  ]);
 
   const books = (data ?? []) as Book[];
   const coverPaths = books.flatMap((book) => book.cover_path ? [book.cover_path] : []);
@@ -40,6 +47,8 @@ export default async function Home() {
         category: book.category,
         cover_url: book.cover_path ? covers.get(book.cover_path) ?? null : null,
       }))}
+      totalCount={count ?? books.length}
+      freeCount={freeCount ?? 0}
     />
   );
 }
