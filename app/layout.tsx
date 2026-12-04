@@ -4,7 +4,6 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
-import { MobileAppNav } from "@/components/mobile-app-nav";
 import { LanguageProvider } from "@/components/language-provider";
 import { MaarifaAIChat } from "@/components/maarifa-ai-chat";
 import { createClient } from "@/lib/supabase/server";
@@ -49,9 +48,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang="sw">
       <body>
         <LanguageProvider initialLanguage={initialLanguage}>
-          <SiteHeader />
+          <SiteHeader accountHref={accountHref} />
           {children}
-          <MobileAppNav accountHref={accountHref} />
           <MaarifaAIChat />
         </LanguageProvider>
         <Analytics />
