@@ -1116,3 +1116,65 @@ body:has(.storefront) .site-header nav .account-menu .nav-cta{background:#087b58
  body:has(.storefront) .site-header nav{grid-column:2;grid-row:2}
  body:has(.storefront) .site-header nav>a:last-child{padding:8px 12px!important}
 }
+
+
+/* Reference storefront header: centered identity, language first, three-line menu */
+body:has(.storefront) .site-header{
+  position:relative!important;z-index:100!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important;
+  grid-template-rows:auto!important;align-items:center!important;
+  gap:clamp(12px,2vw,24px)!important;
+  min-height:78px!important;padding:10px clamp(15px,5vw,64px)!important;
+  background:#fff!important;border-bottom:1px solid #dce9e2!important;
+  box-shadow:0 4px 18px rgba(16,65,48,.07)!important;
+}
+body:has(.storefront) .site-header .brand{grid-column:1;grid-row:1;justify-self:start;width:auto!important;justify-content:flex-start!important}
+body:has(.storefront) .site-header .language-toggle{
+  grid-column:2;grid-row:1;justify-self:center;
+  width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
+  border:1px solid #d8b66c!important;border-radius:50%!important;
+  background:#fff8e8!important;color:#075b43!important;box-shadow:0 2px 8px #174b3a14!important;
+}
+body:has(.storefront) .main-menu{grid-column:3;grid-row:1;position:relative;justify-self:end}
+.main-menu-trigger{
+  list-style:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:5px;width:46px;height:46px;min-width:46px;min-height:46px;padding:9px;
+  border:1px solid #d9e8df;border-radius:11px;background:#087b58;cursor:pointer;
+  box-shadow:0 4px 12px #087b5825;
+}
+.main-menu-trigger::-webkit-details-marker{display:none}
+.main-menu-trigger span{display:block;width:23px;height:2.5px;border-radius:4px;background:#fff;transition:transform .18s ease,opacity .18s ease}
+.main-menu[open] .main-menu-trigger span:first-child{transform:translateY(7.5px) rotate(45deg)}
+.main-menu[open] .main-menu-trigger span:nth-child(2){opacity:0}
+.main-menu[open] .main-menu-trigger span:last-child{transform:translateY(-7.5px) rotate(-45deg)}
+.main-menu-panel{
+  position:absolute;top:calc(100% + 11px);right:0;z-index:200;
+  width:min(310px,calc(100vw - 28px));padding:14px;
+  border:1px solid #dce9e2;border-radius:15px;background:#fff;
+  box-shadow:0 18px 45px rgba(13,53,39,.18);
+}
+.main-menu-heading{margin:2px 7px 10px;color:#a66b42;font-size:10px;font-weight:800;letter-spacing:1.7px}
+body:has(.storefront) .main-menu-panel nav{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:5px!important;width:100%}
+body:has(.storefront) .main-menu-panel nav>a,
+.main-menu-panel nav form button{
+  display:flex!important;align-items:center;justify-content:flex-start;min-height:46px;
+  width:100%;padding:11px 13px!important;border:0;border-radius:9px!important;
+  background:#f4f8f5!important;color:#174b3a!important;text-align:left;
+  font-size:14px!important;font-weight:700;cursor:pointer;
+}
+body:has(.storefront) .main-menu-panel nav>a:hover,
+.main-menu-panel nav form button:hover{background:#e5f2eb!important;color:#087b58!important}
+body:has(.storefront) .main-menu-panel nav>a.main-menu-signup{background:#087b58!important;color:#fff!important}
+.main-menu-panel nav form{width:100%;margin:0}
+.main-menu-panel nav form button{font-family:inherit}
+@media(max-width:560px){
+  body:has(.storefront) .site-header{
+    grid-template-columns:minmax(0,1fr) auto auto!important;
+    padding:9px 13px!important;gap:9px!important;min-height:68px!important;
+  }
+  body:has(.storefront) .site-header .brand{justify-content:flex-start!important}
+  body:has(.storefront) .site-header .brand-name{font-size:19px!important}
+  body:has(.storefront) .site-header .brand-mark{font-size:22px!important}
+  body:has(.storefront) .site-header .language-toggle{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}
+  .main-menu-trigger{width:42px;height:42px;min-width:42px;min-height:42px}
+}
