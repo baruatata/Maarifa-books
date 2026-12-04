@@ -21,6 +21,7 @@ export async function SiteHeader() {
         <span className="brand-mark" aria-hidden="true">📚</span>
         <span className="brand-name">Maarifa<span>Books</span></span>
       </Link>
+      <LanguageToggle />
       <nav aria-label="Main menu">
         <Link className="nav-cta" href="/#vitabu"><LanguageText sw="Vitabu" en="Books" /></Link>
         <Link className="nav-cta" href="/mafunzo"><LanguageText sw="Muongozo" en="Guide" /></Link>
@@ -49,7 +50,6 @@ export async function SiteHeader() {
           </>
         )}
       </nav>
-      <LanguageToggle />
     </header>
   );
 }
