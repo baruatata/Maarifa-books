@@ -1144,3 +1144,35 @@ body:has(.storefront) .site-header nav .account-menu .nav-cta{background:#087b58
  body:has(.storefront) .site-header nav{grid-column:3!important;grid-row:1!important;gap:4px!important}
  body:has(.storefront) .site-header nav>a{font-size:10px!important;padding:6px 7px!important}
 }
+
+
+/* Compact hamburger navigation: language switch remains before the menu */
+body:has(.storefront) .site-header .header-menu-shell{grid-column:3;grid-row:1;justify-self:end;position:relative;min-width:0}
+body:has(.storefront) .site-header .header-menu-trigger{display:none}
+body:has(.storefront) .site-header .header-menu-panel{display:contents}
+@media(max-width:800px){
+ body:has(.storefront) .site-header .header-menu-shell{grid-column:3!important;grid-row:1!important;justify-self:end!important;position:relative;z-index:30}
+ body:has(.storefront) .site-header .header-menu-trigger{
+  display:flex!important;width:42px;height:42px;padding:9px;flex-direction:column;justify-content:center;gap:5px;
+  border:1px solid #cfe3d9;border-radius:10px;background:#eaf6f0;color:#075b43;cursor:pointer
+ }
+ body:has(.storefront) .site-header .header-menu-trigger span{display:block;width:22px;height:2.5px;border-radius:3px;background:#075b43}
+ body:has(.storefront) .site-header .header-menu-panel{
+  display:none;position:absolute;top:calc(100% + 9px);right:0;width:min(270px,calc(100vw - 24px));
+  padding:12px;background:#fff;border:1px solid #d7ebe1;border-radius:14px;
+  box-shadow:0 12px 30px #123b2b24
+ }
+ body:has(.storefront) .site-header .header-menu-panel.is-open{display:block}
+ body:has(.storefront) .site-header .header-menu-panel nav{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+  gap:5px!important;max-width:none!important;overflow:visible!important;padding:0!important
+ }
+ body:has(.storefront) .site-header .header-menu-panel nav>a,
+ body:has(.storefront) .site-header .header-menu-panel nav .account-menu .nav-cta{
+  display:flex!important;width:100%;justify-content:flex-start!important;box-sizing:border-box;
+  min-height:42px!important;padding:10px 13px!important;border-radius:9px!important;
+  background:#eaf6f0!important;color:#075b43!important;border:1px solid #d7ebe1!important;
+  font-size:14px!important
+ }
+ body:has(.storefront) .site-header .header-menu-panel nav>a:last-child{background:#087b58!important;color:#fff!important;border-color:#087b58!important}
+}
