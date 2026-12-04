@@ -1116,3 +1116,31 @@ body:has(.storefront) .site-header nav .account-menu .nav-cta{background:#087b58
  body:has(.storefront) .site-header nav{grid-column:2;grid-row:2}
  body:has(.storefront) .site-header nav>a:last-child{padding:8px 12px!important}
 }
+
+/* Navigation is in the header only: remove the former fixed bottom tab bar */
+.mobile-app-nav{display:none!important}
+@media(max-width:800px){
+ body:has(.storefront) .site-header{
+  grid-template-columns:auto auto minmax(0,1fr)!important;
+  grid-template-rows:auto!important;align-items:center!important;gap:8px 10px!important;
+  padding:9px 12px!important
+ }
+ body:has(.storefront) .site-header .brand{grid-column:1!important;grid-row:1!important}
+ body:has(.storefront) .site-header .language-toggle{grid-column:2!important;grid-row:1!important;justify-self:start!important}
+ body:has(.storefront) .site-header nav{grid-column:3!important;grid-row:1!important;justify-self:end!important;
+  display:flex!important;align-items:center!important;justify-content:flex-end!important;
+  gap:5px!important;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+ body:has(.storefront) .site-header nav::-webkit-scrollbar{display:none}
+ body:has(.storefront) .site-header nav>a{
+  display:inline-flex!important;min-height:34px!important;padding:7px 9px!important;
+  background:#eaf6f0!important;color:#075b43!important;border:1px solid #d7ebe1!important;
+  border-radius:18px!important;font-size:11px!important;white-space:nowrap
+ }
+ body:has(.storefront) .site-header nav>a:last-child{background:#087b58!important;color:#fff!important;border-color:#087b58!important}
+}
+@media(max-width:560px){
+ body:has(.storefront) .site-header{grid-template-columns:auto auto minmax(0,1fr)!important;justify-items:stretch!important}
+ body:has(.storefront) .site-header .brand{justify-content:flex-start!important}
+ body:has(.storefront) .site-header nav{grid-column:3!important;grid-row:1!important;gap:4px!important}
+ body:has(.storefront) .site-header nav>a{font-size:10px!important;padding:6px 7px!important}
+}
