@@ -13,7 +13,7 @@ type Book = {
   category: string | null;
 };
 
-type Props = { books: Book[] };
+type Props = { books: Book[]; totalCount: number; freeCount: number };
 
 const money = (price: number) =>
   price > 0 ? "TSh " + new Intl.NumberFormat("sw-TZ").format(price) : "BURE";
@@ -33,7 +33,7 @@ const faqs = [
   },
 ];
 
-export function ReferenceStorefront({ books }: Props) {
+export function ReferenceStorefront({ books, totalCount, freeCount }: Props) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [priceFilter, setPriceFilter] = useState("all");
@@ -78,8 +78,6 @@ export function ReferenceStorefront({ books }: Props) {
     return filtered;
   }, [books, search, category, priceFilter, sortBy]);
 
-  const freeCount = books.filter((book) => book.price_tzs <= 0).length;
-  const formatsCount = new Set(books.map((book) => book.format.toLowerCase())).size;
   const savedBooks = books.filter((book) => savedIds.includes(book.id));
 
   function toggleSaved(id: string) {
@@ -139,8 +137,8 @@ export function ReferenceStorefront({ books }: Props) {
         </div>
         <div className="ref-highlights">
           <div className="ref-container ref-highlight-grid">
-            <div><span className="ref-highlight-icon">▤</span><div><strong>{books.length}</strong><b>Vitabu Maktabani</b><small>Vitabu vilivyoidhinishwa</small></div></div>
-            <div><span className="ref-highlight-icon terracotta">PDF</span><div><strong>{formatsCount}</strong><b>Aina za Vitabu</b><small>Miundo inayopatikana</small></div></div>
+            <div><span className="ref-highlight-icon">▤</span><div><strong>{totalCount}</strong><b>Vitabu Maktabani</b><small>Vitabu vilivyoidhinishwa</small></div></div>
+            <div><span className="ref-highlight-icon terracotta">PDF</span><div><strong>PDF</strong><b>PDF &amp; Audiobook</b><small>Vitabu vya Kiswahili</small></div></div>
             <div><span className="ref-highlight-icon">✓</span><div><strong>{freeCount}</strong><b>Vitabu vya Bure</b><small>Soma bila malipo</small></div></div>
             <div><span className="ref-highlight-icon terracotta">WA</span><div><strong>WhatsApp</strong><b>Malipo kwa Muuzaji</b><small>Mawasiliano ya moja kwa moja</small></div></div>
           </div>
