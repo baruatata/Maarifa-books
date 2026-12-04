@@ -2,6 +2,7 @@ import Link from "next/link";
 import { signOut } from "@/app/auth/actions";
 import { createClient } from "@/lib/supabase/server";
 import { LanguageToggle, LanguageText } from "@/components/language-provider";
+import { HeaderMenu } from "@/components/header-menu";
 
 export async function SiteHeader({ accountHref }: { accountHref: string }) {
   const supabase = await createClient();
@@ -22,6 +23,7 @@ export async function SiteHeader({ accountHref }: { accountHref: string }) {
         <span className="brand-name">Maarifa<span>Books</span></span>
       </Link>
       <LanguageToggle />
+      <HeaderMenu>
       <nav aria-label="Main menu">
         <Link className="nav-cta" href="/"><LanguageText sw="Mwanzo" en="Home" /></Link>
         <Link className="nav-cta" href="/#vitabu"><LanguageText sw="Vitabu" en="Books" /></Link>
@@ -52,6 +54,7 @@ export async function SiteHeader({ accountHref }: { accountHref: string }) {
           </>
         )}
       </nav>
+      </HeaderMenu>
     </header>
   );
 }
