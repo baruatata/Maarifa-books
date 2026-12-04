@@ -3,7 +3,7 @@ import { signOut } from "@/app/auth/actions";
 import { createClient } from "@/lib/supabase/server";
 import { LanguageToggle, LanguageText } from "@/components/language-provider";
 
-export async function SiteHeader() {
+export async function SiteHeader({ accountHref }: { accountHref: string }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const [{ data: profile }, { data: sellerApplication }] = user
@@ -23,8 +23,10 @@ export async function SiteHeader() {
       </Link>
       <LanguageToggle />
       <nav aria-label="Main menu">
+        <Link className="nav-cta" href="/"><LanguageText sw="Mwanzo" en="Home" /></Link>
         <Link className="nav-cta" href="/#vitabu"><LanguageText sw="Vitabu" en="Books" /></Link>
         <Link className="nav-cta" href="/mafunzo"><LanguageText sw="Muongozo" en="Guide" /></Link>
+        <Link className="nav-cta" href={accountHref}><LanguageText sw="Akaunti" en="Account" /></Link>
         {user ? (
           <>
             {profile?.role === "buyer" && <Link className="nav-cta" href="/dashboard/jihudumie"><LanguageText sw="Jihudumie" en="My account" /></Link>}
