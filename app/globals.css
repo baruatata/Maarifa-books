@@ -1390,3 +1390,46 @@ body:has(.reference-home) .main-menu-panel nav form button{display:flex!importan
 body:has(.reference-home) .main-menu-panel nav>a:hover,
 body:has(.reference-home) .main-menu-panel nav form button:hover{background:#e7f0e8!important;color:#0f3d2e!important}
 body:has(.reference-home) .main-menu-panel nav>a.main-menu-signup{background:#0f3d2e!important;color:#fff!important}
+
+
+/* Final mobile/header corrections requested: no bottom tab bar, visible dark hamburger, plain menu links */
+.mobile-app-nav{display:none!important}
+@media(max-width:640px){
+  body{padding-bottom:0!important}
+  .home-shell{padding-bottom:0!important}
+  .home-back-to-top{bottom:20px!important}
+  .reader-back-to-top{bottom:20px!important}
+}
+body:has(.reference-home) .main-menu-trigger{
+  background:#fff!important;
+  border:1px solid #d8d4cd!important;
+  box-shadow:none!important;
+}
+body:has(.reference-home) .main-menu-trigger span{
+  background:#1d2924!important;
+  width:23px!important;
+  height:2.5px!important;
+  opacity:1!important;
+}
+body:has(.reference-home) .main-menu-panel{
+  background:#fff!important;
+  border:1px solid #e4ddd2!important;
+  box-shadow:0 12px 30px rgba(25,35,29,.12)!important;
+}
+body:has(.reference-home) .main-menu-panel nav>a,
+body:has(.reference-home) .main-menu-panel nav form button{
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  color:#174b3a!important;
+}
+body:has(.reference-home) .main-menu-panel nav>a:hover,
+body:has(.reference-home) .main-menu-panel nav form button:hover{
+  background:transparent!important;
+  color:#c66d3b!important;
+}
+body:has(.reference-home) .main-menu-panel nav>a.main-menu-signup{
+  background:transparent!important;
+  color:#174b3a!important;
+}
