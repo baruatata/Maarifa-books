@@ -1433,3 +1433,56 @@ body:has(.reference-home) .main-menu-panel nav>a.main-menu-signup{
   background:transparent!important;
   color:#174b3a!important;
 }
+
+
+/* Definitive header/menu overrides: apply on every route and device */
+.site-header .main-menu{position:relative;display:block;z-index:1000}
+.site-header .main-menu-trigger{
+  list-style:none!important;display:flex!important;flex-direction:column!important;
+  justify-content:center!important;align-items:center!important;gap:5px!important;
+  width:46px!important;height:46px!important;padding:9px!important;
+  border:1px solid #d8d4cd!important;border-radius:10px!important;
+  background:#fff!important;color:#173f31!important;cursor:pointer!important;
+}
+.site-header .main-menu-trigger::-webkit-details-marker{display:none!important}
+.site-header .main-menu-trigger::marker{content:""!important}
+.site-header .main-menu-trigger span{
+  display:block!important;width:25px!important;height:3px!important;
+  min-height:3px!important;border-radius:4px!important;background:#173f31!important;
+  opacity:1!important;visibility:visible!important;
+}
+.site-header .main-menu-panel{
+  position:absolute!important;right:0!important;top:calc(100% + 10px)!important;
+  z-index:1100!important;min-width:220px!important;padding:12px!important;
+  background:#fff!important;border:1px solid #e4ddd2!important;
+  border-radius:13px!important;box-shadow:0 14px 35px #17251d24!important;
+}
+.site-header .main-menu-panel nav{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  gap:0!important;
+}
+.site-header .main-menu-panel nav>a,
+.site-header .main-menu-panel nav form button,
+.site-header .main-menu-panel nav>a.main-menu-signup{
+  display:flex!important;width:100%!important;min-height:43px!important;
+  align-items:center!important;justify-content:flex-start!important;
+  padding:10px 8px!important;margin:0!important;border:0!important;
+  border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;color:#173f31!important;text-align:left!important;
+}
+.site-header .main-menu-panel nav>a:hover,
+.site-header .main-menu-panel nav form button:hover{
+  background:transparent!important;color:#b65f35!important;
+}
+@media(max-width:650px){
+  .site-header .main-menu-trigger{width:42px!important;height:42px!important}
+  .site-header .main-menu-trigger span{width:23px!important}
+}
+/* Hide any legacy fixed bottom tab bar on the storefront */
+@media(max-width:800px){
+  body:has(.reference-home) .mobile-app-nav,
+  body:has(.reference-home) .bottom-tab-nav,
+  body:has(.reference-home) .bottom-navigation,
+  body:has(.reference-home) .mobile-bottom-nav{display:none!important}
+  body:has(.reference-home){padding-bottom:0!important}
+}
