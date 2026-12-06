@@ -30,17 +30,16 @@ export async function SiteHeader() {
         <Link href="/#waandishi"><LanguageText sw="Waandishi" en="Authors" /></Link>
         <Link href="/#vitabu"><LanguageText sw="Maktaba" en="Library" /></Link>
         <Link href="/mafunzo"><LanguageText sw="Muongozo" en="Guide" /></Link>
+        <Link href={user ? "/dashboard/jihudumie" : "/ingia?next=%2Fdashboard%2Fjihudumie"}><LanguageText sw="Jihudumie" en="Self-service" /></Link>
+        <Link href={user ? "/dashboard" : "/ingia"}><LanguageText sw="Akaunti" en="Account" /></Link>
         {user ? (
           <>
-            {profile?.role === "buyer" && <Link href="/dashboard/jihudumie"><LanguageText sw="Jihudumie" en="Self-service" /></Link>}
             {profile?.role !== "buyer" && <Link href={sellerApproved ? "/dashboard/kitabu" : "/wauzaji"}>{sellerApproved ? <LanguageText sw="Pakia kitabu" en="Upload a book" /> : <LanguageText sw="Uza vitabu" en="Sell books" />}</Link>}
-            {profile?.role === "admin" ? <Link href="/admin"><LanguageText sw="Admin" en="Admin" /></Link> : <Link href="/dashboard"><LanguageText sw="Dashibodi" en="Dashboard" /></Link>}
+            {profile?.role === "admin" && <Link href="/admin"><LanguageText sw="Admin" en="Admin" /></Link>}
+            {profile?.role !== "admin" && <Link href="/dashboard"><LanguageText sw="Dashibodi" en="Dashboard" /></Link>}
           </>
         ) : (
-          <>
-            <Link href="/ingia?next=%2Fdashboard%2Fjihudumie"><LanguageText sw="Jihudumie" en="Self-service" /></Link>
-            <Link className="main-menu-signup" href="/ingia#jisajili"><LanguageText sw="Jisajili" en="Sign up" /></Link>
-          </>
+          <Link className="main-menu-signup" href="/ingia#jisajili"><LanguageText sw="Jisajili" en="Sign up" /></Link>
         )}
       </nav>
 
