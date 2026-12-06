@@ -1130,3 +1130,64 @@ body:has(.ref-home){background:#faf8f3!important;color:#1a1a1a!important}
  .ref-logo{font-size:29px}
  .ref-search{order:initial;flex:0 1 auto;width:100%}
 }
+
+
+/* Consistent MaarifaBooks shell on every internal page and tab. */
+body:not(:has(.ref-home)){background:#faf8f3!important;color:#172033}
+body:not(:has(.ref-home))>.site-header{
+  min-height:108px;padding:12px 18px 14px;background:#1b2430!important;
+  border-bottom:1px solid #344253;gap:8px;
+}
+body:not(:has(.ref-home))>.site-header .brand-text-logo{min-height:52px!important;justify-content:center;width:100%;gap:9px}
+body:not(:has(.ref-home))>.site-header .brand-mark{font-size:36px!important}
+body:not(:has(.ref-home))>.site-header .brand-name{font-size:clamp(30px,6vw,42px)!important;letter-spacing:-1.2px!important;color:#fff!important}
+body:not(:has(.ref-home))>.site-header .brand-name span{color:#f4b942!important}
+body:not(:has(.ref-home))>.site-header nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+body:not(:has(.ref-home))>.site-header .nav-cta{background:#2b3645;color:#fff!important;border:1px solid #526174;border-radius:7px}
+body:not(:has(.ref-home))>.site-header .nav-cta:hover{background:#f4b942;color:#1b2430!important}
+@media(max-width:640px){
+ body:not(:has(.ref-home))>.site-header{min-height:76px;padding:8px 12px 10px;gap:2px}
+ body:not(:has(.ref-home))>.site-header .brand-text-logo{min-height:48px!important;gap:7px}
+ body:not(:has(.ref-home))>.site-header .brand-mark{font-size:30px!important}
+ body:not(:has(.ref-home))>.site-header .brand-name{font-size:clamp(27px,7.4vw,34px)!important;letter-spacing:-.9px!important}
+ body:not(:has(.ref-home))>.site-header .language-toggle{margin-top:0}
+ body:not(:has(.ref-home))>.site-header nav{display:none!important}
+ body:not(:has(.ref-home))>.mobile-app-nav{
+   background:#1b2430!important;border-top:1px solid #39475a;
+   box-shadow:0 -8px 24px rgba(16,29,54,.2)
+ }
+ body:not(:has(.ref-home))>.mobile-app-nav .mobile-app-nav-item{color:#e5e7eb!important;background:transparent}
+ body:not(:has(.ref-home))>.mobile-app-nav .mobile-app-nav-item.active{color:#f4b942!important;background:#2b3645}
+ body:not(:has(.ref-home))>.mobile-app-nav .mobile-app-nav-icon{color:#f4b942}
+}
+
+/* Compact signup, login and customer OTP forms on mobile screens. */
+.auth-screen{padding:18px 14px}
+.auth-modal{width:min(620px,100%);padding:36px 38px;border-radius:30px}
+.auth-close{width:54px;height:54px;top:24px;right:24px;font-size:28px}
+.auth-eyebrow{font-size:14px;margin-bottom:12px}
+.auth-modal>h1{font-size:clamp(28px,4vw,36px)}
+.auth-description{font-size:16px;line-height:1.5;margin:10px 0 24px}
+.auth-tabs{padding:5px;margin-bottom:24px;border-radius:17px}
+.auth-tab{min-height:50px;padding:8px 6px;border-radius:12px;font-size:14px}
+.auth-modal .auth-form .field{gap:6px;margin-bottom:16px}
+.auth-modal .auth-form .field label{font-size:15px}
+.auth-modal .auth-form .field input,.auth-modal .auth-form .field select{min-height:58px;padding:12px 18px;border-radius:15px;font-size:16px}
+.auth-modal .auth-form .btn{min-height:62px;border-radius:15px;font-size:18px}
+.auth-modal .auth-form .muted{margin-top:15px;font-size:13px}
+.auth-otp>p.muted{font-size:14px}
+@media(max-width:600px){
+ .auth-screen{min-height:100svh;padding:10px 10px}
+ .auth-modal{max-height:calc(100svh - 20px);padding:30px 20px 24px;border-radius:26px}
+ .auth-close{top:17px;right:17px;width:44px;height:44px;font-size:25px}
+ .auth-eyebrow{font-size:12px;margin:0 54px 12px 0}
+ .auth-modal>h1{font-size:clamp(26px,7vw,32px);margin:0 42px 8px 0}
+ .auth-description{font-size:14px;line-height:1.45;margin:8px 0 20px}
+ .auth-tabs{padding:4px;margin-bottom:20px;border-radius:15px}
+ .auth-tab{min-height:46px;padding:7px 4px;border-radius:11px;font-size:12px;line-height:1.2}
+ .auth-modal .auth-form .field{margin-bottom:14px}
+ .auth-modal .auth-form .field label{font-size:14px}
+ .auth-modal .auth-form .field input,.auth-modal .auth-form .field select{min-height:54px;padding:11px 15px;border-radius:14px;font-size:16px}
+ .auth-modal .auth-form .btn{min-height:58px;border-radius:14px;font-size:17px}
+ .auth-modal .auth-form .muted{margin-top:12px;font-size:12px}
+}
