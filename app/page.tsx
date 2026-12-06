@@ -103,7 +103,6 @@ export default async function Home({ searchParams }: HomeProps) {
       <footer className="ref-footer">
         <div className="ref-wrap"><b>MaarifaBooks</b><span>MaarifaBooks by <a href="https://lumbwadigital.vercel.app">lumbwadigital</a></span></div>
       </footer>
-      <Link className="ref-ai" href="/maarifa-ai" aria-label="Muulize Maarifa AI">✦ Muulize Maarifa AI</Link>
       <nav className="ref-mobile-tabs" aria-label="Menyu ya chini">
         <Link className="on" href="/">Mwanzo</Link><Link href="#vitabu">Vitabu</Link><Link href="/mafunzo">Muongozo</Link><Link href="/ingia">Ingia</Link>
       </nav>
