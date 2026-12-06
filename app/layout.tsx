@@ -6,7 +6,6 @@ import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { MobileAppNav } from "@/components/mobile-app-nav";
 import { LanguageProvider } from "@/components/language-provider";
-import { MaarifaAIChat } from "@/components/maarifa-ai-chat";
 import { createClient } from "@/lib/supabase/server";
 
 const siteUrl = "https://maarifabooks.vercel.app";
@@ -52,7 +51,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <SiteHeader />
           {children}
           <MobileAppNav accountHref={accountHref} />
-          <MaarifaAIChat />
         </LanguageProvider>
         <Analytics />
         <SpeedInsights />
