@@ -46,6 +46,7 @@ export async function reviewSeller(formData: FormData) {
   const { data: application, error: lookupError } = await supabase
     .from("seller_applications").select("id,user_id,status").eq("id", applicationId).eq("user_id", userId).single();
   if (lookupError || !application) redirect("/admin?error=Ombi+halijapatikana");
+  if (application.status !== "pending") redirect("/admin?error=Ombi+hili+tayari+limeshughulikiwa");
 
   const { error: appError } = await supabase.from("seller_applications").update({
     status: decision,
@@ -60,6 +61,16 @@ export async function reviewSeller(formData: FormData) {
     ...(decision === "approved" ? { role: "seller" } : {}),
   }).eq("id", userId);
   if (profileError) redirect("/admin?error=Ombi+limesasishwa+lakini+hali+ya+akaunti+haikubadilika%3A+" + encodeURIComponent(profileError.message));
+
+  if (decision === "approved") {
+    const { error: notificationError } = await supabase.from("seller_notifications").insert({
+      user_id: userId,
+      title: "Hongera! Umeidhinishwa kuwa muuzaji",
+      message: "Ombi lako la kujiunga na MaarifaBooks limeidhinishwa. Duka lako sasa limewezeshwa. Fungua dashibodi yako kuanza kupakia na kusimamia vitabu.",
+      notification_type: "seller_approval",
+    });
+    if (notificationError) redirect("/admin?error=" + encodeURIComponent("Muuzaji ameidhinishwa lakini taarifa ya Dashboard haikutumwa: " + notificationError.message));
+  }
 
   revalidatePath("/admin");
   revalidatePath("/dashboard");
