@@ -52,11 +52,6 @@ export async function SiteHeader() {
           )}
         </div>
       </header>
-      <nav className="ref-sub" aria-label="Waandishi">
-        <div className="ref-wrap">
-          <Link href="/wauzaji"><LanguageText sw="Waandishi" en="Authors" /></Link>
-        </div>
-      </nav>
     </>
   );
 }
