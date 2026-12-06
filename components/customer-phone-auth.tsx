@@ -12,7 +12,7 @@ function toE164(value: string, en: boolean) {
   throw new Error(en ? "Enter a valid Tanzanian phone number, for example 0652245742." : "Weka namba sahihi ya Tanzania, mfano 0652245742.");
 }
 
-export function CustomerPhoneAuth({ next }: { next?: string }) {
+export function CustomerPhoneAuth({ next, hideModeSelect = false }: { next?: string; hideModeSelect?: boolean }) {
   const { en } = useLanguage();
   const [mode, setMode] = useState<"signup" | "login">("signup");
   const [name, setName] = useState("");
@@ -92,19 +92,19 @@ export function CustomerPhoneAuth({ next }: { next?: string }) {
     } finally { setBusy(false); }
   }
 
-  return <section className="panel form" style={{ marginBottom: 20 }}>
+  return <section className="panel form auth-form auth-otp">
     <h2>{mode === "signup" ? (en ? "Sign up with your phone" : "Jisajili kwa simu") : (en ? "Sign in with your phone" : "Ingia kwa simu")}</h2>
     <p className="muted">{en ? "You do not need an email address or password. You will use an SMS OTP to verify your phone number." : "Huhitaji barua pepe wala nenosiri. Utatumia OTP ya SMS kuthibitisha namba yako."}</p>
     {error && <p className="message" role="alert">{error}</p>}
     {message && <p className="notice" role="status">{message}</p>}
     {step === "details" ? <form onSubmit={requestOtp}>
-      <div className="field">
+      {!hideModeSelect && <div className="field">
         <label htmlFor="customer-phone-mode">{en ? "What would you like to do?" : "Unataka kufanya nini?"}</label>
         <select id="customer-phone-mode" value={mode} onChange={e => setMode(e.target.value as "signup" | "login")}>
           <option value="signup">{en ? "Create a new account" : "Fungua akaunti mpya"}</option>
           <option value="login">{en ? "I already have an account" : "Nina akaunti tayari"}</option>
         </select>
-      </div>
+      </div>}
       {mode === "signup" && <div className="field">
         <label htmlFor="customer-full-name">{en ? "Full name" : "Jina kamili"}</label>
         <input id="customer-full-name" autoComplete="name" value={name} onChange={e => setName(e.target.value)} required />
