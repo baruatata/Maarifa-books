@@ -11,7 +11,7 @@ function authRedirect(path: string, message: string, kind: "error" | "success" =
 export async function signUp(formData: FormData) {
   const supabase = await createClient();
   const full_name = String(formData.get("full_name") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   const phone = String(formData.get("phone") ?? "").trim();
   const preferred_language = String(formData.get("preferred_language") ?? "sw") === "en" ? "en" : "sw";
@@ -26,11 +26,14 @@ export async function signIn(formData: FormData) {
   const supabase = await createClient();
   const next = String(formData.get("next") ?? "");
   const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
-  const { error } = await supabase.auth.signInWithPassword({ email: String(formData.get("email") ?? ""), password: String(formData.get("password") ?? "") });
-  if (error) authRedirect(safeNext, error.message);
-  const { data: factors } = await supabase.auth.mfa.listFactors();
-  for (const factor of factors?.totp ?? []) {
-    if (factor.status === "verified") await supabase.auth.mfa.unenroll({ factorId: factor.id });
+  const { error } = await supabase.auth.signInWithPassword({ email: String(formData.get("email") ?? "").trim().toLowerCase(), password: String(formData.get("password") ?? "") });
+  if (error) {
+    const message = error.message.toLowerCase().includes("invalid login credentials")
+      ? "Barua pepe au nenosiri si sahihi. Hakikisha unatumia akaunti iliyosajiliwa kwenye MaarifaBooks."
+      : error.message.toLowerCase().includes("email not confirmed")
+        ? "Thibitisha barua pepe yako kupitia ujumbe tuliokutumia kabla ya kuingia."
+        : error.message;
+    authRedirect(safeNext, message);
   }
   redirect(safeNext);
 }
