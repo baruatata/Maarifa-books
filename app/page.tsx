@@ -40,12 +40,8 @@ export default async function Home({ searchParams }: HomeProps) {
           <Link className="ref-top-link" href="/ingia#jisajili">Jisajili</Link>
         </div>
       </div>
-      <nav className="ref-sub">
-        <div className="ref-wrap">
-          <Link href={searchHref}>Vitabu</Link>
-          {categories.map((item) => <Link href={categoryHref(item)} key={item}>{item}</Link>)}
-          <Link href="/wauzaji">Kwa waandishi</Link>
-        </div>
+      <nav className="ref-sub" aria-label="Waandishi">
+        <div className="ref-wrap"><Link href="/wauzaji">Waandishi</Link></div>
       </nav>
 
       <div className="ref-wrap">
