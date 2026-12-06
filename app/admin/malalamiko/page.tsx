@@ -20,7 +20,7 @@ const statusLabels: Record<string, string> = {
 export default async function AdminCustomerTicketsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; saved?: string }>;
+  searchParams: Promise<{ error?: string; saved?: string; sms_error?: string }>;
 }) {
   const params = await searchParams;
   const supabase = await createClient();
@@ -56,6 +56,7 @@ export default async function AdminCustomerTicketsPage({
     <h1><LanguageText sw="Malalamiko ya wateja" en="Customer complaints"/></h1>
     <p className="muted"><LanguageText sw="Pitia maombi, jibu wateja na sasisha hali ya kila ombi. Namba za kumbukumbu ni za kipekee." en="Review requests, reply to customers and update each request status. Every reference number is unique."/></p>
     {params.error && <p className="message" role="alert">{params.error}</p>}
+    {params.sms_error && <p className="message" role="alert">Jibu limehifadhiwa kwenye mfumo, lakini SMS haikutumwa. Hakiki Sender ID, namba ya mteja na salio la eHub.</p>}
     {params.saved && <p className="notice"><LanguageText sw="Mabadiliko yamehifadhiwa." en="Changes saved."/></p>}
     {error && <p className="message"><LanguageText sw="Imeshindikana kupakia malalamiko." en="Could not load complaints."/></p>}
     {!tickets?.length && !error && <section className="panel" style={{ padding: 20 }}><LanguageText sw="Bado hakuna malalamiko kutoka kwa wateja." en="There are no customer complaints yet."/></section>}
