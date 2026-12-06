@@ -70,6 +70,16 @@ export async function reviewSeller(formData: FormData) {
       notification_type: "seller_approval",
     });
     if (notificationError) redirect("/admin?error=" + encodeURIComponent("Muuzaji ameidhinishwa lakini taarifa ya Dashboard haikutumwa: " + notificationError.message));
+
+    const { data: smsResult, error: smsError } = await supabase.functions.invoke("notify-seller-approval", {
+      body: { user_id: userId },
+    });
+    if (smsError || !smsResult?.success) {
+      const reason = smsResult?.error || smsError?.message || "Sababu haijajulikana";
+      revalidatePath("/admin");
+      revalidatePath("/dashboard");
+      redirect("/admin?success=" + encodeURIComponent("Muuzaji ameidhinishwa na taarifa ya Dashboard imehifadhiwa. SMS haikutumwa: " + reason));
+    }
   }
 
   revalidatePath("/admin");
