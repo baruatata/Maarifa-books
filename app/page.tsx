@@ -40,9 +40,6 @@ export default async function Home({ searchParams }: HomeProps) {
           <Link className="ref-top-link" href="/ingia#jisajili">Jisajili</Link>
         </div>
       </div>
-      <nav className="ref-sub" aria-label="Waandishi">
-        <div className="ref-wrap"><Link href="/wauzaji">Waandishi</Link></div>
-      </nav>
 
       <div className="ref-wrap">
         <section className="ref-hero">
@@ -73,6 +70,7 @@ export default async function Home({ searchParams }: HomeProps) {
                     ) : (
                       <><i className="ref-format">{book.format.toUpperCase()}</i><span className="ref-initial">{book.title.trim().charAt(0).toUpperCase()}</span></>
                     )}
+                    {book.format === "audiobook" && <span className="ref-audiobook-badge">♫ AUDIOBOOK</span>}
                   </div>
                   <div className="ref-info">
                     <b>{book.title}</b>
