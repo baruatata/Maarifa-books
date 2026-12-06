@@ -16,40 +16,52 @@ export async function SiteHeader() {
   const sellerApproved = sellerApplication?.status === "approved";
 
   return (
-    <header className="site-header">
-      <Link className="brand brand-text-logo" href="/" aria-label="MaarifaBooks mwanzo">
-        <span className="brand-mark" aria-hidden="true">📚</span>
-        <span className="brand-name">Maarifa<span>Books</span></span>
-      </Link>
-      <nav aria-label="Main menu">
-        <Link className="nav-cta" href="/#vitabu"><LanguageText sw="Vitabu" en="Books" /></Link>
-        <Link className="nav-cta" href="/mafunzo"><LanguageText sw="Muongozo" en="Guide" /></Link>
-        {user ? (
-          <>
-            {profile?.role === "buyer" && <Link className="nav-cta" href="/dashboard/jihudumie"><LanguageText sw="Jihudumie" en="My account" /></Link>}
-            {profile?.role !== "buyer" && <Link className="nav-cta" href={sellerApproved ? "/dashboard/kitabu" : "/wauzaji"}>{sellerApproved ? <LanguageText sw="Pakia kitabu" en="Upload a book" /> : <LanguageText sw="Uza vitabu" en="Sell books" />}</Link>}
-            {profile?.role === "admin" ? (
-              <Link className="nav-cta" href="/admin"><LanguageText sw="Admin" en="Admin" /></Link>
-            ) : (
-              <details className="account-menu">
-                <summary className="nav-cta"><LanguageText sw="Akaunti yangu" en="My account" /></summary>
-                <div className="account-menu-panel">
-                  <Link href="/dashboard"><LanguageText sw="Dashibodi" en="Dashboard" /></Link>
-                  {profile?.role === "buyer" && <Link href="/dashboard/jihudumie"><LanguageText sw="Jihudumie" en="Self-service" /></Link>}
-                  {sellerApproved && <Link href="/dashboard/kitabu"><LanguageText sw="Pakia kitabu" en="Upload a book" /></Link>}
-                  <form action={signOut}><button type="submit"><LanguageText sw="Toka" en="Sign out" /></button></form>
-                </div>
-              </details>
-            )}
-          </>
-        ) : (
-          <>
-            <Link className="nav-cta" href="/ingia?next=%2Fdashboard%2Fjihudumie"><LanguageText sw="Jihudumie" en="Self-service" /></Link>
-            <Link className="nav-cta" href="/ingia#jisajili"><LanguageText sw="Jisajili" en="Sign up" /></Link>
-          </>
-        )}
+    <>
+      <header className="site-header ref-bar">
+        <div className="ref-wrap ref-top">
+          <Link className="ref-logo" href="/" aria-label="MaarifaBooks mwanzo">MaarifaBooks<span>.</span></Link>
+          <form className="ref-search" action="/" method="get" role="search">
+            <input type="search" name="q" placeholder="Tafuta kitabu au mwandishi" aria-label="Tafuta kitabu au mwandishi" />
+            <button type="submit" aria-label="Tafuta"><LanguageText sw="Tafuta" en="Search" /></button>
+          </form>
+          <Link className="ref-top-link" href="/mafunzo"><LanguageText sw="Muongozo" en="Guide" /></Link>
+          {user ? (
+            <>
+              {profile?.role === "buyer" ? (
+                <Link className="ref-top-link" href="/dashboard/jihudumie"><LanguageText sw="Jihudumie" en="Self-service" /></Link>
+              ) : (
+                <Link className="ref-top-link" href={sellerApproved ? "/dashboard/kitabu" : "/wauzaji"}>{sellerApproved ? <LanguageText sw="Pakia kitabu" en="Upload a book" /> : <LanguageText sw="Uza vitabu" en="Sell books" />}</Link>
+              )}
+              {profile?.role === "admin" ? <Link className="ref-top-link" href="/admin">Admin</Link> : (
+                <details className="account-menu">
+                  <summary className="ref-top-link"><LanguageText sw="Akaunti" en="Account" /></summary>
+                  <div className="account-menu-panel">
+                    <Link href="/dashboard"><LanguageText sw="Dashibodi" en="Dashboard" /></Link>
+                    {profile?.role === "buyer" && <Link href="/dashboard/jihudumie"><LanguageText sw="Jihudumie" en="Self-service" /></Link>}
+                    {sellerApproved && <Link href="/dashboard/kitabu"><LanguageText sw="Pakia kitabu" en="Upload a book" /></Link>}
+                    <form action={signOut}><button type="submit"><LanguageText sw="Toka" en="Sign out" /></button></form>
+                  </div>
+                </details>
+              )}
+            </>
+          ) : (
+            <>
+              <Link className="ref-top-link" href="/ingia?next=%2Fdashboard%2Fjihudumie"><LanguageText sw="Jihudumie" en="Self-service" /></Link>
+              <Link className="ref-top-link" href="/ingia#jisajili"><LanguageText sw="Jisajili" en="Sign up" /></Link>
+            </>
+          )}
+          <LanguageToggle />
+        </div>
+      </header>
+      <nav className="ref-sub" aria-label="Menyu ya vitabu">
+        <div className="ref-wrap">
+          <Link href="/#vitabu"><LanguageText sw="Vitabu" en="Books" /></Link>
+          <Link href="/?category=Maendeleo%20binafsi"><LanguageText sw="Maendeleo binafsi" en="Personal development" /></Link>
+          <Link href="/?category=Biashara"><LanguageText sw="Biashara" en="Business" /></Link>
+          <Link href="/?category=Elimu"><LanguageText sw="Elimu" en="Education" /></Link>
+          <Link href="/wauzaji"><LanguageText sw="Kwa waandishi" en="For authors" /></Link>
+        </div>
       </nav>
-      <LanguageToggle />
-    </header>
+    </>
   );
 }
