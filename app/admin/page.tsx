@@ -19,7 +19,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   if (me?.role !== "admin") redirect("/dashboard?error=Huna+ruhusa+ya+admin");
 
   const [{ data: applications }, { data: books }, { data: allBooks }, { count: sellerCount }, { count: bookCount }, { count: memberCount }, { data: members }, { data: allCouponRequests }, { data: redeemedCodes }, { data: paidOrders }, { data: confirmedPayments }] = await Promise.all([
-    supabase.from("seller_applications").select("id,user_id,store_name,bio,phone_number,status,created_at").eq("status", "pending").order("created_at", { ascending: true }),
+    supabase.from("seller_applications").select("id,user_id,store_name,bio,phone_number,status,created_at").order("created_at", { ascending: true }),
     supabase.from("books").select("id,seller_id,title,author_name,description,format,language,price_tzs,status,created_at,file_path,cover_path").eq("status", "pending").order("created_at", { ascending: true }),
     supabase.from("books").select("id,seller_id,title,author_name,description,format,language,price_tzs,status,created_at,file_path,cover_path").order("created_at", { ascending: false }),
     supabase.from("seller_applications").select("*", { count: "exact", head: true }).eq("status", "pending"),
@@ -31,7 +31,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     supabase.from("orders").select("id,buyer_id,paid_at,created_at,order_items(book_id,books(title))").eq("status", "paid").order("paid_at", { ascending: false }).limit(1000),
     supabase.from("payment_submissions").select("order_id,payer_phone").eq("status", "confirmed").limit(1000),
   ]);
-  const sellerRows = (applications ?? []) as SellerApplication[];
+  const allSellerRows = (applications ?? []) as SellerApplication[];
+  const sellerRows = allSellerRows.filter(row => row.status === "pending");
+  const approvedSellerRows = allSellerRows.filter(row => row.status === "approved");
   const memberRows = (members ?? []) as MemberProfile[];
   const bookRows = (books ?? []) as Book[];
   const libraryRows = (allBooks ?? []) as Book[];
@@ -150,7 +152,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <div className="admin-review-top"><div><h3>{application.store_name}</h3><p>{profile?.full_name || "Jina halipo"} · {profile?.email || "Email haipo"}</p><p>WhatsApp ya kupokea oda: {application.phone_number}{profile?.phone ? " · Simu ya akaunti: " + profile.phone : ""}</p>{application.bio && <p className="admin-description">{application.bio}</p>}<small>Ametuma: {new Date(application.created_at).toLocaleDateString("sw-TZ")}</small></div><span className="admin-pending">Inasubiri</span></div>
               <form action={reviewSeller} className="admin-review-form"><input type="hidden" name="application_id" value={application.id}/><input type="hidden" name="user_id" value={application.user_id}/><input name="review_note" placeholder="Maoni (hiari)" aria-label="Maoni ya ukaguzi"/><button className="btn" name="decision" value="approved">Idhinisha</button><button className="btn btn-danger" name="decision" value="rejected">Kataa</button></form>
             </article>; })}</div>}
-          </section>}
+            <div className="admin-panel-heading" style={{marginTop:28}}><div><span className="admin-gold-kicker">WALIOIDHINISHWA</span><h2>Wauzaji waliojiunga</h2></div><span className="admin-count">{approvedSellerRows.length} wauzaji</span></div>
+            {approvedSellerRows.length === 0 ? <div className="admin-empty">Bado hakuna muuzaji aliyeidhinishwa.</div> : <div className="admin-review-list">{approvedSellerRows.map(application => { const profile = profileMap.get(application.user_id); const digits = application.phone_number.replace(/\\D/g, ""); const waPhone = digits.startsWith("0") ? "255" + digits.slice(1) : digits.startsWith("255") ? digits : digits.length === 9 ? "255" + digits : digits; const message = encodeURIComponent("Hongera " + (profile?.full_name || application.store_name) + "! Ombi lako la kujiunga na MaarifaBooks limeidhinishwa. Duka lako " + application.store_name + " sasa limewezeshwa. Ingia kwenye Dashboard yako kuanza kupakia na kusimamia vitabu: https://maarifabooks.vercel.app/dashboard"); return <article className="admin-review-card" key={application.id}>
+              <div className="admin-review-top"><div><h3>{application.store_name}</h3><p>{profile?.full_name || "Jina halipo"} · {profile?.email || "Email haipo"}</p><p>WhatsApp: {application.phone_number}</p><small>Ameidhinishwa: {new Date(application.created_at).toLocaleDateString("sw-TZ")}</small></div><span className="admin-count">Ameidhinishwa</span></div>
+              <div className="admin-review-form"><a className="btn" href={waPhone ? "https://wa.me/" + waPhone + "?text=" + message : "#"} target="_blank" rel="noreferrer" aria-label={"Tuma ujumbe wa idhini kwa " + application.store_name}>WhatsApp · Mjulishe ameidhinishwa</a></div>
+            </article>; })}</div>}
+          </section>
 
           {tab === "books" && <section className="admin-panel" id="book-review">
             <div className="admin-panel-heading"><div><span className="admin-gold-kicker">UKAGUZI WA MAUDHUI</span><h2>Vitabu vinavyosubiri</h2></div><span className="admin-count">{bookRows.length} vinasubiri</span></div>
