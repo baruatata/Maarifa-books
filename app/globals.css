@@ -1191,3 +1191,51 @@ body:not(:has(.ref-home))>.site-header .nav-cta:hover{background:#f4b942;color:#
  .auth-modal .auth-form .btn{min-height:58px;border-radius:14px;font-size:17px}
  .auth-modal .auth-form .muted{margin-top:12px;font-size:12px}
 }
+
+
+/* Shared storefront navigation: internal routes use the same header and tabs as Home. */
+body:has(.ref-home)>.ref-sub{display:none!important}
+body:not(:has(.ref-home))>.site-header{
+  display:block!important;width:100%;min-height:0!important;margin:0!important;
+  padding:0!important;border:0!important;border-radius:0!important;
+  background:#1b2430!important;box-shadow:none!important;
+}
+body:not(:has(.ref-home))>.site-header .ref-top{
+  width:100%;max-width:1180px;min-height:0;margin:0 auto;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;padding:15px 20px;
+}
+body:not(:has(.ref-home))>.site-header .ref-logo{display:block;font-size:30px;line-height:1.25;text-align:center;color:#fff!important}
+body:not(:has(.ref-home))>.site-header .ref-logo span{color:#f4b942!important}
+body:not(:has(.ref-home))>.site-header .ref-search{display:flex;flex:0 1 auto;width:min(640px,100%);max-width:640px;margin:0}
+body:not(:has(.ref-home))>.site-header .ref-search input{height:48px;font-size:16px}
+body:not(:has(.ref-home))>.site-header .ref-search button{width:62px;font-size:14px}
+body:not(:has(.ref-home))>.site-header .ref-top-link{min-height:40px;color:#fff!important;font-size:15px}
+body:not(:has(.ref-home))>.site-header .ref-top-link:hover{color:#f4b942!important}
+body:not(:has(.ref-home))>.ref-sub{display:block!important}
+body:not(:has(.ref-home))>.ref-sub>.ref-wrap{max-width:1180px;padding-left:20px;padding-right:20px}
+body:not(:has(.ref-home))>.mobile-app-nav.ref-mobile-tabs{
+  display:none;
+}
+@media(max-width:600px){
+ body:not(:has(.ref-home))>.site-header .ref-top{gap:11px;padding:14px 14px}
+ body:not(:has(.ref-home))>.site-header .ref-logo{font-size:29px}
+ body:not(:has(.ref-home))>.site-header .ref-search{width:100%;max-width:none}
+ body:not(:has(.ref-home))>.site-header .ref-top-link{font-size:14px;min-height:34px}
+ body:not(:has(.ref-home))>.ref-sub>.ref-wrap{gap:18px}
+ body:not(:has(.ref-home))>.ref-sub a{font-size:14px}
+ body:not(:has(.ref-home))>.mobile-app-nav.ref-mobile-tabs{
+   display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));
+   position:fixed;left:0;right:0;bottom:0;z-index:1100;
+   padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+   background:#fff;border-top:1px solid #e6e1d6;text-align:center;
+   font-size:12px;box-shadow:0 -8px 24px rgba(16,29,54,.09);
+   backdrop-filter:blur(12px);
+ }
+ body:not(:has(.ref-home))>.mobile-app-nav.ref-mobile-tabs a{
+   min-height:56px;display:flex;align-items:center;justify-content:center;
+   padding:12px 0;color:#1a1a1a!important;font-weight:700;
+   text-decoration:none!important;
+ }
+ body:not(:has(.ref-home))>.mobile-app-nav.ref-mobile-tabs a.on{color:#0b6e75!important}
+}
