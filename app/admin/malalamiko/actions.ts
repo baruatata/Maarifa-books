@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { sendEhubSms } from "@/lib/ehub-sms";
 
 async function requireAdmin() {
   const supabase = await createClient();
@@ -47,11 +46,18 @@ export async function updateCustomerTicket(formData: FormData) {
   }
 
   if (ticket.sms_notifications_consented && (body || ticket.status !== status)) {
-    const { data: customer } = await supabase.from("profiles").select("phone").eq("id", ticket.user_id).single();
     const message = body
-      ? `MaarifaBooks: Kuna jibu jipya kwenye ombi ${ticket.reference_code}. Ingia Jihudumie kufuatilia.`
+      ? `MaarifaBooks: Kuna jibu jipya kwenye ombi ${ticket.reference_code}: ${body}`
       : `MaarifaBooks: Hali ya ombi ${ticket.reference_code} imebadilika: ${statusMessages[status]}.`;
-    await sendEhubSms(customer?.phone, message);
+    const { data: smsResult, error: smsInvokeError } = await supabase.functions.invoke("notify-customer-ticket-response", {
+      body: { ticket_id: ticketId, message },
+    });
+    if (smsInvokeError || smsResult?.error) {
+      console.error("Customer ticket SMS failed:", smsInvokeError?.message ?? smsResult?.error);
+      revalidatePath("/admin/malalamiko");
+      revalidatePath("/dashboard/jihudumie");
+      redirect("/admin/malalamiko?saved=1&sms_error=1");
+    }
   }
 
   revalidatePath("/admin/malalamiko");
