@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { signOut } from "@/app/auth/actions";
 import { createClient } from "@/lib/supabase/server";
-import { LanguageToggle, LanguageText } from "@/components/language-provider";
+import { LanguageText } from "@/components/language-provider";
 
 export async function SiteHeader() {
   const supabase = await createClient();
@@ -50,16 +50,11 @@ export async function SiteHeader() {
               <Link className="ref-top-link" href="/ingia#jisajili"><LanguageText sw="Jisajili" en="Sign up" /></Link>
             </>
           )}
-          <LanguageToggle />
         </div>
       </header>
-      <nav className="ref-sub" aria-label="Menyu ya vitabu">
+      <nav className="ref-sub" aria-label="Waandishi">
         <div className="ref-wrap">
-          <Link href="/#vitabu"><LanguageText sw="Vitabu" en="Books" /></Link>
-          <Link href="/?category=Maendeleo%20binafsi"><LanguageText sw="Maendeleo binafsi" en="Personal development" /></Link>
-          <Link href="/?category=Biashara"><LanguageText sw="Biashara" en="Business" /></Link>
-          <Link href="/?category=Elimu"><LanguageText sw="Elimu" en="Education" /></Link>
-          <Link href="/wauzaji"><LanguageText sw="Kwa waandishi" en="For authors" /></Link>
+          <Link href="/wauzaji"><LanguageText sw="Waandishi" en="Authors" /></Link>
         </div>
       </nav>
     </>
