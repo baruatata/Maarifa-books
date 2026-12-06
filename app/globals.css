@@ -1258,3 +1258,18 @@ body:not(:has(.ref-home))>.ref-sub{display:none!important}
    color:#0b6e75!important;
  }
 }
+
+
+/* Slightly enlarge the bottom app navigation for easier tapping and reading. */
+@media(max-width:600px){
+ .ref-mobile-tabs a,
+ .mobile-app-nav.ref-mobile-tabs a{
+   min-height:64px!important;
+   padding:14px 3px!important;
+   font-size:14px!important;
+   font-weight:800!important;
+ }
+ .mobile-app-nav.ref-mobile-tabs{
+   padding-top:10px!important;
+ }
+}
