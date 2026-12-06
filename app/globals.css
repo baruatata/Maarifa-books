@@ -1314,3 +1314,15 @@ body:has(.auth-screen){overflow:hidden}
  .auth-modal .auth-form .field input,.auth-modal .auth-form .field select{min-height:44px!important}
  .auth-modal .auth-form .btn{min-height:46px!important}
 }
+
+
+/* Production mobile viewport and audiobook identification fixes. */
+html,body{width:100%;max-width:100%;overflow-x:hidden;}
+@media(max-width:768px){
+ html,body{overscroll-behavior-x:none;}
+ input,select,textarea{font-size:16px!important;}
+ .ref-home,.ref-home .ref-wrap,.ref-home .ref-top,.ref-home .ref-shelf{max-width:100%;}
+ .ref-book,.ref-cover{min-width:0;}
+}
+.ref-cover{position:relative;overflow:hidden;}
+.ref-audiobook-badge{position:absolute;left:8px;top:8px;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border-radius:5px;background:#104333;color:#fff;font-size:10px;font-weight:800;letter-spacing:.06em;box-shadow:0 2px 8px rgba(0,0,0,.2);}
