@@ -18,6 +18,24 @@ async function hmacHex(secret: string, payload: string) {
   return [...new Uint8Array(signature)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+async function signedEhubRequest(apiId: string, apiSecret: string, method: string, path: string, body = "") {
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  const signature = await hmacHex(apiSecret, [timestamp, method, path, body].join("\n"));
+  return fetch("https://sms.ehub.co.tz" + path, {
+    method,
+    headers: {
+      Authorization: "Bearer " + apiId,
+      "X-Timestamp": timestamp,
+      "X-Signature": signature,
+      "Content-Type": "application/json",
+      "User-Agent": "MaarifaBooks/1.0",
+      Accept: "application/json",
+    },
+    ...(method === "POST" ? { body } : {}),
+    signal: AbortSignal.timeout(8000),
+  });
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   try {
@@ -27,9 +45,7 @@ Deno.serve(async (req: Request) => {
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const apiId = Deno.env.get("EHUB_API_ID");
     const apiSecret = Deno.env.get("EHUB_SECRET_KEY");
-    const senderUuid = Deno.env.get("EHUB_MAARIFABOOKS_SENDER_UUID");
     if (!supabaseUrl || !serviceKey || !apiId || !apiSecret) return json({ error: "Mipangilio ya Supabase/eHub haijakamilika." }, 503);
-    if (!senderUuid) return json({ error: "Sender ID ya MaarifaBooks bado haijaunganishwa. Subiri idhini ya eHub." }, 503);
 
     const db = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: authData, error: authError } = await db.auth.getUser(token);
@@ -46,19 +62,24 @@ Deno.serve(async (req: Request) => {
     const { data: profile, error: profileError } = await db.from("profiles").select("full_name").eq("id", sellerId).maybeSingle();
     if (profileError) return json({ error: "Imeshindikana kusoma jina la muuzaji." }, 500);
 
+    const listPath = "/api/v1/sender-ids";
+    const listResponse = await signedEhubRequest(apiId, apiSecret, "GET", listPath + "?limit=100&page=1");
+    const listResult = await listResponse.json().catch(() => ({}));
+    if (!listResponse.ok || listResult?.success !== true) return json({ error: listResult?.message ?? "Imeshindikana kuthibitisha hali ya Sender ID eHub." }, 502);
+    const senderGroups = ["own", "shared", "public"];
+    const senders = senderGroups.flatMap((group) => Array.isArray(listResult?.data?.[group]) ? listResult.data[group] : []);
+    const sender = senders.find((item: any) =>
+      String(item.sender_name ?? "").trim().toLowerCase() === "maarifabook" &&
+      String(item.status ?? "").trim().toLowerCase() === "approved"
+    );
+    if (!sender?.id) return json({ error: "Sender ID Maarifabook bado haijaidhinishwa na eHub. SMS itaanza kujitumwa baada ya idhini." }, 503);
+
     const phone = normalizePhone(String(application.phone_number ?? ""));
     const name = String(profile?.full_name ?? "Muuzaji").trim() || "Muuzaji";
     const message = "Hongera " + name + "! Ombi lako la kuwa muuzaji MaarifaBooks limeidhinishwa. Duka lako sasa limewezeshwa. Ingia kwenye dashibodi: https://maarifabooks.vercel.app/dashboard";
     const path = "/api/v1/sms/send";
-    const body = JSON.stringify({ to: phone, message, sender_id: senderUuid });
-    const timestamp = String(Math.floor(Date.now() / 1000));
-    const signature = await hmacHex(apiSecret, [timestamp, "POST", path, body].join("\n"));
-    const response = await fetch("https://sms.ehub.co.tz" + path, {
-      method: "POST",
-      headers: { Authorization: "Bearer " + apiId, "X-Timestamp": timestamp, "X-Signature": signature, "Content-Type": "application/json", "User-Agent": "MaarifaBooks/1.0" },
-      body,
-      signal: AbortSignal.timeout(8000),
-    });
+    const body = JSON.stringify({ to: phone, message, sender_id: sender.id });
+    const response = await signedEhubRequest(apiId, apiSecret, "POST", path, body);
     const result = await response.json().catch(() => ({}));
     const data = result?.data ?? {};
     if (!response.ok || result?.success !== true || !data?.message_id) {
