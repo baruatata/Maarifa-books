@@ -31,9 +31,11 @@ export function AuthModal({ error, success, next, initialTab = "signup" }: {
         <p className="auth-eyebrow">{en ? "WELCOME TO MAARIFABOOKS" : "KARIBU MAARIFABOOKS"}</p>
         <h1 id="auth-title">{tab === "login" ? (en ? "Welcome back" : "Karibu tena") : tab === "otp" ? (en ? "Customer self-service" : "Jihudumie") : (en ? "Create a new account" : "Fungua akaunti mpya")}</h1>
         <p className="auth-description">
-          {en
-            ? "{tab === "login" ? "Already have an account? Enter your email and password to continue." : tab === "otp" ? "Access your customer services using your phone number." : "Are you a seller? Sign in or register first to request a seller store."}"
-            : "{tab === "login" ? "Tayari una akaunti? Weka barua pepe na nenosiri lako ili kuendelea." : tab === "otp" ? "Fikia huduma za mteja kwa kutumia namba yako ya simu." : "Wewe ni muuzaji? Ingia au jisajili kwanza ili kuomba duka la muuzaji."}"}
+          {tab === "login"
+            ? (en ? "Already have an account? Enter your email and password to continue." : "Tayari una akaunti? Weka barua pepe na nenosiri lako ili kuendelea.")
+            : tab === "otp"
+              ? (en ? "Access your customer services using your phone number." : "Fikia huduma za mteja kwa kutumia namba yako ya simu.")
+              : (en ? "Are you a seller? Sign in or register first to request a seller store." : "Wewe ni muuzaji? Ingia au jisajili kwanza ili kuomba duka la muuzaji.")}
         </p>
 
         <div className="auth-tabs" role="tablist" aria-label={en ? "Account options" : "Chaguo za akaunti"}>
