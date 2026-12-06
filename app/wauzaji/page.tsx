@@ -20,6 +20,13 @@ async function applyAsSeller(formData: FormData) {
   }
   const { error } = await supabase.from("seller_applications").insert({ user_id: user.id, store_name, phone_number, bio, status: "pending", terms_accepted_at: new Date().toISOString(), terms_version: "seller-v1" });
   if (error) redirect("/wauzaji?error=" + encodeURIComponent(error.message));
+
+  // Send the application-received SMS automatically; the application remains saved if the SMS provider is temporarily unavailable.
+  const { data: smsResult, error: smsError } = await supabase.functions.invoke("notify-seller-application", { body: {} });
+  if (smsError || !smsResult?.success) {
+    console.error("Seller application saved, but confirmation SMS failed:", smsResult?.error || smsError?.message || "Unknown error");
+  }
+
   if (emailMarketing) {
     const { error: consentError } = await supabase.from("marketing_consents").upsert({ user_id: user.id, channel: "email", consented: true, consent_text_version: "seller-email-v1", consented_at: new Date().toISOString(), withdrawn_at: null }, { onConflict: "user_id,channel" });
     if (consentError) redirect("/wauzaji?error=" + encodeURIComponent("Ombi limetumwa lakini ridhaa ya kampeni haijahifadhiwa. Tafadhali wasiliana na msaada."));
