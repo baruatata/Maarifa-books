@@ -1643,3 +1643,104 @@ body{background:#f3f2ef!important;color:#202126!important}
    background:#fff7f1;
  }
 }
+
+
+/* Homepage hierarchy refresh: clear brand header + simple navigation */
+body:has(.bookland-home) .site-header{
+  box-sizing:border-box;
+  min-height:76px;
+  height:auto;
+  width:100%;
+  padding:12px clamp(20px,7vw,104px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  background:#fff;
+  border-bottom:1px solid #eee8df;
+  box-shadow:0 3px 14px #173f3508;
+  position:relative;
+  z-index:50;
+}
+body:has(.bookland-home) .site-header .brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  text-decoration:none;
+  min-width:0;
+}
+body:has(.bookland-home) .site-header .brand-mark{font-size:27px;line-height:1}
+body:has(.bookland-home) .site-header .brand-name{
+  display:block;
+  color:#173f35;
+  font-size:24px;
+  line-height:1;
+  font-weight:800;
+  letter-spacing:-.8px;
+}
+body:has(.bookland-home) .site-header .brand-name span{color:#d86b3f}
+body:has(.bookland-home) .site-header .language-toggle,
+body:has(.bookland-home) .site-header button[aria-label*="lugha"],
+body:has(.bookland-home) .site-header button[aria-label*="language"]{
+  border:1px solid #e6dfd5;
+  background:#faf8f4;
+  color:#244337;
+  border-radius:20px;
+  padding:9px 13px;
+  font-size:11px;
+}
+body:has(.bookland-home) .site-header .main-menu{margin-left:0}
+body:has(.bookland-home) .site-header .main-menu-trigger{
+  width:42px;height:42px;border:1px solid #e7e1d8;border-radius:50%;
+  background:#faf8f4;display:flex;align-items:center;justify-content:center;
+  gap:4px;padding:10px;cursor:pointer;
+}
+body:has(.bookland-home) .site-header .main-menu-trigger span{
+  display:block;width:17px;height:2px;background:#173f35;border-radius:2px;
+}
+body:has(.bookland-home) .bookland-home .bl-navigation{
+  min-height:58px;
+  padding:10px clamp(18px,7vw,104px);
+  gap:8px clamp(8px,2vw,25px);
+  justify-content:flex-start;
+  background:#f8f5ef;
+  border-top:0;
+  border-bottom:1px solid #e9e2d8;
+  box-shadow:none;
+}
+body:has(.bookland-home) .bookland-home .bl-navigation a{
+  min-height:34px;
+  padding:7px 12px;
+  border:0;
+  border-radius:4px;
+  color:#40564a;
+  font-size:11px;
+  font-weight:700;
+}
+body:has(.bookland-home) .bookland-home .bl-navigation a:first-child{
+  background:#173f35;color:#fff;
+}
+body:has(.bookland-home) .bookland-home .bl-navigation a:hover{
+  background:#f4e5d8;color:#b95834;border:0;
+}
+body:has(.bookland-home) .bookland-home .bl-hero{
+  min-height:440px;
+  padding-top:48px;
+  padding-bottom:45px;
+}
+@media(max-width:640px){
+ body:has(.bookland-home) .site-header{
+   min-height:64px;padding:9px 15px;gap:10px;
+ }
+ body:has(.bookland-home) .site-header .brand-name{font-size:20px}
+ body:has(.bookland-home) .site-header .brand-mark{font-size:22px}
+ body:has(.bookland-home) .site-header .main-menu-trigger{width:38px;height:38px}
+ body:has(.bookland-home) .bookland-home .bl-navigation{
+   min-height:0;padding:9px 12px;gap:6px;
+   display:flex;flex-wrap:wrap;justify-content:flex-start;
+ }
+ body:has(.bookland-home) .bookland-home .bl-navigation a{
+   min-height:31px;padding:6px 10px;font-size:9px;
+ }
+ body:has(.bookland-home) .bookland-home .bl-hero{padding-top:32px}
+}
