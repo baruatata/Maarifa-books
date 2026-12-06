@@ -104,7 +104,7 @@ export default async function Home({ searchParams }: HomeProps) {
         <div className="ref-wrap"><b>MaarifaBooks</b><span>MaarifaBooks by <a href="https://lumbwadigital.vercel.app">lumbwadigital</a></span></div>
       </footer>
       <nav className="ref-mobile-tabs" aria-label="Menyu ya chini">
-        <Link className="on" href="/">Mwanzo</Link><Link href="#vitabu">Vitabu</Link><Link href="/mafunzo">Muongozo</Link><Link href="/ingia">Ingia</Link>
+        <Link className="on" href="/">Mwanzo</Link><Link href="/ingia?next=%2Fdashboard%2Fjihudumie">Jihudumie</Link><Link href="/mafunzo">Muongozo</Link><Link href="/ingia">Akaunti</Link>
       </nav>
     </main>
   );
