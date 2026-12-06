@@ -22,6 +22,15 @@ export async function SiteHeader() {
         <span className="brand-name">Maarifa<span>Books</span></span>
       </Link>
 
+      <nav className="bl-header-links" aria-label="Menyu ya MaarifaBooks">
+        <Link href="/#mpya"><LanguageText sw="Vitabu vipya" en="New books" /></Link>
+        <Link href="/#vinavyovuma"><LanguageText sw="Vinavyovuma" en="Trending" /></Link>
+        <Link href="/#mauzo"><LanguageText sw="Vitabu vya bure" en="Free books" /></Link>
+        <Link href="/#waandishi"><LanguageText sw="Waandishi" en="Authors" /></Link>
+        <Link href="/#vitabu"><LanguageText sw="Maktaba" en="Library" /></Link>
+      </nav>
+
+      <div className="bl-header-actions">
       <LanguageToggle />
 
       <details className="main-menu">
@@ -57,6 +66,7 @@ export async function SiteHeader() {
           </nav>
         </div>
       </details>
+      </div>
     </header>
   );
 }
