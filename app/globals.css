@@ -1771,3 +1771,66 @@ body:has(.bookland-home) .site-header .main-menu-panel nav form{width:100%!impor
 body:has(.bookland-home) .bookland-home .bl-hero{border-top:0!important}
 @media(max-width:900px){body:has(.bookland-home) .site-header{grid-template-columns:auto 1fr auto!important;gap:14px!important;padding:12px 20px!important}body:has(.bookland-home) .bl-header-links{gap:12px!important}body:has(.bookland-home) .bl-header-links a{font-size:10px!important}}
 @media(max-width:680px){body:has(.bookland-home) .site-header{min-height:68px!important;grid-template-columns:1fr auto!important;padding:10px 15px!important;gap:10px!important}body:has(.bookland-home) .site-header .brand-name{font-size:21px!important}body:has(.bookland-home) .site-header .brand-mark{font-size:23px!important}body:has(.bookland-home) .bl-header-links{display:none!important}body:has(.bookland-home) .bl-header-actions{gap:9px!important}body:has(.bookland-home) .site-header .main-menu-trigger{width:40px!important;height:40px!important}body:has(.bookland-home) .site-header .main-menu-panel{top:calc(100% + 10px)!important;right:0!important}}
+
+
+/* User-requested copy and transparent dropdown menu */
+.bookland-home .bl-hero-copy h1{display:block}
+.bookland-home .bl-hero-copy>p{max-width:500px;line-height:1.85}
+body:has(.bookland-home) .site-header .main-menu-panel{
+  width:max-content!important;
+  min-width:190px!important;
+  max-width:calc(100vw - 28px)!important;
+  padding:8px 0!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+}
+body:has(.bookland-home) .site-header .main-menu-heading{
+  background:transparent!important;
+  border:0!important;
+  padding:5px 10px 9px!important;
+  color:#d86b3f!important;
+}
+body:has(.bookland-home) .site-header .main-menu-panel nav{
+  background:transparent!important;
+  gap:8px!important;
+}
+body:has(.bookland-home) .site-header .main-menu-panel nav a,
+body:has(.bookland-home) .site-header .main-menu-panel nav button{
+  width:auto!important;
+  min-height:34px!important;
+  padding:5px 10px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#173f35!important;
+  font-size:13px!important;
+  font-weight:700!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.55)!important;
+}
+body:has(.bookland-home) .site-header .main-menu-panel nav a:hover,
+body:has(.bookland-home) .site-header .main-menu-panel nav button:hover{
+  background:transparent!important;
+  color:#d86b3f!important;
+  text-decoration:underline!important;
+  text-underline-offset:5px!important;
+}
+body:has(.bookland-home) .site-header .main-menu-panel nav .main-menu-signup{
+  background:transparent!important;
+  color:#d86b3f!important;
+  justify-content:flex-start!important;
+  margin-top:2px!important;
+}
+@media(max-width:680px){
+ body:has(.bookland-home) .site-header .main-menu-panel{
+   right:0!important;
+   width:max-content!important;
+   min-width:170px!important;
+   padding:7px 0!important;
+ }
+ body:has(.bookland-home) .site-header .main-menu-panel nav a,
+ body:has(.bookland-home) .site-header .main-menu-panel nav button{font-size:12px!important}
+}
