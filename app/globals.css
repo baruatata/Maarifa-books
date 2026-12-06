@@ -1239,3 +1239,22 @@ body:not(:has(.ref-home))>.mobile-app-nav.ref-mobile-tabs{
  }
  body:not(:has(.ref-home))>.mobile-app-nav.ref-mobile-tabs a.on{color:#0b6e75!important}
 }
+
+
+/* Requested bottom navigation: remove the secondary row under search on internal pages. */
+body:not(:has(.ref-home))>.ref-sub{display:none!important}
+@media(max-width:600px){
+ body:not(:has(.ref-home))>.mobile-app-nav.ref-mobile-tabs{
+   background:#fff!important;
+   border-top:1px solid #e6e1d6!important;
+   box-shadow:0 -8px 24px rgba(0,0,0,.08)!important;
+   color:#1a1a1a!important;
+ }
+ body:not(:has(.ref-home))>.mobile-app-nav.ref-mobile-tabs a{
+   color:#1a1a1a!important;
+   background:transparent!important;
+ }
+ body:not(:has(.ref-home))>.mobile-app-nav.ref-mobile-tabs a.on{
+   color:#0b6e75!important;
+ }
+}
