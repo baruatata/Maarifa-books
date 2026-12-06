@@ -29,11 +29,11 @@ export function AuthModal({ error, success, next, initialTab = "signup" }: {
       <section className="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
         <Link className="auth-close" href="/" aria-label={en ? "Close" : "Funga"}>×</Link>
         <p className="auth-eyebrow">{en ? "WELCOME TO MAARIFABOOKS" : "KARIBU MAARIFABOOKS"}</p>
-        <h1 id="auth-title">{en ? "Create a new account" : "Fungua akaunti mpya"}</h1>
+        <h1 id="auth-title">{tab === "login" ? (en ? "Welcome back" : "Karibu tena") : tab === "otp" ? (en ? "Customer self-service" : "Jihudumie") : (en ? "Create a new account" : "Fungua akaunti mpya")}</h1>
         <p className="auth-description">
           {en
-            ? "Are you a seller? Sign in or register first to request a seller store."
-            : "Wewe ni muuzaji? Ingia au jisajili kwanza ili kuomba duka la muuzaji."}
+            ? "{tab === "login" ? "Already have an account? Enter your email and password to continue." : tab === "otp" ? "Access your customer services using your phone number." : "Are you a seller? Sign in or register first to request a seller store."}"
+            : "{tab === "login" ? "Tayari una akaunti? Weka barua pepe na nenosiri lako ili kuendelea." : tab === "otp" ? "Fikia huduma za mteja kwa kutumia namba yako ya simu." : "Wewe ni muuzaji? Ingia au jisajili kwanza ili kuomba duka la muuzaji."}"}
         </p>
 
         <div className="auth-tabs" role="tablist" aria-label={en ? "Account options" : "Chaguo za akaunti"}>
@@ -56,6 +56,7 @@ export function AuthModal({ error, success, next, initialTab = "signup" }: {
             <CustomerPhoneAuth next={next || "/dashboard/jihudumie"} hideModeSelect />
           ) : (
             <AuthForms
+              key={tab}
               error={error}
               success={success}
               next={next}
