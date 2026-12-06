@@ -11,9 +11,9 @@ export function MobileAppNav({ accountHref }: MobileAppNavProps) {
   const { en } = useLanguage();
   const items = [
     { href: "/", sw: "Mwanzo", en: "Home", exact: true },
-    { href: "/#vitabu", sw: "Vitabu", en: "Books" },
+    { href: "/ingia?next=%2Fdashboard%2Fjihudumie", sw: "Jihudumie", en: "Self-service" },
     { href: "/mafunzo", sw: "Muongozo", en: "Guide" },
-    { href: accountHref, sw: "Ingia", en: "Sign in" },
+    { href: accountHref, sw: "Akaunti", en: "Account" },
   ];
 
   return (
