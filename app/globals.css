@@ -658,7 +658,7 @@ body{background:#f7f8fb}
 @media(max-width:640px){
  .home-kicker{order:0;text-align:center!important;margin:4px 0 12px!important}
  .home-hero h1{text-align:center!important;font-size:clamp(28px,7.6vw,36px)!important;line-height:1.22!important}
- .home-intro{text-align:center!important;font-size:15px!important;line-height:1.7!important;margin-bottom:20px!important}
+ .home-intro{text-align:center!important;font-size:16px!important;line-height:1.7!important;margin-bottom:20px!important}
  .mobile-app-nav{background:#050505!important;border-top:1px solid #292929!important;box-shadow:0 -8px 24px rgba(0,0,0,.35)!important}
  .mobile-app-nav-item{color:#e5e7eb!important;background:transparent!important}
  .mobile-app-nav-icon{color:#d1d5db!important}
@@ -766,7 +766,7 @@ body{background:#f7f8fb}
   .hero-slider{min-height:270px;padding:30px 17px 19px}
   .hero-slide{min-height:205px}
   .hero-slide h1{font-size:clamp(27px,7.5vw,35px)!important}
-  .hero-slide .home-intro{font-size:15px!important;line-height:1.6!important}
+  .hero-slide .home-intro{font-size:16px!important;line-height:1.6!important}
   .home-hero .book-search{width:calc(100% - 28px)}
   .home-hero .hero-links{padding-bottom:22px}
 }
@@ -894,7 +894,7 @@ body{background:#f7f8fb}
  .hero-message{margin:0 auto}
  .hero-eyebrow{font-size:11px!important}
  .hero-message h1{font-size:clamp(27px,8vw,38px)!important;margin-left:auto!important;margin-right:auto!important}
- .hero-description{font-size:15px!important;margin-left:auto!important;margin-right:auto!important}
+ .hero-description{font-size:16px!important;margin-left:auto!important;margin-right:auto!important}
  .hero-books{height:190px;gap:8px}
  .hero-book{height:175px;width:29%;max-width:120px}
  .hero-book img{height:145px}
@@ -910,7 +910,7 @@ body{background:#f7f8fb}
 .hero-message{width:min(760px,100%);max-width:760px;margin:0 auto}
 .hero-eyebrow{margin:0 0 9px!important}
 .hero-message h1{max-width:760px!important;margin:0 auto 9px!important;font-size:clamp(27px,3.8vw,43px)!important;line-height:1.13!important}
-.hero-description{max-width:650px!important;margin:0 auto 15px!important;font-size:15px!important;line-height:1.5!important}
+.hero-description{max-width:650px!important;margin:0 auto 15px!important;font-size:16px!important;line-height:1.5!important}
 .hero-cta{min-height:41px;padding:10px 17px}
 .hero-slider-controls{padding:10px 0 0!important}
 .home-hero .book-search{margin-top:12px!important}
@@ -1301,7 +1301,7 @@ body:has(.auth-screen){overflow:hidden}
 .auth-tab{min-height:42px!important;padding:6px 4px!important;font-size:12px!important;border-radius:9px!important}
 .auth-modal .auth-form .field{gap:4px!important;margin:0 0 10px!important}
 .auth-modal .auth-form .field label{font-size:13px!important}
-.auth-modal .auth-form .field input,.auth-modal .auth-form .field select{min-height:46px!important;padding:9px 13px!important;border-radius:11px!important;font-size:15px!important}
+.auth-modal .auth-form .field input,.auth-modal .auth-form .field select{min-height:46px!important;padding:9px 13px!important;border-radius:11px!important;font-size:16px!important}
 .auth-modal .auth-form .btn{min-height:48px!important;border-radius:11px!important;font-size:16px!important}
 .auth-modal .auth-form .muted{font-size:11px!important;margin-top:9px!important}
 .auth-otp>p.muted{font-size:12px!important;line-height:1.4!important;margin:5px 0 10px!important}
