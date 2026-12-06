@@ -1834,3 +1834,21 @@ body:has(.bookland-home) .site-header .main-menu-panel nav .main-menu-signup{
  body:has(.bookland-home) .site-header .main-menu-panel nav a,
  body:has(.bookland-home) .site-header .main-menu-panel nav button{font-size:12px!important}
 }
+
+
+/* MaarifaBooks top tab navigation */
+body:has(.bookland-home) .site-header{display:grid!important;grid-template-columns:minmax(180px,auto) 1fr auto!important;grid-template-rows:auto auto!important;align-items:center!important;gap:10px 22px!important;padding:14px clamp(16px,4vw,64px)!important;}
+body:has(.bookland-home) .site-header>.brand{grid-column:1;grid-row:1;}
+body:has(.bookland-home) .site-header .bl-header-actions{grid-column:3;grid-row:1;display:flex!important;align-items:center!important;gap:10px!important;}
+body:has(.bookland-home) .site-header .bl-header-links{grid-column:1/-1;grid-row:2;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;min-width:0!important;overflow-x:auto!important;overscroll-behavior-x:contain!important;scrollbar-width:none!important;padding:4px 0 1px!important;}
+body:has(.bookland-home) .site-header .bl-header-links::-webkit-scrollbar{display:none!important;}
+body:has(.bookland-home) .site-header .bl-header-links a{flex:0 0 auto!important;min-height:40px!important;padding:8px 13px!important;border:1px solid #e8e3d9!important;border-radius:999px!important;background:#f8f6f1!important;color:#29483b!important;font-size:12px!important;font-weight:700!important;text-decoration:none!important;white-space:nowrap!important;}
+body:has(.bookland-home) .site-header .bl-header-links a:hover,body:has(.bookland-home) .site-header .bl-header-links a.main-menu-signup{background:#173f35!important;border-color:#173f35!important;color:#fff!important;}
+body:has(.bookland-home) .site-header .bl-signout{margin:0!important;}
+body:has(.bookland-home) .site-header .bl-signout button{min-height:38px!important;padding:7px 12px!important;border:1px solid #e8e3d9!important;border-radius:999px!important;background:#fff!important;color:#29483b!important;font-size:12px!important;font-weight:700!important;}
+@media(max-width:680px){body:has(.bookland-home) .site-header{grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;gap:8px 10px!important;padding:10px 12px!important;min-height:0!important;}
+body:has(.bookland-home) .site-header>.brand{grid-column:1;grid-row:1;}
+body:has(.bookland-home) .site-header .bl-header-actions{grid-column:2;grid-row:1;}
+body:has(.bookland-home) .site-header .bl-header-links{grid-column:1/-1;grid-row:2;display:flex!important;gap:7px!important;margin:0 -2px!important;padding:4px 2px 6px!important;}
+body:has(.bookland-home) .site-header .bl-header-links a{min-height:38px!important;padding:7px 11px!important;font-size:11px!important;}
+body:has(.bookland-home) .site-header .bl-signout button{min-height:36px!important;padding:6px 9px!important;font-size:11px!important;}}
