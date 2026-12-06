@@ -157,7 +157,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <div className="admin-review-top"><div><h3>{application.store_name}</h3><p>{profile?.full_name || "Jina halipo"} · {profile?.email || "Email haipo"}</p><p>WhatsApp: {application.phone_number}</p><small>Ameidhinishwa: {new Date(application.created_at).toLocaleDateString("sw-TZ")}</small></div><span className="admin-count">Ameidhinishwa</span></div>
               <div className="admin-review-form"><a className="btn" href={waPhone ? "https://wa.me/" + waPhone + "?text=" + message : "#"} target="_blank" rel="noreferrer" aria-label={"Tuma ujumbe wa idhini kwa " + application.store_name}>WhatsApp · Mjulishe ameidhinishwa</a></div>
             </article>; })}</div>}
-          </section>
+          </section>}
 
           {tab === "books" && <section className="admin-panel" id="book-review">
             <div className="admin-panel-heading"><div><span className="admin-gold-kicker">UKAGUZI WA MAUDHUI</span><h2>Vitabu vinavyosubiri</h2></div><span className="admin-count">{bookRows.length} vinasubiri</span></div>
