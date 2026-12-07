@@ -16,6 +16,12 @@ export default async function Home({ searchParams }: HomeProps) {
   if (q) query = query.or(`title.ilike.%${q}%,author_name.ilike.%${q}%`);
   if (category) query = query.eq("category", category);
   const { data } = await query;
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data: notifications } = user
+    ? await supabase.from("account_notifications").select("id,title,message,link_url,read_at")
+        .eq("user_id", user.id).order("created_at", { ascending: false }).limit(5)
+    : { data: [] };
+  const unreadCount = (notifications ?? []).filter((item) => !item.read_at).length;
   const books = (data ?? []) as Book[];
   const coverPaths = books.flatMap((book) => book.cover_path ? [book.cover_path] : []);
   const { data: signedCovers } = coverPaths.length
@@ -35,9 +41,23 @@ export default async function Home({ searchParams }: HomeProps) {
             <input type="search" name="q" defaultValue={q} placeholder="Tafuta kitabu au mwandishi" aria-label="Tafuta kitabu au mwandishi" />
             <button type="submit" aria-label="Tafuta">Tafuta</button>
           </form>
+          {user && <details className="notification-menu">
+            <summary className="notification-bell" aria-label={"Arifa " + unreadCount}>
+              <span aria-hidden="true">♧</span>{unreadCount > 0 && <b>{unreadCount > 9 ? "9+" : unreadCount}</b>}
+            </summary>
+            <div className="notification-panel">
+              <strong>Arifa zako</strong>
+              {(notifications ?? []).length === 0 ? <p>Huna arifa mpya.</p> : (notifications ?? []).map((item) => (
+                <Link href={item.link_url || "/dashboard"} key={item.id} className={item.read_at ? "notification-item" : "notification-item unread"}>
+                  <b>{item.title}</b><span>{item.message}</span>
+                </Link>
+              ))}
+              <Link className="notification-all" href="/dashboard">Fungua dashibodi</Link>
+            </div>
+          </details>}
           <Link className="ref-top-link" href="/mafunzo">Muongozo</Link>
-          <Link className="ref-top-link" href="/ingia?next=%2Fdashboard%2Fjihudumie">Jihudumie</Link>
-          <Link className="ref-top-link" href="/ingia#jisajili">Jisajili</Link>
+          {user ? <Link className="ref-top-link" href="/dashboard">Dashibodi</Link> : <Link className="ref-top-link" href="/ingia?next=%2Fdashboard%2Fjihudumie">Jihudumie</Link>}
+          {!user && <Link className="ref-top-link" href="/ingia#jisajili">Jisajili</Link>}
         </div>
       </div>
 
