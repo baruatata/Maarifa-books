@@ -70,10 +70,20 @@ export async function reviewManualPayment(formData: FormData) {
 
 export async function requestBookCoupon(bookId: string, formData: FormData) {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  let { data: { user } } = await supabase.auth.getUser();
 
-  // Coupon requests may be submitted by guests. The database RLS policy permits
-  // anonymous inserts only when customer_user_id is null and the book is approved/paid.
+  // Guests receive a temporary anonymous Supabase identity. This makes the
+  // customer_user_id match auth.uid() so the existing RLS policy remains strict.
+  if (!user) {
+    const { data: guest, error: guestError } = await supabase.auth.signInAnonymously({
+      options: { data: { preferred_language: "sw" } }
+    });
+    if (guestError || !guest.user) {
+      redirect("/kitabu/" + bookId + "?error=" + encodeURIComponent("Hatukuweza kuanzisha ombi salama. Tafadhali jaribu tena."));
+    }
+    user = guest.user;
+  }
+
   const phoneInput = String(formData.get("customer_phone") || "").trim().replace(/\s+/g, "");
   const customerPhone = phoneInput.startsWith("0") ? "255" + phoneInput.slice(1) : phoneInput;
   const reference = String(formData.get("transaction_reference") || "").trim();
@@ -92,16 +102,17 @@ export async function requestBookCoupon(bookId: string, formData: FormData) {
   const { data: createdRequest, error } = await supabase.from("book_coupon_requests").insert({
     book_id: book.id,
     seller_id: book.seller_id,
-    customer_user_id: user?.id ?? null,
+    customer_user_id: user.id,
     customer_name: customerName || null,
     customer_phone: customerPhone,
     transaction_reference: reference,
     status: "pending",
     payment_status: "unverified"
   }).select("id").single();
-  if (error) {
+  if (error || !createdRequest) {
     redirect("/kitabu/" + bookId + "?error=" + encodeURIComponent("Ombi la coupon halikuhifadhiwa. Tafadhali jaribu tena."));
   }
+
   const { data: smsResult, error: smsError } = await supabase.functions.invoke("notify-coupon-request", {
     body: { request_id: createdRequest.id },
   });
