@@ -1332,7 +1332,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;}
 @media(min-width:701px){
  .ref-top{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;flex-wrap:nowrap!important;padding-top:14px!important;padding-bottom:14px!important}
  .ref-logo{flex:0 0 auto;font-size:25px!important;text-align:left!important}
- .ref-search{flex:1 1 320px!important;width:auto!important;max-width:520px!important;min-width:170px!important;margin:0!important}
+ .ref-search{order:0!important;flex:1 1 320px!important;width:auto!important;max-width:520px!important;min-width:170px!important;margin:0!important}
  .ref-top-link{display:inline-flex!important;flex:0 0 auto;min-height:40px!important;font-size:14px!important}
  .notification-menu{flex:0 0 auto}
 }
