@@ -42,9 +42,10 @@ export async function requestPasswordReset(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   if (!email) redirect("/auth/sahau-nenosiri?error=" + encodeURIComponent("Weka barua pepe uliyotumia kujisajili."));
   const requestHeaders = await headers();
-  const host = requestHeaders.get("x-forwarded-host") || requestHeaders.get("host");
+  const branchHost = process.env.VERCEL_BRANCH_URL;
+  const host = branchHost || requestHeaders.get("x-forwarded-host") || requestHeaders.get("host");
   const protocol = requestHeaders.get("x-forwarded-proto") || "https";
-  const origin = host ? `${protocol}://${host}` : "https://maarifabooks.vercel.app";
+  const origin = host ? (host.includes("://") ? host : `${protocol}://${host}`) : "https://maarifabooks.vercel.app";
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${origin}/auth/callback?next=%2Fauth%2Freset-password`,
