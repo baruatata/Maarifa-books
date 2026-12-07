@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { signIn, signUp } from "@/app/auth/actions";
 import { PasswordField } from "@/components/password-field";
 import { useLanguage } from "@/components/language-provider";
@@ -48,6 +49,7 @@ export function AuthForms({
         <h2>{en ? "Log in" : "Ingia kwenye akaunti"}</h2>
         <div className="field"><label htmlFor="login-email">{en ? "Email address" : "Barua pepe"}</label><input id="login-email" name="email" type="email" autoComplete="email" required /></div>
         <PasswordField name="password" label={en ? "Password" : "Nenosiri"} />
+        <p className="muted" style={{ margin: "0 0 12px" }}><Link href="/auth/sahau-nenosiri">{en ? "Forgot password?" : "Umesahau nenosiri?"}</Link></p>
         <button className="btn" type="submit">{en ? "Log in" : "Ingia"}</button>
       </form>
     ) : (

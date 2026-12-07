@@ -1326,3 +1326,30 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;}
 }
 .ref-cover{position:relative;overflow:hidden;}
 .ref-audiobook-badge{position:absolute;left:8px;top:8px;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border-radius:5px;background:#104333;color:#fff;font-size:10px;font-weight:800;letter-spacing:.06em;box-shadow:0 2px 8px rgba(0,0,0,.2);}
+
+
+/* Desktop storefront header: brand, search, navigation and alerts align in one row. */
+@media(min-width:701px){
+ .ref-top{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;flex-wrap:nowrap!important;padding-top:14px!important;padding-bottom:14px!important}
+ .ref-logo{flex:0 0 auto;font-size:25px!important;text-align:left!important}
+ .ref-search{order:0!important;flex:1 1 320px!important;width:auto!important;max-width:520px!important;min-width:170px!important;margin:0!important}
+ .ref-top-link{display:inline-flex!important;flex:0 0 auto;min-height:40px!important;font-size:14px!important}
+ .notification-menu{flex:0 0 auto}
+}
+@media(max-width:700px){
+ .ref-top{display:flex!important;flex-direction:column!important;align-items:center!important;gap:10px!important}
+ .ref-search{order:2!important;width:100%!important;max-width:none!important}
+ .notification-menu{order:1;align-self:flex-end}
+}
+.notification-menu{position:relative;display:inline-flex;align-items:center;z-index:30}
+.notification-bell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid #64748b;border-radius:50%;color:#fff;background:#2b3645;cursor:pointer;list-style:none;font-size:23px;line-height:1}
+.notification-bell::-webkit-details-marker{display:none}
+.notification-bell b{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:12px;background:#e6b84f;color:#172033;font-size:10px;display:grid;place-items:center}
+.notification-panel{position:absolute;right:0;top:calc(100% + 9px);width:min(340px,calc(100vw - 30px));max-height:390px;overflow:auto;padding:14px;border:1px solid #526174;border-radius:12px;background:#fff;color:#172033;box-shadow:0 16px 38px #0004}
+.notification-panel>strong{display:block;margin:2px 4px 10px;font-size:15px}
+.notification-panel>p{margin:10px 4px;color:#64748b;font-size:13px}
+.notification-item{display:grid;gap:4px;padding:11px 9px;border-top:1px solid #e5e7eb;color:#172033!important;text-decoration:none!important}
+.notification-item b{font-size:13px}
+.notification-item span{font-size:12px;line-height:1.45;color:#64748b}
+.notification-item.unread{background:#f4f7fc;border-left:3px solid #e6b84f}
+.notification-all{display:block;margin-top:9px;padding:9px;border-radius:7px;background:#1b2430;color:#fff!important;text-align:center;font-size:12px}

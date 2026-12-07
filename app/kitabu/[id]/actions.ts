@@ -24,8 +24,6 @@ export async function submitManualPayment(bookId: string, formData: FormData) {
     redirect("/kitabu/" + bookId + "?error=" + encodeURIComponent("Weka namba ya simu na kumbukumbu sahihi ya muamala."));
   }
 
-  // One database transaction creates the order, its book item and the payment proof.
-  // If any insert fails, PostgreSQL rolls back all three records.
   const { data: orderId, error } = await supabase.rpc("submit_book_payment", {
     p_book_id: bookId,
     p_payer_phone: payerPhone,
@@ -70,11 +68,8 @@ export async function reviewManualPayment(formData: FormData) {
 
 export async function requestBookCoupon(bookId: string, formData: FormData) {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
 
-  // Coupon requests may be submitted by guests. The database RLS policy permits
-  // anonymous inserts only when customer_user_id is null and the book is approved/paid.
-  const phoneInput = String(formData.get("customer_phone") || "").trim().replace(/\s+/g, "");
+  const phoneInput = String(formData.get("customer_phone") || "").trim().replace(/\\s+/g, "");
   const customerPhone = phoneInput.startsWith("0") ? "255" + phoneInput.slice(1) : phoneInput;
   const reference = String(formData.get("transaction_reference") || "").trim();
   const customerName = String(formData.get("customer_name") || "").trim().slice(0, 100);
@@ -83,24 +78,25 @@ export async function requestBookCoupon(bookId: string, formData: FormData) {
     redirect("/kitabu/" + bookId + "?error=" + encodeURIComponent("Weka namba sahihi ya simu na kumbukumbu ya malipo."));
   }
 
-  const { data: book } = await supabase.from("books")
-    .select("id,seller_id,status,price_tzs").eq("id", bookId).eq("status", "approved").maybeSingle();
-  if (!book || book.price_tzs <= 0) {
-    redirect("/kitabu/" + bookId + "?error=" + encodeURIComponent("Kitabu hiki hakipokei maombi ya coupon."));
+  // The RPC validates the approved paid book and inserts the request without
+  // requiring anonymous users to have SELECT access to coupon-request rows.
+  const { data: requestId, error } = await supabase.rpc("submit_book_coupon_request", {
+    p_book_id: bookId,
+    p_customer_phone: customerPhone,
+    p_transaction_reference: reference,
+    p_customer_name: customerName || null
+  });
+
+  if (error || !requestId) {
+    console.error("submit_book_coupon_request failed", error);
+    redirect("/kitabu/" + bookId + "?error=" + encodeURIComponent(
+      error?.message || "Ombi la coupon halikuhifadhiwa. Tafadhali jaribu tena."
+    ));
   }
 
-  const { error } = await supabase.from("book_coupon_requests").insert({
-    book_id: book.id,
-    seller_id: book.seller_id,
-    customer_user_id: user?.id ?? null,
-    customer_name: customerName || null,
-    customer_phone: customerPhone,
-    transaction_reference: reference,
-    status: "pending",
-    payment_status: "unverified"
+  const { data: smsResult, error: smsError } = await supabase.functions.invoke("notify-coupon-request", {
+    body: { request_id: requestId },
   });
-  if (error) {
-    redirect("/kitabu/" + bookId + "?error=" + encodeURIComponent("Ombi la coupon halikuhifadhiwa. Tafadhali jaribu tena."));
-  }
-  redirect("/kitabu/" + bookId + "?requested=1");
+  const smsStatus = !smsError && smsResult?.success ? "sent" : "pending";
+  redirect("/kitabu/" + bookId + "?requested=1&sms=" + smsStatus);
 }
