@@ -1,7 +1,6 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 
 export async function submitManualPayment(bookId: string, formData: FormData) {
@@ -69,7 +68,6 @@ export async function reviewManualPayment(formData: FormData) {
 
 export async function requestBookCoupon(bookId: string, formData: FormData) {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
 
   const phoneInput = String(formData.get("customer_phone") || "").trim().replace(/\\s+/g, "");
   const customerPhone = phoneInput.startsWith("0") ? "255" + phoneInput.slice(1) : phoneInput;
@@ -80,40 +78,24 @@ export async function requestBookCoupon(bookId: string, formData: FormData) {
     redirect("/kitabu/" + bookId + "?error=" + encodeURIComponent("Weka namba sahihi ya simu na kumbukumbu ya malipo."));
   }
 
-  const { data: book } = await supabase.from("books")
-    .select("id,seller_id,status,price_tzs").eq("id", bookId).eq("status", "approved").maybeSingle();
-  if (!book || book.price_tzs <= 0) {
-    redirect("/kitabu/" + bookId + "?error=" + encodeURIComponent("Kitabu hiki hakipokei maombi ya coupon."));
-  }
+  // The RPC validates the approved paid book and inserts the request without
+  // requiring anonymous users to have SELECT access to coupon-request rows.
+  const { data: requestId, error } = await supabase.rpc("submit_book_coupon_request", {
+    p_book_id: bookId,
+    p_customer_phone: customerPhone,
+    p_transaction_reference: reference,
+    p_customer_name: customerName || null
+  });
 
-  // Guests use a fresh publishable-key client with no cookies/session so Postgres
-  // evaluates the public RLS branch (auth.uid() IS NULL). Signed-in customers
-  // continue using their authenticated SSR client.
-  const requestClient = !user || user.is_anonymous
-    ? createSupabaseClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-        { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
-      )
-    : supabase;
-
-  const { data: createdRequest, error } = await requestClient.from("book_coupon_requests").insert({
-    book_id: book.id,
-    seller_id: book.seller_id,
-    customer_user_id: user && !user.is_anonymous ? user.id : null,
-    customer_name: customerName || null,
-    customer_phone: customerPhone,
-    transaction_reference: reference,
-    status: "pending",
-    payment_status: "unverified"
-  }).select("id").single();
-
-  if (error || !createdRequest) {
-    redirect("/kitabu/" + bookId + "?error=" + encodeURIComponent("Ombi la coupon halikuhifadhiwa. Tafadhali jaribu tena."));
+  if (error || !requestId) {
+    console.error("submit_book_coupon_request failed", error);
+    redirect("/kitabu/" + bookId + "?error=" + encodeURIComponent(
+      error?.message || "Ombi la coupon halikuhifadhiwa. Tafadhali jaribu tena."
+    ));
   }
 
   const { data: smsResult, error: smsError } = await supabase.functions.invoke("notify-coupon-request", {
-    body: { request_id: createdRequest.id },
+    body: { request_id: requestId },
   });
   const smsStatus = !smsError && smsResult?.success ? "sent" : "pending";
   redirect("/kitabu/" + bookId + "?requested=1&sms=" + smsStatus);
