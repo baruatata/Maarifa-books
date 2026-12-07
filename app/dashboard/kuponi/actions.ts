@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { createHash, randomBytes } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
 
-export type CouponActionState = { code?: string; error?: string };
+export type CouponActionState = { code?: string; error?: string; smsMessage?: string };
 
 export async function createBookAccessCoupon(_previous: CouponActionState, formData: FormData): Promise<CouponActionState> {
   const supabase = await createClient();
@@ -27,7 +27,7 @@ export async function createBookAccessCoupon(_previous: CouponActionState, formD
     return { error: "Coupon inaweza kutengenezwa kwa kitabu cha kulipia kilichoidhinishwa pekee." };
   }
 
-  const { data: request } = await supabase.from("book_coupon_requests").select("id")
+  const { data: request } = await supabase.from("book_coupon_requests").select("id,customer_user_id,customer_name,customer_phone")
     .eq("id", requestId).eq("book_id", bookId).eq("seller_id", user.id)
     .eq("status", "pending").eq("payment_status", "received").maybeSingle();
   if (!request) return { error: "Ombi hili halipo, limeshahudumiwa au malipo yake hayajathibitishwa." };
@@ -55,7 +55,37 @@ export async function createBookAccessCoupon(_previous: CouponActionState, formD
     return { code, error: "Coupon imetengenezwa. Hifadhi msimbo huu; hali ya ombi haikuweza kusasishwa, hivyo usitengeneze nyingine." };
   }
 
-  return { code };
+  let smsMessage = "SMS haikutumwa. Mteja anaweza kutumia msimbo uliopo hapa.";
+  if (request.customer_user_id) {
+    const { error: notificationError } = await supabase.from("account_notifications").insert({
+      user_id: request.customer_user_id,
+      title: "Coupon yako iko tayari",
+      message: "Coupon ya kitabu " + bookId + " iko tayari. Msimbo: " + code,
+      notification_type: "coupon_received",
+      link_url: "/kitabu/" + bookId,
+      sms_status: "pending",
+    });
+    if (!notificationError) smsMessage = "Taarifa imehifadhiwa kwenye kengele ya mteja.";
+  }
+
+  const { data: smsResult, error: smsError } = await supabase.functions.invoke("notify-customer-coupon", {
+    body: { request_id: request.id, code },
+  });
+  if (!smsError && smsResult?.success) {
+    smsMessage = "SMS ya coupon imetumwa kwa mteja.";
+    if (request.customer_user_id) {
+      await supabase.from("account_notifications").update({ sms_status: "sent", sms_error: null })
+        .eq("user_id", request.customer_user_id).eq("notification_type", "coupon_received").eq("sms_status", "pending");
+    }
+  } else {
+    const reason = smsResult?.error || smsError?.message || "Huduma ya SMS haijapatikana.";
+    smsMessage = "Coupon imetengenezwa lakini SMS haikutumwa: " + reason;
+    if (request.customer_user_id) {
+      await supabase.from("account_notifications").update({ sms_status: "failed", sms_error: reason })
+        .eq("user_id", request.customer_user_id).eq("notification_type", "coupon_received").eq("sms_status", "pending");
+    }
+  }
+  return { code, smsMessage };
 }
 
 export async function confirmCouponRequestPayment(formData: FormData) {
