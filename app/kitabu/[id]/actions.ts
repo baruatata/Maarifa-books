@@ -89,7 +89,7 @@ export async function requestBookCoupon(bookId: string, formData: FormData) {
     redirect("/kitabu/" + bookId + "?error=" + encodeURIComponent("Kitabu hiki hakipokei maombi ya coupon."));
   }
 
-  const { error } = await supabase.from("book_coupon_requests").insert({
+  const { data: createdRequest, error } = await supabase.from("book_coupon_requests").insert({
     book_id: book.id,
     seller_id: book.seller_id,
     customer_user_id: user?.id ?? null,
@@ -98,9 +98,13 @@ export async function requestBookCoupon(bookId: string, formData: FormData) {
     transaction_reference: reference,
     status: "pending",
     payment_status: "unverified"
-  });
+  }).select("id").single();
   if (error) {
     redirect("/kitabu/" + bookId + "?error=" + encodeURIComponent("Ombi la coupon halikuhifadhiwa. Tafadhali jaribu tena."));
   }
-  redirect("/kitabu/" + bookId + "?requested=1");
+  const { data: smsResult, error: smsError } = await supabase.functions.invoke("notify-coupon-request", {
+    body: { request_id: createdRequest.id },
+  });
+  const smsStatus = !smsError && smsResult?.success ? "sent" : "pending";
+  redirect("/kitabu/" + bookId + "?requested=1&sms=" + smsStatus);
 }
