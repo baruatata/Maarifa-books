@@ -16,9 +16,9 @@ Deno.serve(async(req:Request)=>{if(req.method!=="POST")return json({error:"Metho
  const senderId=Deno.env.get("EHUB_OTP_SENDER_UUID");if(!senderId)return json({error:"Sender ID ya eHub haijawekwa kwenye Supabase secrets."},503);
  const message="MaarifaBooks: Coupon yako ya kitabu "+String(book?.title??"")+" ni "+raw.match(/.{1,6}/g)?.join("-")+". Ingiza msimbo huu kwenye MaarifaBooks ili kufungua kitabu. Usimshirikishe mtu mwingine.";
  const body=JSON.stringify({to,message,sender_id:senderId});const response=await signed(api,secret,"/api/v1/sms/send",body);const result=await response.json().catch(()=>({}));if(!response.ok||result?.success!==true||!result?.data?.message_id){
-   if(r.customer_user_id) await db.from("account_notifications").update({sms_status:"failed",sms_error:String(result?.message??"eHub haijakubali kutuma SMS.")}).eq("user_id",r.customer_user_id).eq("notification_type","coupon_received").eq("sms_status","pending");
+   if(r.customer_user_id) await db.from("account_notifications").update({sms_status:"failed",sms_error:String(result?.message??"eHub haijakubali kutuma SMS.")}).eq("user_id",r.customer_user_id).eq("request_id",requestId).eq("notification_type","coupon_received").eq("sms_status","pending");
    return json({error:result?.message??"eHub haijakubali kutuma SMS."},502);
  }
- if(r.customer_user_id) await db.from("account_notifications").update({sms_status:"sent",sms_error:null}).eq("user_id",r.customer_user_id).eq("notification_type","coupon_received").eq("sms_status","pending");
+ if(r.customer_user_id) await db.from("account_notifications").update({sms_status:"sent",sms_error:null}).eq("user_id",r.customer_user_id).eq("request_id",requestId).eq("notification_type","coupon_received").eq("sms_status","pending");
  return json({success:true,message_id:result.data.message_id});
  }catch(e){return json({error:e instanceof Error?e.message:"SMS haikutumwa."},500);}});
