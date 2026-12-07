@@ -59,6 +59,7 @@ export async function createBookAccessCoupon(_previous: CouponActionState, formD
   if (request.customer_user_id) {
     const { error: notificationError } = await supabase.from("account_notifications").insert({
       user_id: request.customer_user_id,
+      request_id: request.id,
       title: "Coupon yako iko tayari",
       message: "Coupon ya kitabu " + bookId + " iko tayari. Msimbo: " + code,
       notification_type: "coupon_received",
