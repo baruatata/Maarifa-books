@@ -14,12 +14,11 @@ Deno.serve(async(req:Request)=>{if(req.method!=="POST")return json({error:"Metho
   db.from("books").select("title").eq("id",r.book_id).maybeSingle(),
   db.from("profiles").select("full_name").eq("id",r.seller_id).maybeSingle()
  ]);if(!seller?.phone_number)return json({error:"Namba ya muuzaji haijapatikana."},404);
- const listPath="/api/v1/sender-ids";const list=await request(api,secret,"GET",listPath+"?limit=100&page=1");const lr=await list.json().catch(()=>({}));if(!list.ok||lr?.success!==true)return json({error:lr?.message??"Sender ID haikuthibitishwa."},502);
- const senders=["own","shared","public"].flatMap(k=>Array.isArray(lr?.data?.[k])?lr.data[k]:[]);const sender=senders.find((x:any)=>String(x.sender_name??"").toLowerCase()==="youflix"&&String(x.status??"").toLowerCase()==="approved");if(!sender?.id)return json({error:"Sender ID Maarifabook bado haijaidhinishwa."},503);
+ const senderId=Deno.env.get("EHUB_OTP_SENDER_UUID");if(!senderId)return json({error:"Sender ID ya eHub haijawekwa kwenye Supabase secrets."},503);
  const norm=(v:string)=>{const d=v.replace(/\D/g,"");return d.startsWith("0")?"255"+d.slice(1):d.startsWith("255")?d:"255"+d;};
  const sellerTo=norm(String(seller.phone_number));const customerTo=norm(String(r.customer_phone));if(!/^255[67]\d{8}$/.test(sellerTo))return json({error:"Namba ya muuzaji si sahihi."},422);
  const title=String(book?.title??"kitabu");const customerName=String(r.customer_name??"Mteja");const sellerMessage="MaarifaBooks: Umepokea ombi jipya la coupon ya "+title+" kutoka "+customerName+". Ingia kwenye dashibodi, hakiki malipo kisha mtumie coupon.";
- const send=async(to:string,message:string)=>{const body=JSON.stringify({to,message,sender_id:sender.id});const res=await request(api,secret,"POST","/api/v1/sms/send",body);const data=await res.json().catch(()=>({}));return res.ok&&data?.success===true&&!!data?.data?.message_id;};
+ const send=async(to:string,message:string)=>{const body=JSON.stringify({to,message,sender_id:senderId});const res=await request(api,secret,"POST","/api/v1/sms/send",body);const data=await res.json().catch(()=>({}));return res.ok&&data?.success===true&&!!data?.data?.message_id;};
  const sellerSent=await send(sellerTo,sellerMessage);
  await db.from("account_notifications").insert({user_id:r.seller_id,title:"Ombi jipya la coupon",message:"Mteja ameomba coupon ya kitabu "+title+". Hakiki malipo kabla ya kutengeneza coupon.",notification_type:"coupon_request",link_url:"/dashboard/kuponi",sms_status:sellerSent?"sent":"failed",sms_error:sellerSent?null:"SMS haikutumwa."});
  let customerSent=false;if(/^255[67]\d{8}$/.test(customerTo))customerSent=await send(customerTo,"MaarifaBooks: Tumepokea ombi lako la coupon ya "+title+". Muuzaji atahakiki malipo na kukutumia coupon kwa SMS.");
