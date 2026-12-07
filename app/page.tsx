@@ -43,7 +43,7 @@ export default async function Home({ searchParams }: HomeProps) {
           </form>
           {user && <details className="notification-menu">
             <summary className="notification-bell" aria-label={"Arifa " + unreadCount}>
-              <span aria-hidden="true">♧</span>{unreadCount > 0 && <b>{unreadCount > 9 ? "9+" : unreadCount}</b>}
+              <span aria-hidden="true">🔔</span>{unreadCount > 0 && <b>{unreadCount > 9 ? "9+" : unreadCount}</b>}
             </summary>
             <div className="notification-panel">
               <strong>Arifa zako</strong>
