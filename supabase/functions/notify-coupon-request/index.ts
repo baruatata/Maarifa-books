@@ -15,7 +15,7 @@ Deno.serve(async(req:Request)=>{if(req.method!=="POST")return json({error:"Metho
   db.from("profiles").select("full_name").eq("id",r.seller_id).maybeSingle()
  ]);if(!seller?.phone_number)return json({error:"Namba ya muuzaji haijapatikana."},404);
  const listPath="/api/v1/sender-ids";const list=await request(api,secret,"GET",listPath+"?limit=100&page=1");const lr=await list.json().catch(()=>({}));if(!list.ok||lr?.success!==true)return json({error:lr?.message??"Sender ID haikuthibitishwa."},502);
- const senders=["own","shared","public"].flatMap(k=>Array.isArray(lr?.data?.[k])?lr.data[k]:[]);const sender=senders.find((x:any)=>String(x.sender_name??"").toLowerCase()==="maarifabook"&&String(x.status??"").toLowerCase()==="approved");if(!sender?.id)return json({error:"Sender ID Maarifabook bado haijaidhinishwa."},503);
+ const senders=["own","shared","public"].flatMap(k=>Array.isArray(lr?.data?.[k])?lr.data[k]:[]);const sender=senders.find((x:any)=>String(x.sender_name??"").toLowerCase()==="youflix"&&String(x.status??"").toLowerCase()==="approved");if(!sender?.id)return json({error:"Sender ID Maarifabook bado haijaidhinishwa."},503);
  const norm=(v:string)=>{const d=v.replace(/\D/g,"");return d.startsWith("0")?"255"+d.slice(1):d.startsWith("255")?d:"255"+d;};
  const sellerTo=norm(String(seller.phone_number));const customerTo=norm(String(r.customer_phone));if(!/^255[67]\d{8}$/.test(sellerTo))return json({error:"Namba ya muuzaji si sahihi."},422);
  const title=String(book?.title??"kitabu");const customerName=String(r.customer_name??"Mteja");const sellerMessage="MaarifaBooks: Umepokea ombi jipya la coupon ya "+title+" kutoka "+customerName+". Ingia kwenye dashibodi, hakiki malipo kisha mtumie coupon.";
