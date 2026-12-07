@@ -72,16 +72,15 @@ export async function requestBookCoupon(bookId: string, formData: FormData) {
   const supabase = await createClient();
   let { data: { user } } = await supabase.auth.getUser();
 
-  // Guests receive a temporary anonymous Supabase identity. This makes the
-  // customer_user_id match auth.uid() so the existing RLS policy remains strict.
-  if (!user) {
-    const { data: guest, error: guestError } = await supabase.auth.signInAnonymously({
-      options: { data: { preferred_language: "sw" } }
-    });
-    if (guestError || !guest.user) {
-      redirect("/kitabu/" + bookId + "?error=" + encodeURIComponent("Hatukuweza kuanzisha ombi salama. Tafadhali jaribu tena."));
+  // Coupon requests are intentionally available without customer registration.
+  // Anonymous Auth sessions are treated as guests: clear that temporary session
+  // so the database's public-request RLS branch (auth.uid() IS NULL) is used.
+  if (user?.is_anonymous) {
+    const { error: signOutError } = await supabase.auth.signOut();
+    if (signOutError) {
+      redirect("/kitabu/" + bookId + "?error=" + encodeURIComponent("Hatukuweza kuanzisha ombi. Tafadhali jaribu tena."));
     }
-    user = guest.user;
+    user = null;
   }
 
   const phoneInput = String(formData.get("customer_phone") || "").trim().replace(/\s+/g, "");
@@ -102,7 +101,7 @@ export async function requestBookCoupon(bookId: string, formData: FormData) {
   const { data: createdRequest, error } = await supabase.from("book_coupon_requests").insert({
     book_id: book.id,
     seller_id: book.seller_id,
-    customer_user_id: user.id,
+    customer_user_id: user?.id ?? null,
     customer_name: customerName || null,
     customer_phone: customerPhone,
     transaction_reference: reference,
