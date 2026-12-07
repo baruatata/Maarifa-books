@@ -76,14 +76,14 @@ export async function createBookAccessCoupon(_previous: CouponActionState, formD
     smsMessage = "SMS ya coupon imetumwa kwa mteja.";
     if (request.customer_user_id) {
       await supabase.from("account_notifications").update({ sms_status: "sent", sms_error: null })
-        .eq("user_id", request.customer_user_id).eq("notification_type", "coupon_received").eq("sms_status", "pending");
+        .eq("user_id", request.customer_user_id).eq("request_id", request.id).eq("notification_type", "coupon_received").eq("sms_status", "pending");
     }
   } else {
     const reason = smsResult?.error || smsError?.message || "Huduma ya SMS haijapatikana.";
     smsMessage = "Coupon imetengenezwa lakini SMS haikutumwa: " + reason;
     if (request.customer_user_id) {
       await supabase.from("account_notifications").update({ sms_status: "failed", sms_error: reason })
-        .eq("user_id", request.customer_user_id).eq("notification_type", "coupon_received").eq("sms_status", "pending");
+        .eq("user_id", request.customer_user_id).eq("request_id", request.id).eq("notification_type", "coupon_received").eq("sms_status", "pending");
     }
   }
   return { code, smsMessage };
