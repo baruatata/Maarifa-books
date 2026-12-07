@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomInt } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
 
 export type CouponActionState = { code?: string; error?: string; smsMessage?: string };
@@ -32,10 +32,9 @@ export async function createBookAccessCoupon(_previous: CouponActionState, formD
     .eq("status", "pending").eq("payment_status", "received").maybeSingle();
   if (!request) return { error: "Ombi hili halipo, limeshahudumiwa au malipo yake hayajathibitishwa." };
 
-  const raw = randomBytes(12).toString("hex").toUpperCase();
-  const code = raw.match(/.{1,6}/g)?.join("-") ?? raw;
-  const normalized = raw.replace(/[^A-Z0-9]/g, "");
-  const codeHash = createHash("sha256").update(normalized).digest("hex");
+  // Six-digit numeric coupon; hash the exact digits before storing.
+  const code = String(randomInt(100000, 1000000));
+  const codeHash = createHash("sha256").update(code).digest("hex");
 
   const { error: insertError } = await supabase.from("book_access_codes").insert({
     book_id: book.id,
