@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 
 export async function submitManualPayment(bookId: string, formData: FormData) {
@@ -24,8 +25,6 @@ export async function submitManualPayment(bookId: string, formData: FormData) {
     redirect("/kitabu/" + bookId + "?error=" + encodeURIComponent("Weka namba ya simu na kumbukumbu sahihi ya muamala."));
   }
 
-  // One database transaction creates the order, its book item and the payment proof.
-  // If any insert fails, PostgreSQL rolls back all three records.
   const { data: orderId, error } = await supabase.rpc("submit_book_payment", {
     p_book_id: bookId,
     p_payer_phone: payerPhone,
@@ -70,20 +69,9 @@ export async function reviewManualPayment(formData: FormData) {
 
 export async function requestBookCoupon(bookId: string, formData: FormData) {
   const supabase = await createClient();
-  let { data: { user } } = await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
 
-  // Coupon requests are intentionally available without customer registration.
-  // Anonymous Auth sessions are treated as guests: clear that temporary session
-  // so the database's public-request RLS branch (auth.uid() IS NULL) is used.
-  if (user?.is_anonymous) {
-    const { error: signOutError } = await supabase.auth.signOut();
-    if (signOutError) {
-      redirect("/kitabu/" + bookId + "?error=" + encodeURIComponent("Hatukuweza kuanzisha ombi. Tafadhali jaribu tena."));
-    }
-    user = null;
-  }
-
-  const phoneInput = String(formData.get("customer_phone") || "").trim().replace(/\s+/g, "");
+  const phoneInput = String(formData.get("customer_phone") || "").trim().replace(/\\s+/g, "");
   const customerPhone = phoneInput.startsWith("0") ? "255" + phoneInput.slice(1) : phoneInput;
   const reference = String(formData.get("transaction_reference") || "").trim();
   const customerName = String(formData.get("customer_name") || "").trim().slice(0, 100);
@@ -98,16 +86,28 @@ export async function requestBookCoupon(bookId: string, formData: FormData) {
     redirect("/kitabu/" + bookId + "?error=" + encodeURIComponent("Kitabu hiki hakipokei maombi ya coupon."));
   }
 
-  const { data: createdRequest, error } = await supabase.from("book_coupon_requests").insert({
+  // Guests use a fresh publishable-key client with no cookies/session so Postgres
+  // evaluates the public RLS branch (auth.uid() IS NULL). Signed-in customers
+  // continue using their authenticated SSR client.
+  const requestClient = !user || user.is_anonymous
+    ? createSupabaseClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+        { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
+      )
+    : supabase;
+
+  const { data: createdRequest, error } = await requestClient.from("book_coupon_requests").insert({
     book_id: book.id,
     seller_id: book.seller_id,
-    customer_user_id: user?.id ?? null,
+    customer_user_id: user && !user.is_anonymous ? user.id : null,
     customer_name: customerName || null,
     customer_phone: customerPhone,
     transaction_reference: reference,
     status: "pending",
     payment_status: "unverified"
   }).select("id").single();
+
   if (error || !createdRequest) {
     redirect("/kitabu/" + bookId + "?error=" + encodeURIComponent("Ombi la coupon halikuhifadhiwa. Tafadhali jaribu tena."));
   }
