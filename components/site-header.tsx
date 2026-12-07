@@ -14,6 +14,11 @@ export async function SiteHeader() {
     : [{ data: null }, { data: null }];
 
   const sellerApproved = sellerApplication?.status === "approved";
+  const { data: notifications } = user
+    ? await supabase.from("account_notifications").select("id,title,message,link_url,read_at,created_at")
+        .eq("user_id", user.id).order("created_at", { ascending: false }).limit(5)
+    : { data: [] };
+  const unreadCount = (notifications ?? []).filter((item) => !item.read_at).length;
 
   return (
     <>
@@ -24,6 +29,20 @@ export async function SiteHeader() {
             <input type="search" name="q" placeholder="Tafuta kitabu au mwandishi" aria-label="Tafuta kitabu au mwandishi" />
             <button type="submit" aria-label="Tafuta"><LanguageText sw="Tafuta" en="Search" /></button>
           </form>
+          {user && <details className="notification-menu">
+            <summary className="notification-bell" aria-label={"Arifa " + unreadCount}>
+              <span aria-hidden="true">♧</span>{unreadCount > 0 && <b>{unreadCount > 9 ? "9+" : unreadCount}</b>}
+            </summary>
+            <div className="notification-panel">
+              <strong>Arifa zako</strong>
+              {(notifications ?? []).length === 0 ? <p>Huna arifa mpya.</p> : (notifications ?? []).map((item) => (
+                <Link href={item.link_url || "/dashboard"} key={item.id} className={item.read_at ? "notification-item" : "notification-item unread"}>
+                  <b>{item.title}</b><span>{item.message}</span>
+                </Link>
+              ))}
+              <Link className="notification-all" href="/dashboard">Fungua dashibodi</Link>
+            </div>
+          </details>}
           <Link className="ref-top-link" href="/mafunzo"><LanguageText sw="Muongozo" en="Guide" /></Link>
           {user ? (
             <>
