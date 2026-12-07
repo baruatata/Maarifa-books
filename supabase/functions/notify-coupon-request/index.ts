@@ -6,9 +6,9 @@ async function request(api:string,secret:string,method:string,path:string,body="
 Deno.serve(async(req:Request)=>{if(req.method!=="POST")return json({error:"Method not allowed"},405);try{
  const token=(req.headers.get("Authorization")??"").replace(/^Bearer\s+/i,"");if(!token)return json({error:"Session haipo."},401);
  const url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),api=Deno.env.get("EHUB_API_ID"),secret=Deno.env.get("EHUB_SECRET_KEY");if(!url||!key||!api||!secret)return json({error:"Mipangilio ya SMS haijakamilika."},503);
- const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});const {data:{user},error:authErr}=await db.auth.getUser(token);if(authErr||!user)return json({error:"Session si sahihi."},401);
+ const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});const {data:{user}}=await db.auth.getUser(token).catch(()=>({data:{user:null}}));
  const input=await req.json();const id=String(input.request_id??"");if(!/^[0-9a-f-]{36}$/i.test(id))return json({error:"Ombi si sahihi."},400);
- const {data:r}=await db.from("book_coupon_requests").select("id,customer_user_id,customer_name,customer_phone,seller_id,book_id").eq("id",id).maybeSingle();if(!r|| (r.customer_user_id && r.customer_user_id!==user.id))return json({error:"Huna ruhusa ya ombi hili."},403);
+ const {data:r}=await db.from("book_coupon_requests").select("id,customer_user_id,customer_name,customer_phone,seller_id,book_id,created_at").eq("id",id).maybeSingle();if(!r || (r.customer_user_id && r.customer_user_id!==user?.id) || (!r.customer_user_id && Date.now()-new Date(r.created_at).getTime()>5*60*1000))return json({error:"Huna ruhusa ya ombi hili au muda wa ombi umepita."},403);
  const [{data:seller},{data:book},{data:profile}]=await Promise.all([
   db.from("seller_applications").select("phone_number").eq("user_id",r.seller_id).eq("status","approved").maybeSingle(),
   db.from("books").select("title").eq("id",r.book_id).maybeSingle(),
