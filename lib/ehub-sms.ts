@@ -35,6 +35,7 @@ export async function sendEhubSms(phone: string | null | undefined, message: str
         "X-Timestamp": timestamp,
         "X-Signature": signature,
         "Content-Type": "application/json",
+        "User-Agent": "MaarifaBooks/1.0",
       },
       body,
       cache: "no-store",
