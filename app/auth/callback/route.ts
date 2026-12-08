@@ -27,10 +27,9 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  // Attach Supabase auth cookies directly to the redirect response. This is
-  // essential: the browser must receive the recovery session before it opens
-  // the password-reset page.
-  let response = NextResponse.redirect(new URL(next, requestUrl.origin));
+  // Keep this exact response: Supabase writes the verified session cookies
+  // onto it, and replacing it after verifyOtp would discard those cookies.
+  const response = NextResponse.redirect(new URL(next, requestUrl.origin));
   const supabase = createServerClient(supabaseUrl, supabaseKey, {
     cookies: {
       getAll() {
@@ -63,15 +62,9 @@ export async function GET(request: NextRequest) {
       token_hash: tokenHash,
       type: otpType,
     });
-    if (!error) {
-      response = NextResponse.redirect(
-        new URL(
-          otpType === "recovery" ? "/auth/reset-password" : next,
-          requestUrl.origin,
-        ),
-      );
-      return response;
-    }
+    // Return the same redirect response so its Set-Cookie headers reach
+    // the browser together with the redirect to the password reset page.
+    if (!error) return response;
   }
 
   return NextResponse.redirect(
