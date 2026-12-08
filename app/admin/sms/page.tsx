@@ -19,9 +19,9 @@ export default async function AdminSmsPage() {
   const profileMap = new Map((profiles ?? []).map((profile) => [profile.id, { name: profile.full_name, phone: profile.phone }]));
   const sellers = (applications ?? []).filter((item) => item.phone_number).map((item) => ({
     user_id: item.user_id,
-    name: profileMap.get(item.user_id) || item.store_name || "Muuzaji",
+    name: profileMap.get(item.user_id)?.name || item.store_name || "Muuzaji",
     store_name: item.store_name,
-    phone_number: item.phone_number,
+    phone_number: profileMap.get(item.user_id)?.phone || item.phone_number,
   }));
 
   return <main className="page admin-sms-page">
