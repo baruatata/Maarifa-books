@@ -16,7 +16,7 @@ export function RedeemBookCoupon({ bookId }: { bookId: string }) {
     <form action={action} className="coupon-redeem-form">
       <input type="hidden" name="book_id" value={bookId}/>
       <label htmlFor={"coupon-" + bookId}>{en ? "6-digit coupon" : "Coupon ya tarakimu 6"}</label>
-      <input id={"coupon-" + bookId} name="coupon_code" autoComplete="off" placeholder="Ingiza tarakimu 6" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} minLength={6} autoComplete="one-time-code" aria-describedby={"coupon-hint-" + bookId} required/>
+      <input id={"coupon-" + bookId} name="coupon_code" placeholder="Ingiza tarakimu 6" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} minLength={6} autoComplete="one-time-code" aria-describedby={"coupon-hint-" + bookId} required/>
       <small id={"coupon-hint-" + bookId} className="coupon-code-hint">{en ? "Enter exactly 6 digits." : "Weka tarakimu 6 pekee."}</small>
       <button className="btn" disabled={pending}>{pending ? (en ? "Verifying..." : "Inathibitisha...") : (en ? "Open book" : "Fungua kitabu")}</button>
     </form>
