@@ -1,0 +1,78 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+
+function normalizePhone(value: string) {
+  const digits = value.replace(/\\D/g, "");
+  const normalized = digits.startsWith("0") ? "255" + digits.slice(1) : digits.startsWith("255") ? digits : digits.length === 9 ? "255" + digits : digits;
+  if (!/^255[6-9]\\d{8}$/.test(normalized)) throw new Error("Namba ya simu si sahihi.");
+  return normalized;
+}
+
+async function hmac(secret: string, payload: string) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
+  return [...new Uint8Array(signature)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  try {
+    const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\\s+/i, "");
+    if (!token) return json({ error: "Ingia kama admin kwanza." }, 401);
+    const url = Deno.env.get("SUPABASE_URL");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const apiId = Deno.env.get("EHUB_API_ID");
+    const secret = Deno.env.get("EHUB_SECRET_KEY");
+    const senderId = Deno.env.get("EHUB_OTP_SENDER_UUID");
+    if (!url || !serviceKey || !apiId || !secret || !senderId) return json({ error: "Mipangilio ya eHub SMS haijakamilika." }, 503);
+
+    const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: authData, error: authError } = await db.auth.getUser(token);
+    if (authError || !authData.user) return json({ error: "Session si sahihi. Ingia tena." }, 401);
+    const { data: admin } = await db.from("profiles").select("role").eq("id", authData.user.id).maybeSingle();
+    if (admin?.role !== "admin") return json({ error: "Ruhusa ya admin inahitajika." }, 403);
+
+    const input = await req.json();
+    const ids = Array.isArray(input.user_ids) ? [...new Set(input.user_ids.map((id: unknown) => String(id)))] : [];
+    const message = String(input.message ?? "").trim();
+    if (!ids.length || ids.length > 100) return json({ error: "Chagua muuzaji mmoja hadi 100." }, 400);
+    if (!message || message.length > 300) return json({ error: "Ujumbe lazima uwe na herufi 1 hadi 300." }, 400);
+
+    const { data: applications, error: lookupError } = await db.from("seller_applications")
+      .select("user_id,store_name,phone_number").eq("status", "approved").in("user_id", ids);
+    if (lookupError) return json({ error: "Imeshindikana kupata orodha ya wauzaji." }, 500);
+    if ((applications ?? []).length !== ids.length) return json({ error: "Baadhi ya akaunti si wauzaji walioidhinishwa." }, 403);
+
+    const profileIds = (applications ?? []).map((seller) => seller.user_id);
+    const { data: profiles } = await db.from("profiles").select("id,full_name").in("id", profileIds);
+    const names = new Map((profiles ?? []).map((profile) => [profile.id, profile.full_name]));
+    const results = [];
+    for (const seller of applications ?? []) {
+      const name = names.get(seller.user_id) || seller.store_name || "Muuzaji";
+      try {
+        const to = normalizePhone(String(seller.phone_number ?? ""));
+        const path = "/api/v1/sms/send";
+        const body = JSON.stringify({ to, message, sender_id: senderId });
+        const timestamp = String(Math.floor(Date.now() / 1000));
+        const signature = await hmac(secret, [timestamp, "POST", path, body].join("\\n"));
+        const response = await fetch("https://sms.ehub.co.tz" + path, {
+          method: "POST",
+          headers: { Authorization: "Bearer " + apiId, "X-Timestamp": timestamp, "X-Signature": signature, "Content-Type": "application/json", "User-Agent": "MaarifaBooks/1.0", Accept: "application/json" },
+          body,
+          signal: AbortSignal.timeout(10000),
+        });
+        const result = await response.json().catch(() => ({}));
+        const sent = response.ok && result?.success === true && Boolean(result?.data?.message_id);
+        results.push({ name, phone: to, sent, error: sent ? undefined : String(result?.message ?? "eHub haijakubali SMS.") });
+      } catch (error) {
+        results.push({ name, phone: String(seller.phone_number ?? ""), sent: false, error: error instanceof Error ? error.message : "SMS haikutumwa." });
+      }
+    }
+    const sent = results.filter((item) => item.sent).length;
+    return json({ success: sent > 0, sent, failed: results.length - sent, results });
+  } catch (error) {
+    return json({ error: error instanceof Error ? error.message : "Hitilafu ya kutuma SMS." }, 500);
+  }
+});
