@@ -1374,3 +1374,11 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;}
 .auth-modal .auth-form h2 {
   font-weight: 800;
 }
+
+
+/* Compact six-digit coupon entry field */
+.coupon-modal .coupon-redeem-form{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.coupon-modal .coupon-redeem-form input[name="coupon_code"]{width:180px;max-width:100%;min-height:52px;padding:10px 14px;border:1px solid #cbd2dc;border-radius:10px;text-align:center;letter-spacing:.22em;font-size:22px!important;font-weight:800;font-variant-numeric:tabular-nums}
+.coupon-code-hint{display:block;color:#687184;font-size:12px;font-weight:600}
+.coupon-modal .coupon-redeem-form button{width:auto;min-width:150px;min-height:46px}
+@media(max-width:600px){.coupon-modal .coupon-redeem-form input[name="coupon_code"]{width:170px;min-height:50px;font-size:21px!important}}
