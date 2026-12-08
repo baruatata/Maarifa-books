@@ -34,7 +34,7 @@ export default function AdminSellerSms({ sellers }: { sellers: Seller[] }) {
       const { data, error } = await supabase.functions.invoke("admin-send-seller-sms", {
         body: { user_ids: selected, message: message.trim() },
       });
-      if (error) throw new Error(error.message);
+      if (error) throw new Error(data?.error || error.message);
       if (!data?.success && !data?.results) throw new Error(data?.error || "Imeshindikana kutuma SMS.");
       setResult({ sent: data.sent ?? 0, failed: data.failed ?? 0, details: data.results ?? [] });
     } catch (error) {
