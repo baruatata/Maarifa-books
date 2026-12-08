@@ -57,7 +57,7 @@ export function AuthForms({
         <input type="hidden" name="next" value={next || ""}/>
         <h2>{en ? "Create an account" : "Fungua akaunti mpya"}</h2>
         <div className="field"><label htmlFor="full-name">{en ? "Full name" : "Jina kamili"}</label><input id="full-name" name="full_name" autoComplete="name" required /></div>
-        <div className="field"><label htmlFor="phone">{en ? "Phone number" : "Namba ya simu"}</label><input id="phone" name="phone" type="tel" autoComplete="tel" /></div>
+        <div className="field"><label htmlFor="phone">{en ? "Phone number (required)" : "Namba ya simu (lazima)"}</label><input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required aria-required="true" /></div>
         <div className="field"><label htmlFor="signup-email">{en ? "Email address" : "Barua pepe"}</label><input id="signup-email" name="email" type="email" autoComplete="email" required /></div>
         <PasswordField name="password" label={en ? "Password (at least 8 characters)" : "Nenosiri (angalau herufi 8)"} minLength={8} />
         <input type="hidden" name="preferred_language" value={language} />

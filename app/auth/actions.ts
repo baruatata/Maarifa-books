@@ -18,7 +18,7 @@ export async function signUp(formData: FormData) {
   const preferred_language = String(formData.get("preferred_language") ?? "sw") === "en" ? "en" : "sw";
   const next = String(formData.get("next") ?? "");
   const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
-  if (!full_name || !email || password.length < 8) authRedirect(safeNext, "Jaza taarifa. Nenosiri liwe herufi 8 au zaidi");
+  if (!full_name || !email || !phone || password.length < 8) authRedirect(safeNext, "Jaza jina, namba ya simu na barua pepe. Nenosiri liwe herufi 8 au zaidi");
   const { error } = await supabase.auth.signUp({ email, password, options: { data: { full_name, phone, preferred_language } } });
   if (error) authRedirect(safeNext, error.message);
   authRedirect(safeNext, "Angalia barua pepe uthibitishe akaunti", "success");
