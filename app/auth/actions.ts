@@ -41,16 +41,9 @@ export async function signIn(formData: FormData) {
 export async function requestPasswordReset(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   if (!email) redirect("/auth/sahau-nenosiri?error=" + encodeURIComponent("Weka barua pepe uliyotumia kujisajili."));
-  const requestHeaders = await headers();
-  // Never use VERCEL_BRANCH_URL on Production: it can point to a Preview deployment.
-  // Password-reset emails sent from Production must return to the canonical MaarifaBooks domain.
-  const isProduction = process.env.VERCEL_ENV === "production";
-  const branchHost = !isProduction ? process.env.VERCEL_BRANCH_URL : undefined;
-  const host = isProduction
-    ? "maarifabooks.vercel.app"
-    : branchHost || requestHeaders.get("x-forwarded-host") || requestHeaders.get("host");
-  const protocol = requestHeaders.get("x-forwarded-proto") || "https";
-  const origin = host ? (host.includes("://") ? host : `${protocol}://${host}`) : "https://maarifabooks.vercel.app";
+  // Always send password-reset links back to the official MaarifaBooks production domain.
+  // This prevents Preview branch URLs from leaking into customer recovery emails.
+  const origin = "https://maarifabooks.vercel.app";
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${origin}/auth/callback?next=%2Fauth%2Freset-password`,
