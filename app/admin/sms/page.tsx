@@ -15,9 +15,9 @@ export default async function AdminSmsPage() {
   const ids = [...new Set((applications ?? []).map((item) => item.user_id))];
   const { data: profiles } = ids.length
     ? await supabase.from("profiles").select("id,full_name,phone").in("id", ids)
-    : { data: [] as { id: string; full_name: string | null }[] };
+    : { data: [] as { id: string; full_name: string | null; phone: string | null }[] };
   const profileMap = new Map((profiles ?? []).map((profile) => [profile.id, { name: profile.full_name, phone: profile.phone }]));
-  const sellers = (applications ?? []).filter((item) => item.phone_number).map((item) => ({
+  const sellers = (applications ?? []).filter((item) => profileMap.get(item.user_id)?.phone || item.phone_number).map((item) => ({
     user_id: item.user_id,
     name: profileMap.get(item.user_id)?.name || item.store_name || "Muuzaji",
     store_name: item.store_name,
