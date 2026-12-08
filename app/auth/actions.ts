@@ -9,6 +9,16 @@ function authRedirect(path: string, message: string, kind: "error" | "success" =
   redirect("/ingia?" + params.toString());
 }
 
+function friendlyAuthError(message: string, language: "sw" | "en" = "sw") {
+  const normalized = message.toLowerCase();
+  if (normalized.includes("for security purposes") && normalized.includes("only request this after")) {
+    return language === "en"
+      ? "We recently received a request for this account. Please check your email first; you do not need to register again. If needed, wait a moment before trying again."
+      : "Tumepokea ombi la akaunti hii hivi karibuni. Kwanza angalia barua pepe yako; huhitaji kujisajili tena. Ikiwa bado unahitaji kujaribu, subiri kidogo kisha endelea.";
+  }
+  return message;
+}
+
 export async function signUp(formData: FormData) {
   const supabase = await createClient();
   const full_name = String(formData.get("full_name") ?? "").trim();
@@ -20,7 +30,7 @@ export async function signUp(formData: FormData) {
   const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
   if (!full_name || !email || !phone || password.length < 8) authRedirect(safeNext, "Jaza jina, namba ya simu na barua pepe. Nenosiri liwe herufi 8 au zaidi");
   const { error } = await supabase.auth.signUp({ email, password, options: { data: { full_name, phone, preferred_language } } });
-  if (error) authRedirect(safeNext, error.message);
+  if (error) authRedirect(safeNext, friendlyAuthError(error.message, preferred_language));
   authRedirect(safeNext, "Angalia barua pepe uthibitishe akaunti", "success");
 }
 export async function signIn(formData: FormData) {
@@ -33,7 +43,7 @@ export async function signIn(formData: FormData) {
       ? "Barua pepe au nenosiri si sahihi. Hakikisha unatumia akaunti iliyosajiliwa kwenye MaarifaBooks."
       : error.message.toLowerCase().includes("email not confirmed")
         ? "Thibitisha barua pepe yako kupitia ujumbe tuliokutumia kabla ya kuingia."
-        : error.message;
+        : friendlyAuthError(error.message);
     authRedirect(safeNext, message);
   }
   redirect(safeNext);
