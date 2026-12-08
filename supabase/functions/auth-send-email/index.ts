@@ -89,8 +89,8 @@ function buildEmail(user: any, emailData: any) {
     return {
       subject: language === "en" ? "Your MaarifaBooks verification code" : "Msimbo wako wa uthibitisho wa MaarifaBooks",
       html: language === "en"
-        ? `<p>Your verification code is <strong>${escapeHtml(token)}</strong>.</p><p>Do not share this code with anyone.</p><p>MaarifaBooks</p>`
-        : `<p>Msimbo wako wa uthibitisho ni <strong>${escapeHtml(token)}</strong>.</p><p>Usimshirikishe mtu yeyote msimbo huu.</p><p>MaarifaBooks</p>`,
+        ? `<!doctype html><html><head><link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet"></head><body style="font-family:Ubuntu,Arial,sans-serif;color:#17243a;line-height:1.6"><p>Your verification code is <strong>${escapeHtml(token)}</strong>.</p><p>Do not share this code with anyone.</p><p>MaarifaBooks</p></body></html>`
+        : `<!doctype html><html><head><link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet"></head><body style="font-family:Ubuntu,Arial,sans-serif;color:#17243a;line-height:1.6"><p>Msimbo wako wa uthibitisho ni <strong>${escapeHtml(token)}</strong>.</p><p>Usimshirikishe mtu yeyote msimbo huu.</p><p>MaarifaBooks</p></body></html>`,
     };
   }
 
@@ -120,7 +120,7 @@ function buildEmail(user: any, emailData: any) {
   const [subject, heading, message, button] = copy[language][action as keyof typeof copy.sw];
   return {
     subject,
-    html: `<!doctype html><html><body style="margin:0;background:#f5f7fb;padding:24px;font-family:Arial,sans-serif;color:#17243a;line-height:1.6"><div style="max-width:560px;margin:auto;background:#fff;padding:28px;border:1px solid #e5eaf2;border-radius:12px"><h2 style="color:#142b52">MaarifaBooks</h2><h3>${heading}</h3><p>${message}</p><p style="margin:28px 0"><a href="${link}" style="display:inline-block;background:#142b52;color:#fff;padding:12px 22px;border-radius:6px;text-decoration:none">${button}</a></p><p style="font-size:13px;color:#596579">Ikiwa kitufe hakifunguki, nakili kiungo hiki kwenye kivinjari chako:<br><a href="${link}">${link}</a></p><p style="font-size:13px;color:#596579">Kiungo hiki ni cha matumizi mara moja tu. Usimshirikishe mtu mwingine.</p><p>Timu ya MaarifaBooks</p></div></body></html>`,
+    html: `<!doctype html><html><head><meta charset="utf-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet"></head><body style="margin:0;background:#f5f7fb;padding:24px;font-family:Ubuntu,Arial,sans-serif;color:#17243a;line-height:1.6"><div style="max-width:560px;margin:auto;background:#fff;padding:28px;border:1px solid #e5eaf2;border-radius:12px"><h2 style="color:#142b52">MaarifaBooks</h2><h3>${heading}</h3><p>${message}</p><p style="margin:28px 0"><a href="${link}" style="display:inline-block;background:#142b52;color:#fff;padding:12px 22px;border-radius:6px;text-decoration:none">${button}</a></p><p style="font-size:13px;color:#596579">Ikiwa kitufe hakifunguki, nakili kiungo hiki kwenye kivinjari chako:<br><a href="${link}">${link}</a></p><p style="font-size:13px;color:#596579">Kiungo hiki ni cha matumizi mara moja tu. Usimshirikishe mtu mwingine.</p><p>Timu ya MaarifaBooks</p></div></body></html>`,
   };
 }
 

@@ -1353,3 +1353,24 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;}
 .notification-item span{font-size:12px;line-height:1.45;color:#64748b}
 .notification-item.unread{background:#f4f7fc;border-left:3px solid #e6b84f}
 .notification-all{display:block;margin-top:9px;padding:9px;border-radius:7px;background:#1b2430;color:#fff!important;text-align:center;font-size:12px}
+
+
+/* Readable, bold registration form text */
+.auth-modal .auth-form .field label {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 1.45;
+}
+.auth-modal .auth-form .muted {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.55;
+}
+.auth-modal .auth-tabs .auth-tab {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  line-height: 1.35;
+}
+.auth-modal .auth-form h2 {
+  font-weight: 800;
+}
