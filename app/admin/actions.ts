@@ -37,7 +37,7 @@ export async function promoteMaarifabooksAdmin(formData: FormData) {
 export async function restoreSellerByEmail(formData: FormData) {
   const { supabase, user } = await requireAdmin();
   const email = String(formData.get("seller_email") ?? "").trim().toLowerCase();
-  if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     redirect("/admin?tab=members&error=" + encodeURIComponent("Weka email sahihi ya muuzaji"));
   }
 
