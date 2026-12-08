@@ -55,49 +55,48 @@ Deno.serve(async (req: Request) => {
     for (const seller of applications ?? []) {
       const profile = profilesById.get(seller.user_id);
       const name = profile?.full_name || seller.store_name || "Muuzaji";
+      let to = String(seller.phone_number || profile?.phone || "");
+      const startedAt = Date.now();
       try {
-        const to = normalizePhone(String(seller.phone_number || profile?.phone || ""));
+        to = normalizePhone(to);
         const path = "/api/v1/sms/send";
         const body = JSON.stringify({ to, message, sender_id: senderId });
         const timestamp = String(Math.floor(Date.now() / 1000));
         const signature = await hmac(secret, [timestamp, "POST", path, body].join("\n"));
-        const startedAt = Date.now();
-        try {
-          const response = await fetch("https://sms.ehub.co.tz" + path, {
-            method: "POST",
-            headers: { Authorization: "Bearer " + apiId, "X-Timestamp": timestamp, "X-Signature": signature, "Content-Type": "application/json", "User-Agent": "MaarifaBooks/1.0", Accept: "application/json" },
-            body,
-            // Allow for occasional slow provider responses. Do not retry: a timed-out
-            // request may still have been accepted by eHub, risking duplicate SMS.
-            signal: AbortSignal.timeout(30000),
-          });
-          const responseText = await response.text();
-          let result: Record<string, any> = {};
-          try { result = responseText ? JSON.parse(responseText) : {}; } catch { /* preserve HTTP status for diagnostics */ }
-          const sent = response.ok && result?.success === true && Boolean(result?.data?.message_id);
-          console.info("seller_sms_provider_result", JSON.stringify({
-            seller_id: seller.user_id,
-            http_status: response.status,
-            elapsed_ms: Date.now() - startedAt,
-            accepted: sent,
-            provider_message_id: result?.data?.message_id ? String(result.data.message_id) : undefined,
-          }));
-          results.push({ name, phone: to, sent, error: sent ? undefined : String(result?.message ?? ("eHub haijakubali SMS (HTTP " + response.status + ").")) });
-        } catch (error) {
-          const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
-          console.error("seller_sms_provider_error", JSON.stringify({
-            seller_id: seller.user_id,
-            elapsed_ms: Date.now() - startedAt,
-            error_name: error instanceof Error ? error.name : "UnknownError",
-            timed_out: timedOut,
-          }));
-          results.push({
-            name,
-            phone: to,
-            sent: false,
-            error: timedOut ? "eHub haikujibu ndani ya sekunde 30. Angalia ripoti kabla ya kutuma tena." : error instanceof Error ? error.message : "SMS haikutumwa.",
-          });
-        }
+        const response = await fetch("https://sms.ehub.co.tz" + path, {
+          method: "POST",
+          headers: { Authorization: "Bearer " + apiId, "X-Timestamp": timestamp, "X-Signature": signature, "Content-Type": "application/json", "User-Agent": "MaarifaBooks/1.0", Accept: "application/json" },
+          body,
+          // Allow for occasional slow provider responses. Do not retry: a timed-out
+          // request may still have been accepted by eHub, risking duplicate SMS.
+          signal: AbortSignal.timeout(30000),
+        });
+        const responseText = await response.text();
+        let result: Record<string, any> = {};
+        try { result = responseText ? JSON.parse(responseText) : {}; } catch { /* preserve HTTP status for diagnostics */ }
+        const sent = response.ok && result?.success === true && Boolean(result?.data?.message_id);
+        console.info("seller_sms_provider_result", JSON.stringify({
+          seller_id: seller.user_id,
+          http_status: response.status,
+          elapsed_ms: Date.now() - startedAt,
+          accepted: sent,
+          provider_message_id: result?.data?.message_id ? String(result.data.message_id) : undefined,
+        }));
+        results.push({ name, phone: to, sent, error: sent ? undefined : String(result?.message ?? ("eHub haijakubali SMS (HTTP " + response.status + ").")) });
+      } catch (error) {
+        const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+        console.error("seller_sms_provider_error", JSON.stringify({
+          seller_id: seller.user_id,
+          elapsed_ms: Date.now() - startedAt,
+          error_name: error instanceof Error ? error.name : "UnknownError",
+          timed_out: timedOut,
+        }));
+        results.push({
+          name,
+          phone: to,
+          sent: false,
+          error: timedOut ? "eHub haikujibu ndani ya sekunde 30. Angalia ripoti kabla ya kutuma tena." : error instanceof Error ? error.message : "SMS haikutumwa.",
+        });
       }
     }
     const sent = results.filter((item) => item.sent).length;
