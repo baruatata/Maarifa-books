@@ -33,6 +33,39 @@ export async function promoteMaarifabooksAdmin(formData: FormData) {
   redirect("/admin?success=Akaunti+ya+MaarifaBooks+imekuwa+Admin");
 }
 
+
+export async function restoreSellerByEmail(formData: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const email = String(formData.get("seller_email") ?? "").trim().toLowerCase();
+  if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    redirect("/admin?tab=members&error=" + encodeURIComponent("Weka email sahihi ya muuzaji"));
+  }
+
+  const { data: profile, error: lookupError } = await supabase
+    .from("profiles")
+    .select("id,email,role")
+    .ilike("email", email)
+    .maybeSingle();
+
+  if (lookupError) redirect("/admin?tab=members&error=" + encodeURIComponent("Imeshindikana kutafuta akaunti: " + lookupError.message));
+  if (!profile) redirect("/admin?tab=members&error=" + encodeURIComponent("Akaunti haipo tena. Muuzaji anatakiwa kujisajili tena kwa email hii, kisha utamrejesha hapa Admin."));
+  if (profile.role === "admin") redirect("/admin?tab=members&error=" + encodeURIComponent("Akaunti ya Admin haiwezi kubadilishwa kuwa Seller hapa."));
+
+  const { error: profileError } = await supabase.from("profiles").update({ role: "seller", seller_status: "approved" }).eq("id", profile.id);
+  if (profileError) redirect("/admin?tab=members&error=" + encodeURIComponent("Imeshindikana kurejesha nafasi ya muuzaji: " + profileError.message));
+
+  const { data: application } = await supabase.from("seller_applications").select("id,status").eq("user_id", profile.id).maybeSingle();
+  if (application && application.status !== "approved") {
+    const { error: applicationError } = await supabase.from("seller_applications").update({ status: "approved", reviewed_by: user.id, reviewed_at: new Date().toISOString(), review_note: "Imerejeshwa na Admin kupitia mfumo wa kurejesha muuzaji." }).eq("id", application.id);
+    if (applicationError) redirect("/admin?tab=members&success=" + encodeURIComponent("Role ya Seller imerejeshwa, lakini ombi la zamani halikuweza kusasishwa: " + applicationError.message));
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/dashboard");
+  revalidatePath("/");
+  redirect("/admin?tab=members&success=" + encodeURIComponent("Akaunti imepewa tena role ya Seller na idhini ya uuzaji."));
+}
+
 export async function reviewSeller(formData: FormData) {
   const { supabase, user } = await requireAdmin();
   const applicationId = String(formData.get("application_id") ?? "");
