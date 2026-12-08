@@ -105,7 +105,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <Link className={`admin-side-link ${tab === "buyers" ? "active" : ""}`} href="/admin?tab=buyers"><span>♙</span> <LanguageText sw="Wanunuzi" en="Buyers"/> <b>{buyerRows.length}</b></Link>
       <Link className={`admin-side-link ${tab === "members" ? "active" : ""}`} href="/admin?tab=members"><span>♧</span> <LanguageText sw="Wanachama" en="Members"/></Link>
       <Link className="admin-side-link" href="/admin/malalamiko"><span>⚑</span> <LanguageText sw="Malalamiko ya wateja" en="Customer complaints"/> <b>↗</b></Link>
-      <Link className="admin-side-link" href="/admin/mawasiliano"><span>✉</span> <LanguageText sw="Mawasiliano" en="Messages"/> <b>↗</b></Link>\n      <Link className="admin-side-link" href="/admin/sms"><span>▣</span> <LanguageText sw="Tuma SMS" en="Send SMS"/> <b>↗</b></Link>
+      <Link className="admin-side-link" href="/admin/mawasiliano"><span>✉</span> <LanguageText sw="Mawasiliano" en="Messages"/> <b>↗</b></Link>
+      <Link className="admin-side-link" href="/admin/sms"><span>▣</span> <LanguageText sw="Tuma SMS" en="Send SMS"/> <b>↗</b></Link>
       <div className="admin-side-bottom">
         <div className="admin-side-user"><span className="admin-avatar">{(me.full_name || user.email || "A").slice(0,1).toUpperCase()}</span><div><strong>{me.full_name || "Msimamizi"}</strong><small>Administrator</small></div></div>
         <form action={signOut}><button className="admin-logout"><span>⇥</span> Toka kwenye akaunti</button></form>
