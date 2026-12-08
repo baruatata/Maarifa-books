@@ -68,9 +68,10 @@ export async function restoreSellerByEmail(formData: FormData) {
 }
 
 export async function createSellerByAdmin(formData: FormData) {
-  const { supabase, user: adminUser } = await requireAdmin();
+  const { user: adminUser } = await requireAdmin();
   const email = String(formData.get("seller_email") ?? "").trim().toLowerCase();
   const fullName = String(formData.get("full_name") ?? "").trim().slice(0, 120);
+  const storeName = String(formData.get("store_name") ?? "").trim().slice(0, 120);
   const phone = String(formData.get("phone") ?? "").trim().slice(0, 32);
 
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -122,6 +123,52 @@ export async function createSellerByAdmin(formData: FormData) {
     invited = true;
   }
 
+  const { data: application, error: applicationLookupError } = await adminClient
+    .from("seller_applications")
+    .select("id,status")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (applicationLookupError) {
+    if (invited && userId) await adminClient.auth.admin.deleteUser(userId);
+    redirect("/admin?tab=members&error=" + encodeURIComponent("Imeshindikana kukagua taarifa za duka: " + applicationLookupError.message));
+  }
+
+  const effectiveStoreName = storeName || fullName || email.split("@")[0] || "Duka la MaarifaBooks";
+  if (application) {
+    const { error: applicationError } = await adminClient
+      .from("seller_applications")
+      .update({
+        store_name: effectiveStoreName,
+        phone_number: phone || "",
+        status: "approved",
+        reviewed_by: adminUser.id,
+        reviewed_at: new Date().toISOString(),
+        review_note: "Ameongezwa na Admin kupitia usajili wa moja kwa moja.",
+      })
+      .eq("id", application.id);
+    if (applicationError) {
+      if (invited && userId) await adminClient.auth.admin.deleteUser(userId);
+      redirect("/admin?tab=members&error=" + encodeURIComponent("Taarifa za duka hazikuhifadhiwa: " + applicationError.message));
+    }
+  } else {
+    const { error: applicationError } = await adminClient
+      .from("seller_applications")
+      .insert({
+        user_id: userId,
+        store_name: effectiveStoreName,
+        phone_number: phone || "",
+        status: "approved",
+        reviewed_by: adminUser.id,
+        reviewed_at: new Date().toISOString(),
+        review_note: "Ameongezwa na Admin kupitia usajili wa moja kwa moja.",
+      });
+    if (applicationError) {
+      if (invited && userId) await adminClient.auth.admin.deleteUser(userId);
+      redirect("/admin?tab=members&error=" + encodeURIComponent("Ombi la duka halikuweza kuanzishwa: " + applicationError.message));
+    }
+  }
+
   const profileUpdate: Record<string, string | null> = {
     role: "seller",
     seller_status: "approved",
@@ -141,38 +188,16 @@ export async function createSellerByAdmin(formData: FormData) {
     redirect("/admin?tab=members&error=" + encodeURIComponent("Akaunti haikuweza kupewa role ya Seller: " + (updateError?.message || "Wasifu haukupatikana.")));
   }
 
-  const { data: application } = await adminClient
-    .from("seller_applications")
-    .select("id,status")
-    .eq("user_id", userId)
-    .maybeSingle();
-
-  if (application && application.status !== "approved") {
-    const { error: applicationError } = await adminClient
-      .from("seller_applications")
-      .update({
-        status: "approved",
-        reviewed_by: adminUser.id,
-        reviewed_at: new Date().toISOString(),
-        review_note: "Ameongezwa na Admin kupitia usajili wa moja kwa moja.",
-      })
-      .eq("id", application.id);
-    if (applicationError) {
-      revalidatePath("/admin");
-      redirect("/admin?tab=members&success=" + encodeURIComponent("Role ya Seller imewekwa, lakini ombi la zamani halikusasishwa: " + applicationError.message));
-    }
-  }
-
   revalidatePath("/admin");
   revalidatePath("/dashboard");
+  revalidatePath("/dashboard/wasifu");
   revalidatePath("/");
   redirect("/admin?tab=members&success=" + encodeURIComponent(
     invited
-      ? "Akaunti ya Seller imetengenezwa. Tumetuma mwaliko kwenye email; mhusika afungue kiungo kuweka nenosiri."
-      : "Akaunti iliyokuwepo imepewa role ya Seller na idhini ya uuzaji."
+      ? "Akaunti ya Seller imetengenezwa. Mwaliko umetumwa kwenye email; mhusika afungue kiungo kuweka nenosiri."
+      : "Akaunti iliyokuwepo imewezeshwa kama Seller."
   ));
 }
-
 
 export async function reviewSeller(formData: FormData) {
   const { supabase, user } = await requireAdmin();
