@@ -51,6 +51,7 @@ Deno.serve(async (req: Request) => {
     const { data: profiles } = await db.from("profiles").select("id,full_name,phone").in("id", profileIds);
     const profilesById = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
     const results: { name: string; phone: string; sent: boolean; error?: string }[] = [];
+    const requestStartedAt = Date.now();
     for (const seller of applications ?? []) {
       const profile = profilesById.get(seller.user_id);
       const name = profile?.full_name || seller.store_name || "Muuzaji";
@@ -60,20 +61,47 @@ Deno.serve(async (req: Request) => {
         const body = JSON.stringify({ to, message, sender_id: senderId });
         const timestamp = String(Math.floor(Date.now() / 1000));
         const signature = await hmac(secret, [timestamp, "POST", path, body].join("\n"));
-        const response = await fetch("https://sms.ehub.co.tz" + path, {
-          method: "POST",
-          headers: { Authorization: "Bearer " + apiId, "X-Timestamp": timestamp, "X-Signature": signature, "Content-Type": "application/json", "User-Agent": "MaarifaBooks/1.0", Accept: "application/json" },
-          body,
-          signal: AbortSignal.timeout(10000),
-        });
-        const result = await response.json().catch(() => ({}));
-        const sent = response.ok && result?.success === true && Boolean(result?.data?.message_id);
-        results.push({ name, phone: to, sent, error: sent ? undefined : String(result?.message ?? "eHub haijakubali SMS.") });
-      } catch (error) {
-        results.push({ name, phone: String(seller.phone_number ?? ""), sent: false, error: error instanceof Error ? error.message : "SMS haikutumwa." });
+        const startedAt = Date.now();
+        try {
+          const response = await fetch("https://sms.ehub.co.tz" + path, {
+            method: "POST",
+            headers: { Authorization: "Bearer " + apiId, "X-Timestamp": timestamp, "X-Signature": signature, "Content-Type": "application/json", "User-Agent": "MaarifaBooks/1.0", Accept: "application/json" },
+            body,
+            // Allow for occasional slow provider responses. Do not retry: a timed-out
+            // request may still have been accepted by eHub, risking duplicate SMS.
+            signal: AbortSignal.timeout(30000),
+          });
+          const responseText = await response.text();
+          let result: Record<string, any> = {};
+          try { result = responseText ? JSON.parse(responseText) : {}; } catch { /* preserve HTTP status for diagnostics */ }
+          const sent = response.ok && result?.success === true && Boolean(result?.data?.message_id);
+          console.info("seller_sms_provider_result", JSON.stringify({
+            seller_id: seller.user_id,
+            http_status: response.status,
+            elapsed_ms: Date.now() - startedAt,
+            accepted: sent,
+            provider_message_id: result?.data?.message_id ? String(result.data.message_id) : undefined,
+          }));
+          results.push({ name, phone: to, sent, error: sent ? undefined : String(result?.message ?? ("eHub haijakubali SMS (HTTP " + response.status + ").")) });
+        } catch (error) {
+          const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+          console.error("seller_sms_provider_error", JSON.stringify({
+            seller_id: seller.user_id,
+            elapsed_ms: Date.now() - startedAt,
+            error_name: error instanceof Error ? error.name : "UnknownError",
+            timed_out: timedOut,
+          }));
+          results.push({
+            name,
+            phone: to,
+            sent: false,
+            error: timedOut ? "eHub haikujibu ndani ya sekunde 30. Angalia ripoti kabla ya kutuma tena." : error instanceof Error ? error.message : "SMS haikutumwa.",
+          });
+        }
       }
     }
     const sent = results.filter((item) => item.sent).length;
+    console.info("seller_sms_batch_result", JSON.stringify({ recipient_count: results.length, accepted_count: sent, failed_count: results.length - sent, elapsed_ms: Date.now() - requestStartedAt }));
     return json({ success: sent > 0, sent, failed: results.length - sent, results });
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : "Hitilafu ya kutuma SMS." }, 500);
