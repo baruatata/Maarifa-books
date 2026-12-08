@@ -125,7 +125,7 @@ export async function createSellerByAdmin(formData: FormData) {
 
   const { data: application, error: applicationLookupError } = await adminClient
     .from("seller_applications")
-    .select("id,status")
+    .select("id,status,store_name,phone_number")
     .eq("user_id", userId)
     .maybeSingle();
 
@@ -134,13 +134,14 @@ export async function createSellerByAdmin(formData: FormData) {
     redirect("/admin?tab=members&error=" + encodeURIComponent("Imeshindikana kukagua taarifa za duka: " + applicationLookupError.message));
   }
 
-  const effectiveStoreName = storeName || fullName || email.split("@")[0] || "Duka la MaarifaBooks";
+  const effectiveStoreName = storeName || fullName || application?.store_name || email.split("@")[0] || "Duka la MaarifaBooks";
+  const effectivePhone = phone || application?.phone_number || "";
   if (application) {
     const { error: applicationError } = await adminClient
       .from("seller_applications")
       .update({
         store_name: effectiveStoreName,
-        phone_number: phone || "",
+        phone_number: effectivePhone,
         status: "approved",
         reviewed_by: adminUser.id,
         reviewed_at: new Date().toISOString(),
