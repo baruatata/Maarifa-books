@@ -29,7 +29,7 @@ export async function signUp(formData: FormData) {
   const next = String(formData.get("next") ?? "");
   const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
   if (!full_name || !email || !phone || password.length < 8) authRedirect(safeNext, "Jaza jina, namba ya simu na barua pepe. Nenosiri liwe herufi 8 au zaidi");
-  const { error } = await supabase.auth.signUp({ email, password, options: { data: { full_name, phone, preferred_language } } });
+  const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: "https://maarifabooks.vercel.app/auth/callback?next=%2Fdashboard", data: { full_name, phone, preferred_language } } });
   if (error) authRedirect(safeNext, friendlyAuthError(error.message, preferred_language));
   authRedirect(safeNext, "Angalia barua pepe uthibitishe akaunti", "success");
 }
