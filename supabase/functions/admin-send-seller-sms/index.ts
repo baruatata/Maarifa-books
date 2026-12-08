@@ -52,7 +52,8 @@ Deno.serve(async (req: Request) => {
     const profilesById = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
     const results = [];
     for (const seller of applications ?? []) {
-      const profile = profilesById.get(seller.user_id);\n      const name = profile?.full_name || seller.store_name || "Muuzaji";
+      const profile = profilesById.get(seller.user_id);
+      const name = profile?.full_name || seller.store_name || "Muuzaji";
       try {
         const to = normalizePhone(String(profile?.phone || seller.phone_number || ""));
         const path = "/api/v1/sms/send";
