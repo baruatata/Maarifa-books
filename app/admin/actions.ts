@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 
 async function requireAdmin() {
   const supabase = await createClient();
@@ -64,6 +65,139 @@ export async function restoreSellerByEmail(formData: FormData) {
   revalidatePath("/dashboard");
   revalidatePath("/");
   redirect("/admin?tab=members&success=" + encodeURIComponent("Akaunti imepewa tena role ya Seller na idhini ya uuzaji."));
+}
+
+export async function createSellerByAdmin(formData: FormData) {
+  const { user: adminUser } = await requireAdmin();
+  const email = String(formData.get("seller_email") ?? "").trim().toLowerCase();
+  const fullName = String(formData.get("full_name") ?? "").trim().slice(0, 120);
+  const storeName = String(formData.get("store_name") ?? "").trim().slice(0, 120);
+  const phone = String(formData.get("phone") ?? "").trim().slice(0, 32);
+
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    redirect("/admin?tab=members&error=" + encodeURIComponent("Weka email sahihi ya mtu unayetaka kumsajili."));
+  }
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!supabaseUrl || !serviceRoleKey) {
+    redirect("/admin?tab=members&error=" + encodeURIComponent("Huduma ya usajili wa Admin haijasanidiwa. Weka SUPABASE_SERVICE_ROLE_KEY kwenye Vercel Production Environment."));
+  }
+
+  const adminClient = createSupabaseClient(supabaseUrl, serviceRoleKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+
+  const { data: existingProfile, error: profileLookupError } = await adminClient
+    .from("profiles")
+    .select("id,email,role")
+    .ilike("email", email)
+    .maybeSingle();
+
+  if (profileLookupError) {
+    redirect("/admin?tab=members&error=" + encodeURIComponent("Imeshindikana kukagua email: " + profileLookupError.message));
+  }
+  if (existingProfile?.role === "admin") {
+    redirect("/admin?tab=members&error=" + encodeURIComponent("Email hii tayari ni ya Admin; haiwezi kusajiliwa kama Seller."));
+  }
+
+  let userId = existingProfile?.id ?? null;
+  let invited = false;
+
+  if (!userId) {
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://maarifabooks.vercel.app";
+    const redirectTo = new URL("/auth/callback?next=%2Fdashboard", siteUrl).toString();
+    const { data: inviteData, error: inviteError } = await adminClient.auth.admin.inviteUserByEmail(email, {
+      redirectTo,
+      data: {
+        full_name: fullName,
+        phone: phone || null,
+        preferred_language: "sw",
+      },
+    });
+
+    if (inviteError || !inviteData.user) {
+      redirect("/admin?tab=members&error=" + encodeURIComponent("Usajili haujakamilika: " + (inviteError?.message || "Imeshindikana kutengeneza akaunti.")));
+    }
+    userId = inviteData.user.id;
+    invited = true;
+  }
+
+  const { data: application, error: applicationLookupError } = await adminClient
+    .from("seller_applications")
+    .select("id,status,store_name,phone_number")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (applicationLookupError) {
+    if (invited && userId) await adminClient.auth.admin.deleteUser(userId);
+    redirect("/admin?tab=members&error=" + encodeURIComponent("Imeshindikana kukagua taarifa za duka: " + applicationLookupError.message));
+  }
+
+  const effectiveStoreName = storeName || fullName || application?.store_name || email.split("@")[0] || "Duka la MaarifaBooks";
+  const effectivePhone = phone || application?.phone_number || "";
+  if (application) {
+    const { error: applicationError } = await adminClient
+      .from("seller_applications")
+      .update({
+        store_name: effectiveStoreName,
+        phone_number: effectivePhone,
+        status: "approved",
+        reviewed_by: adminUser.id,
+        reviewed_at: new Date().toISOString(),
+        review_note: "Ameongezwa na Admin kupitia usajili wa moja kwa moja.",
+      })
+      .eq("id", application.id);
+    if (applicationError) {
+      if (invited && userId) await adminClient.auth.admin.deleteUser(userId);
+      redirect("/admin?tab=members&error=" + encodeURIComponent("Taarifa za duka hazikuhifadhiwa: " + applicationError.message));
+    }
+  } else {
+    const { error: applicationError } = await adminClient
+      .from("seller_applications")
+      .insert({
+        user_id: userId,
+        store_name: effectiveStoreName,
+        phone_number: phone || "",
+        status: "approved",
+        reviewed_by: adminUser.id,
+        reviewed_at: new Date().toISOString(),
+        review_note: "Ameongezwa na Admin kupitia usajili wa moja kwa moja.",
+      });
+    if (applicationError) {
+      if (invited && userId) await adminClient.auth.admin.deleteUser(userId);
+      redirect("/admin?tab=members&error=" + encodeURIComponent("Ombi la duka halikuweza kuanzishwa: " + applicationError.message));
+    }
+  }
+
+  const profileUpdate: Record<string, string | null> = {
+    role: "seller",
+    seller_status: "approved",
+  };
+  if (fullName) profileUpdate.full_name = fullName;
+  if (phone) profileUpdate.phone = phone;
+
+  const { data: updatedProfile, error: updateError } = await adminClient
+    .from("profiles")
+    .update(profileUpdate)
+    .eq("id", userId)
+    .select("id")
+    .maybeSingle();
+
+  if (updateError || !updatedProfile) {
+    if (invited && userId) await adminClient.auth.admin.deleteUser(userId);
+    redirect("/admin?tab=members&error=" + encodeURIComponent("Akaunti haikuweza kupewa role ya Seller: " + (updateError?.message || "Wasifu haukupatikana.")));
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/wasifu");
+  revalidatePath("/");
+  redirect("/admin?tab=members&success=" + encodeURIComponent(
+    invited
+      ? "Akaunti ya Seller imetengenezwa. Mwaliko umetumwa kwenye email; mhusika afungue kiungo kuweka nenosiri."
+      : "Akaunti iliyokuwepo imewezeshwa kama Seller."
+  ));
 }
 
 export async function reviewSeller(formData: FormData) {
