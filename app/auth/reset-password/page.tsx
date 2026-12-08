@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { ResetPasswordForm } from "@/components/reset-password-form";
+import { updatePassword } from "@/app/auth/actions";
+import { PasswordField } from "@/components/password-field";
 
 export default async function ResetPasswordPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const params = await searchParams;
@@ -14,7 +15,11 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
     <h1>Weka nenosiri jipya</h1>
     <p className="lead">Chagua nenosiri jipya lenye angalau herufi 8. Usitumie nenosiri lako la zamani.</p>
     {params.error && <p className="message" role="alert">{params.error}</p>}
-    <ResetPasswordForm />
+    <form className="panel form" action={updatePassword}>
+      <PasswordField name="password" label="Nenosiri jipya" minLength={8} />
+      <PasswordField name="confirm_password" label="Rudia nenosiri jipya" minLength={8} />
+      <button className="btn" type="submit">Hifadhi nenosiri jipya</button>
+    </form>
     <p style={{ marginTop: 20 }}><Link href="/muuzaji/ingia">Rudi kwenye kuingia</Link></p>
   </main>;
 }
