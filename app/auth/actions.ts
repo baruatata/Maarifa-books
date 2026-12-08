@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { sendEhubSms } from "@/lib/ehub-sms";
 
 function authRedirect(path: string, message: string, kind: "error" | "success" = "error") {
   const params = new URLSearchParams({ [kind]: message });
@@ -29,8 +30,18 @@ export async function signUp(formData: FormData) {
   const next = String(formData.get("next") ?? "");
   const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
   if (!full_name || !email || !phone || password.length < 8) authRedirect(safeNext, "Jaza jina, namba ya simu na barua pepe. Nenosiri liwe herufi 8 au zaidi");
-  const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: "https://maarifabooks.vercel.app/auth/callback?next=%2Fdashboard", data: { full_name, phone, preferred_language } } });
+  const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: "https://maarifabooks.vercel.app/auth/callback?next=%2Fdashboard", data: { full_name, phone, preferred_language } } });
   if (error) authRedirect(safeNext, friendlyAuthError(error.message, preferred_language));
+
+  // Send a one-time welcome SMS only for a newly created account. SMS failure must not block signup.
+  if (data.user && (data.user.identities?.length ?? 0) > 0) {
+    const welcomeMessage = preferred_language === "en"
+      ? "Welcome to MaarifaBooks! Thank you for joining us. You can now explore books and grow your knowledge. Visit https://maarifabooks.vercel.app"
+      : "Karibu MaarifaBooks! Asante kwa kujisajili. Sasa unaweza kuchunguza vitabu, kusoma na kuongeza maarifa yako. Tembelea https://maarifabooks.vercel.app";
+    const smsResult = await sendEhubSms(phone, welcomeMessage);
+    if (!smsResult.sent) console.warn("MaarifaBooks welcome SMS was not sent:", smsResult.reason);
+  }
+
   authRedirect(safeNext, "Angalia barua pepe uthibitishe akaunti", "success");
 }
 export async function signIn(formData: FormData) {
