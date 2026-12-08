@@ -55,7 +55,7 @@ Deno.serve(async (req: Request) => {
       const profile = profilesById.get(seller.user_id);
       const name = profile?.full_name || seller.store_name || "Muuzaji";
       try {
-        const to = normalizePhone(String(profile?.phone || seller.phone_number || ""));
+        const to = normalizePhone(String(seller.phone_number || profile?.phone || ""));
         const path = "/api/v1/sms/send";
         const body = JSON.stringify({ to, message, sender_id: senderId });
         const timestamp = String(Math.floor(Date.now() / 1000));
