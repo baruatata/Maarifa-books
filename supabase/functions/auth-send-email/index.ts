@@ -2,7 +2,6 @@ import { Webhook } from "https://esm.sh/standardwebhooks@1.0.0";
 
 const hookSecret = Deno.env.get("SEND_EMAIL_HOOK_SECRET")?.replace("v1,whsec_", "");
 const supabaseProjectUrl = "https://qsbyvztxrlnpujjakrfh.supabase.co";
-// Staging Make scenario. Do not switch the live Supabase hook until explicitly approved.
 const makeWebhookUrl = "https://hook.eu1.make.com/byqplwlt1setfw15b87x9cbzoelg8na1";
 const productionOrigin = "https://maarifabooks.vercel.app";
 
@@ -10,6 +9,72 @@ function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   })[char] ?? char);
+}
+
+function normalizePhone(value: string) {
+  const digits = value.replace(/\D/g, "");
+  if (digits.startsWith("0") && digits.length === 10) return "255" + digits.slice(1);
+  if (digits.startsWith("255") && digits.length === 12) return digits;
+  if (/^[6-9]\d{8}$/.test(digits)) return "255" + digits;
+  throw new Error("Namba ya simu si sahihi.");
+}
+
+async function hmacHex(secret: string, payload: string) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
+  return [...new Uint8Array(signature)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Welcome SMS is best-effort: a temporary eHub issue must never block the verification email.
+async function sendSignupWelcomeSms(user: any) {
+  const rawPhone = String(user?.user_metadata?.phone ?? user?.phone ?? "").trim();
+  if (!rawPhone) {
+    console.warn("Signup welcome SMS skipped: no phone number in signup metadata.");
+    return;
+  }
+  const apiId = Deno.env.get("EHUB_API_ID");
+  const apiSecret = Deno.env.get("EHUB_SECRET_KEY");
+  const senderUuid = Deno.env.get("EHUB_OTP_SENDER_UUID");
+  if (!apiId || !apiSecret || !senderUuid) {
+    console.error("Signup welcome SMS skipped: eHub credentials are not configured.");
+    return;
+  }
+
+  try {
+    const phone = normalizePhone(rawPhone);
+    const language = user?.user_metadata?.preferred_language === "en" ? "en" : "sw";
+    const name = String(user?.user_metadata?.full_name ?? "").trim().replace(/[\r\n]/g, " ").slice(0, 45);
+    const greeting = name ? (language === "en" ? "Hello " + name : "Habari " + name) : (language === "en" ? "Hello" : "Habari");
+    const message = language === "en"
+      ? greeting + "! Welcome to MaarifaBooks. Your account has been created. Please confirm your email to finish registration. https://maarifabooks.vercel.app"
+      : greeting + "! Karibu MaarifaBooks. Akaunti yako imepokelewa. Tafadhali thibitisha barua pepe yako kukamilisha usajili. https://maarifabooks.vercel.app";
+    const path = "/api/v1/sms/send";
+    const body = JSON.stringify({ to: phone, message, sender_id: senderUuid });
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const signature = await hmacHex(apiSecret, [timestamp, "POST", path, body].join("\n"));
+    const response = await fetch("https://sms.ehub.co.tz" + path, {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + apiId,
+        "X-Timestamp": timestamp,
+        "X-Signature": signature,
+        "Content-Type": "application/json",
+        "User-Agent": "MaarifaBooks/1.0",
+        Accept: "application/json",
+      },
+      body,
+      signal: AbortSignal.timeout(8000),
+    });
+    const result = await response.json().catch(() => ({}));
+    const messageId = result?.data?.message_id;
+    if (!response.ok || result?.success !== true || !messageId) {
+      console.error("Signup welcome SMS was not accepted by eHub.", response.status, result?.message ?? "No provider message");
+      return;
+    }
+    console.log("Signup welcome SMS accepted by eHub.", messageId);
+  } catch (error) {
+    console.error("Signup welcome SMS failed:", error instanceof Error ? error.message : "Unknown error");
+  }
 }
 
 function buildEmail(user: any, emailData: any) {
@@ -101,6 +166,10 @@ Deno.serve(async (req: Request) => {
   } catch (error) {
     console.error("Make handoff error", error);
     return Response.json({ error: "Email delivery handoff failed" }, { status: 502 });
+  }
+
+  if (String(event.email_data.email_action_type ?? "") === "signup") {
+    await sendSignupWelcomeSms(event.user);
   }
 
   return new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } });
