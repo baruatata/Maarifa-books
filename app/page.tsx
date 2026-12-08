@@ -12,6 +12,7 @@ export default async function Home({ searchParams }: HomeProps) {
   const q = (params.q ?? "").trim().replace(/[%,()]/g, "").slice(0, 80);
   const category = (params.category ?? "").trim().slice(0, 80);
   const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
   let query = supabase.from("books").select("id,title,author_name,format,price_tzs,cover_path,category").eq("status", "approved").order("created_at", { ascending: false }).limit(24);
   if (q) query = query.or(`title.ilike.%${q}%,author_name.ilike.%${q}%`);
   if (category) query = query.eq("category", category);
