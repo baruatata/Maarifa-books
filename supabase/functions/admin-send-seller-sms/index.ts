@@ -48,8 +48,8 @@ Deno.serve(async (req: Request) => {
     if ((applications ?? []).length !== ids.length) return json({ error: "Baadhi ya akaunti si wauzaji walioidhinishwa." }, 403);
 
     const profileIds = (applications ?? []).map((seller) => seller.user_id);
-    const { data: profiles } = await db.from("profiles").select("id,full_name").in("id", profileIds);
-    const names = new Map((profiles ?? []).map((profile) => [profile.id, profile.full_name]));
+    const { data: profiles } = await db.from("profiles").select("id,full_name,phone").in("id", profileIds);
+    const profilesById = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
     const results = [];
     for (const seller of applications ?? []) {
       const name = names.get(seller.user_id) || seller.store_name || "Muuzaji";
