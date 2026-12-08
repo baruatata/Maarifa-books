@@ -4,9 +4,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
 function normalizePhone(value: string) {
-  const digits = value.replace(/\\D/g, "");
+  const digits = value.replace(/\D/g, "");
   const normalized = digits.startsWith("0") ? "255" + digits.slice(1) : digits.startsWith("255") ? digits : digits.length === 9 ? "255" + digits : digits;
-  if (!/^255[6-9]\\d{8}$/.test(normalized)) throw new Error("Namba ya simu si sahihi.");
+  if (!/^255[6-9]\d{8}$/.test(normalized)) throw new Error("Namba ya simu si sahihi.");
   return normalized;
 }
 
@@ -19,7 +19,7 @@ async function hmac(secret: string, payload: string) {
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   try {
-    const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\\s+/i, "");
+    const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
     if (!token) return json({ error: "Ingia kama admin kwanza." }, 401);
     const url = Deno.env.get("SUPABASE_URL");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -56,7 +56,7 @@ Deno.serve(async (req: Request) => {
         const path = "/api/v1/sms/send";
         const body = JSON.stringify({ to, message, sender_id: senderId });
         const timestamp = String(Math.floor(Date.now() / 1000));
-        const signature = await hmac(secret, [timestamp, "POST", path, body].join("\\n"));
+        const signature = await hmac(secret, [timestamp, "POST", path, body].join("\n"));
         const response = await fetch("https://sms.ehub.co.tz" + path, {
           method: "POST",
           headers: { Authorization: "Bearer " + apiId, "X-Timestamp": timestamp, "X-Signature": signature, "Content-Type": "application/json", "User-Agent": "MaarifaBooks/1.0", Accept: "application/json" },
