@@ -21,7 +21,7 @@ export default async function AdminSmsPage() {
     user_id: item.user_id,
     name: profileMap.get(item.user_id)?.name || item.store_name || "Muuzaji",
     store_name: item.store_name,
-    phone_number: profileMap.get(item.user_id)?.phone || item.phone_number,
+    phone_number: item.phone_number || profileMap.get(item.user_id)?.phone || "",
   }));
 
   return <main className="page admin-sms-page">
