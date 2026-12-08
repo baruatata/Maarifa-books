@@ -37,9 +37,9 @@ Deno.serve(async (req: Request) => {
     if (admin?.role !== "admin") return json({ error: "Ruhusa ya admin inahitajika." }, 403);
 
     const input = await req.json();
-    const ids = Array.isArray(input.user_ids) ? [...new Set(input.user_ids.map((id: unknown) => String(id)))] : [];
+    const ids = Array.isArray(input.user_ids) ? [...new Set(input.user_ids.map((id: unknown) => String(id).trim()))] : [];
     const message = String(input.message ?? "").trim();
-    if (!ids.length || ids.length > 100) return json({ error: "Chagua muuzaji mmoja hadi 100." }, 400);
+    if (!ids.length || ids.length > 100 || ids.some((id) => !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))) return json({ error: "Chagua muuzaji halali mmoja hadi 100." }, 400);
     if (!message || message.length > 300) return json({ error: "Ujumbe lazima uwe na herufi 1 hadi 300." }, 400);
 
     const { data: applications, error: lookupError } = await db.from("seller_applications")
@@ -50,7 +50,7 @@ Deno.serve(async (req: Request) => {
     const profileIds = (applications ?? []).map((seller) => seller.user_id);
     const { data: profiles } = await db.from("profiles").select("id,full_name,phone").in("id", profileIds);
     const profilesById = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
-    const results = [];
+    const results: { name: string; phone: string; sent: boolean; error?: string }[] = [];
     for (const seller of applications ?? []) {
       const profile = profilesById.get(seller.user_id);
       const name = profile?.full_name || seller.store_name || "Muuzaji";
