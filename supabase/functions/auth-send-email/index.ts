@@ -2,7 +2,7 @@ import { Webhook } from "https://esm.sh/standardwebhooks@1.0.0";
 
 const hookSecret = Deno.env.get("SEND_EMAIL_HOOK_SECRET")?.replace("v1,whsec_", "");
 const supabaseProjectUrl = "https://qsbyvztxrlnpujjakrfh.supabase.co";
-const makeWebhookUrl = "https://hook.eu1.make.com/byqplwlt1setfw15b87x9cbzoelg8na1";
+const makeWebhookUrl = "https://hook.eu1.make.com/g1x75qarrc2xo8s9mxl7unql5c90xe2l";
 const productionOrigin = "https://maarifabooks.vercel.app";
 
 function escapeHtml(value: string) {
