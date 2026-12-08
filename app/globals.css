@@ -1382,3 +1382,47 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;}
 .coupon-code-hint{display:block;color:#687184;font-size:12px;font-weight:600}
 .coupon-modal .coupon-redeem-form button{width:auto;min-width:150px;min-height:46px}
 @media(max-width:600px){.coupon-modal .coupon-redeem-form input[name="coupon_code"]{width:170px;min-height:50px;font-size:21px!important}}
+
+
+/* Admin SMS console */
+.admin-sms-page{max-width:1180px;padding-top:28px}
+.admin-sms-page-header{margin:22px 0 24px}
+.admin-sms-page-header h1{font-size:clamp(26px,4vw,36px);color:#0b214e;margin:7px 0}
+.admin-sms-page-header p{color:#667188;margin:0;line-height:1.6}
+.admin-sms-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:16px;align-items:start}
+.admin-sms-compose textarea{display:block;width:100%;resize:vertical;border:1px solid #dfe4ed;border-radius:9px;padding:13px;font:14px Ubuntu,Arial,sans-serif;line-height:1.6;color:#14213b;min-height:130px}
+.admin-sms-label{display:block;font-size:12px;font-weight:800;color:#243b64;margin:18px 0 8px}
+.admin-sms-compose-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
+.admin-sms-compose-footer small,.admin-sms-selection-note{color:#8993a5;font-size:11px}
+.admin-sms-compose .btn{min-height:44px}
+.admin-sms-select-all{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #edf0f5;font-size:13px;font-weight:800;color:#243b64}
+.admin-sms-seller-list{display:grid;gap:0;max-height:420px;overflow:auto}
+.admin-sms-seller{display:flex;align-items:center;gap:11px;padding:12px 2px;border-bottom:1px solid #edf0f5;cursor:pointer}
+.admin-sms-seller span{display:grid;gap:3px;min-width:0}
+.admin-sms-seller strong{font-size:13px;color:#10234e}
+.admin-sms-seller small{font-size:11px;color:#738096;overflow-wrap:anywhere}
+.admin-sms-seller input,.admin-sms-select-all input{width:18px;height:18px;accent-color:#0b3c8b;flex:0 0 auto}
+.admin-sms-selection-note{margin:12px 0 0}
+.admin-sms-result{margin-top:16px;padding:14px;border:1px solid #cce5d4;border-radius:9px;background:#f3fbf5;color:#24583a}
+.admin-sms-result.has-errors{border-color:#efd9b5;background:#fff9ee;color:#76501a}
+.admin-sms-result p{margin:6px 0;font-size:13px}
+.admin-sms-result small{font-size:11px;line-height:1.5}
+.admin-sms-result ul{padding-left:18px;font-size:12px;line-height:1.7}
+.admin-sms-footnote{font-size:12px;color:#7d8799;margin-top:16px;line-height:1.6}
+@media(max-width:760px){.admin-sms-layout{grid-template-columns:1fr}.admin-sms-page{padding:20px 14px}.admin-sms-compose-footer{align-items:flex-start;flex-direction:column}.admin-sms-compose-footer .btn{width:100%}}
+
+
+/* Admin navigation and workspace refinements */
+.admin-sidebar{overflow-y:auto;scrollbar-width:thin}
+.admin-side-link{min-height:42px;text-decoration:none}
+.admin-panel{box-shadow:0 5px 18px #10264f0a}
+.admin-review-card{background:#fff}
+@media(max-width:680px){
+  .admin-sidebar{display:flex;flex-direction:row;align-items:center;gap:5px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:8px 10px;scrollbar-width:thin}
+  .admin-sidebar .admin-brand{flex:0 0 126px;width:126px;min-height:48px;margin:0 7px 0 0;padding:3px}
+  .admin-sidebar .admin-brand img{height:43px}
+  .admin-sidebar>a.admin-side-link{flex:0 0 auto;display:inline-flex;min-height:38px}
+  .admin-workspace{padding-top:16px}
+  .admin-content-grid{display:block}
+  .admin-panel-heading{align-items:flex-start}
+}
