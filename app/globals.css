@@ -981,8 +981,7 @@ body{background:#f7f8fb}
 @media(max-width:850px){.duka-hero{grid-template-columns:1fr;gap:28px;padding-top:35px}.duka-device{width:270px}.duka-book-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.duka-seller{margin-left:16px;margin-right:16px}.duka-benefits{margin-left:16px;margin-right:16px}}
 @media(max-width:600px){.site-header{flex-direction:column!important;padding:10px 12px!important;gap:7px!important}.site-header nav{justify-content:center!important;gap:5px!important;font-size:11px!important;flex-wrap:wrap!important}.site-header nav .nav-cta{padding:6px 7px!important}.duka-hero{padding:27px 16px 25px;gap:24px}.duka-hero h1{font-size:34px}.duka-lead{font-size:15px}.duka-search input{height:47px;font-size:13px}.duka-search button{padding:0 13px;font-size:13px}.duka-actions{display:grid;grid-template-columns:1fr 1fr}.duka-button{padding:0 10px;font-size:12px}.duka-device{width:245px}.duka-device-screen{min-height:320px}.duka-section{padding:25px 14px 35px}.duka-book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.duka-cover-wrap{aspect-ratio:1.05/1}.duka-book-info{padding:10px}.duka-book-info h3{font-size:13px}.duka-book-info p{font-size:11px}.duka-book-info em{font-size:11px;margin-top:8px}.duka-seller{display:block;padding:23px 20px}.duka-seller>a{margin-top:17px}.duka-benefits{grid-template-columns:1fr;gap:10px}.duka-benefits article{padding:16px}}
 
-/* Homepage follows the supplied Duka.html layout. */
-body:has(.ref-home)>.site-header,
+/* Homepage follows the supplied Duka.html layout. Keep the shared header visible. */
 body:has(.ref-home)>.mobile-app-nav{display:none!important}
 body:has(.ref-home){background:#faf8f3!important;color:#1a1a1a!important}
 .ref-home{min-height:100vh;background:#faf8f3;color:#1a1a1a;font-family:Ubuntu,system-ui,sans-serif;font-weight:400;line-height:1.5;padding-bottom:0}
