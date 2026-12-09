@@ -99,6 +99,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <Link href="/" className="admin-brand"><img src="/maarifabooks-logo.svg" alt="MaarifaBooks"/></Link>
       <p className="admin-side-label"><LanguageText sw="USIMAMIZI" en="ADMINISTRATION"/></p>
       <Link className={`admin-side-link ${tab === "overview" ? "active" : ""}`} href="/admin?tab=overview"><span>⌂</span> Dashboard</Link>
+      <Link className="admin-side-link" href="/admin/analytics"><span>▥</span> <LanguageText sw="Takwimu" en="Analytics"/></Link>
       <Link className={`admin-side-link ${tab === "sellers" ? "active" : ""}`} href="/admin?tab=sellers"><span>♙</span> <LanguageText sw="Maombi ya wauzaji" en="Seller applications"/> <b>{sellerRows.length}</b></Link>
       <Link className={`admin-side-link ${tab === "books" ? "active" : ""}`} href="/admin?tab=books"><span>▤</span> <LanguageText sw="Vitabu vya kukagua" en="Books to review"/> <b>{bookRows.length}</b></Link>
       <Link className={`admin-side-link ${tab === "library" ? "active" : ""}`} href="/admin?tab=library"><span>▣</span> <LanguageText sw="Maktaba ya vitabu" en="Book library"/> <b>{libraryRows.length}</b></Link>
