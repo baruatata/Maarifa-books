@@ -1,18 +1,14 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { LanguageText } from "@/components/language-provider";
 
 type Book = { id: string; title: string; author_name: string | null; format: string; price_tzs: number; cover_path: string | null; category: string | null };
 type HomeProps = { searchParams: Promise<{ q?: string; category?: string }> };
-
-const categories = ["Maendeleo binafsi", "Biashara", "Elimu"];
 
 export default async function Home({ searchParams }: HomeProps) {
   const params = await searchParams;
   const q = (params.q ?? "").trim().replace(/[%,()]/g, "").slice(0, 80);
   const category = (params.category ?? "").trim().slice(0, 80);
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
   let query = supabase.from("books").select("id,title,author_name,format,price_tzs,cover_path,category").eq("status", "approved").order("created_at", { ascending: false }).limit(24);
   if (q) query = query.or(`title.ilike.%${q}%,author_name.ilike.%${q}%`);
   if (category) query = query.eq("category", category);
@@ -24,24 +20,8 @@ export default async function Home({ searchParams }: HomeProps) {
     : { data: [] };
   const covers = new Map((signedCovers ?? []).flatMap((item) => item.path && item.signedUrl ? [[item.path, item.signedUrl] as const] : []));
 
-  const categoryHref = (item: string) => `/?category=${encodeURIComponent(item)}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
-  const searchHref = q ? `/?q=${encodeURIComponent(q)}` : "/";
-
   return (
     <main className="ref-home">
-      <div className="ref-bar">
-        <div className="ref-wrap ref-top">
-          <Link className="ref-logo" href="/">MaarifaBooks<span>.</span></Link>
-          <form className="ref-search" action="/" method="get" role="search">
-            <input type="search" name="q" defaultValue={q} placeholder="Tafuta kitabu au mwandishi" aria-label="Tafuta kitabu au mwandishi" />
-            <button type="submit" aria-label="Tafuta">Tafuta</button>
-          </form>
-          <Link className="ref-top-link" href="/mafunzo">Muongozo</Link>
-          {user ? <Link className="ref-top-link" href="/dashboard">Dashibodi</Link> : <Link className="ref-top-link" href="/ingia?next=%2Fdashboard%2Fjihudumie">Jihudumie</Link>}
-          {!user && <Link className="ref-top-link" href="/ingia#jisajili">Jisajili</Link>}
-        </div>
-      </div>
-
       <div className="ref-wrap">
         <section className="ref-hero">
           <div>
@@ -52,7 +32,7 @@ export default async function Home({ searchParams }: HomeProps) {
 
         <section className="ref-books" id="vitabu">
           <div className="ref-heading">
-            <h2>{q || category ? <LanguageText sw="Matokeo ya utafutaji" en="Search results" /> : <LanguageText sw="Vitabu vipya" en="New books" />}</h2>
+            <h2>{q || category ? "Matokeo ya utafutaji" : "Vitabu vipya"}</h2>
             <span>{books.length} vitabu</span>
           </div>
           {books.length === 0 ? (
