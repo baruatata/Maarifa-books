@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { LanguageText } from "@/components/language-provider";
 
 type BookRow = { id: string; title: string; price_tzs: number; status: string; created_at: string };
-type CouponRow = { id: string; book_id: string; payment_status: string; created_at: string; fulfilled_at: string | null };
+type CouponRow = { id: string; book_id: string; payment_status: string; created_at: string; payment_confirmed_at: string | null };
 type RedeemedRow = { book_id: string; redeemed_at: string };
 
 const money = (amount: number) => new Intl.NumberFormat("sw-TZ").format(amount);
@@ -28,7 +28,7 @@ export default async function AdminAnalyticsPage() {
     supabase.from("profiles").select("*", { count: "exact", head: true }).eq("role", "seller"),
     supabase.from("profiles").select("*", { count: "exact", head: true }).eq("role", "admin"),
     supabase.from("books").select("id,title,price_tzs,status,created_at").order("created_at", { ascending: false }).limit(5000),
-    supabase.from("book_coupon_requests").select("id,book_id,payment_status,created_at,fulfilled_at").order("created_at", { ascending: false }).limit(10000),
+    supabase.from("book_coupon_requests").select("id,book_id,payment_status,created_at,payment_confirmed_at").order("created_at", { ascending: false }).limit(10000),
     supabase.from("book_access_codes").select("book_id,redeemed_at").not("redeemed_at", "is", null).order("redeemed_at", { ascending: false }).limit(10000),
   ]);
 
@@ -58,7 +58,7 @@ export default async function AdminAnalyticsPage() {
     const year = date.getFullYear();
     const month = date.getMonth();
     const count = paidRequests.filter(request => {
-      const created = new Date(request.created_at);
+      const created = new Date(request.payment_confirmed_at ?? request.created_at);
       return created.getFullYear() === year && created.getMonth() === month;
     }).length;
     return { label: date.toLocaleDateString("sw-TZ", { month: "short", year: "2-digit" }), count };
@@ -101,7 +101,7 @@ export default async function AdminAnalyticsPage() {
         </section>
       </div>
       <aside className="admin-right-column">
-        <section className="admin-quick-panel"><h3>Muhtasari wa miezi 6</h3><div style={{ display: "grid", gap: 13 }}>{monthlySales.map(month => <div key={month.label}><div className="admin-queue-row"><span>{month.label}</span><strong>{month.count} mauzo</strong></div><div style={{ height: 7, background: "var(--border,#e5e7eb)", borderRadius: 20, overflow: "hidden" }}><div style={{ width: (month.count / maxMonthly * 100) + "%", height: "100%", background: "var(--gold,#b99548)", borderRadius: 20 }}/></div></div>)}</div><p className="admin-description">Hesabu inatumia tarehe ya ombi la coupon lililothibitishwa.</p></section>
+        <section className="admin-quick-panel"><h3>Muhtasari wa miezi 6</h3><div style={{ display: "grid", gap: 13 }}>{monthlySales.map(month => <div key={month.label}><div className="admin-queue-row"><span>{month.label}</span><strong>{month.count} mauzo</strong></div><div style={{ height: 7, background: "var(--border,#e5e7eb)", borderRadius: 20, overflow: "hidden" }}><div style={{ width: (month.count / maxMonthly * 100) + "%", height: "100%", background: "var(--gold,#b99548)", borderRadius: 20 }}/></div></div>)}</div><p className="admin-description">Hesabu inatumia tarehe ya uthibitisho wa malipo; pale tarehe hiyo inapokosekana, hutumia tarehe ya ombi.</p></section>
         <section className="admin-quick-panel admin-note-panel"><span className="admin-gold-kicker">TAARIFA YA UCHAMBUZI</span><h3>Ziara na wasomaji</h3><p>Idadi halisi ya wageni na wasomaji haihesabiwi kwenye ukurasa huu bado. Vercel Analytics na PostHog zipo kwenye mradi, lakini zinahitaji kuunganishwa na dashibodi ya takwimu kabla ya kuonyesha idadi ya ziara hapa.</p></section>
         <Link className="btn btn-outline" href="/admin">Rudi kwenye Dashboard</Link>
       </aside>
