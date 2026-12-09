@@ -12,12 +12,17 @@ A separate, read-only Model Context Protocol service for operational visibility 
 
 ## First release: read-only tools
 
-1. `platform_status` — summarize connectivity and service status without exposing credentials.
-2. `recent_deployments` — list recent Vercel deployment state, environment, branch, and commit metadata.
-3. `repository_activity` — show recent commits and workflow/check status.
-4. `database_overview` — return allowlisted table names and aggregate row counts only; never return customer/seller records.
-5. `edge_function_inventory` — list deployed function names, status, and version; never return source code or secrets.
-6. `system_health_report` — combine the above into a concise Swahili operational report.
+Implemented in `operations-mcp/` (initial scaffold):
+
+1. `platform_status` — read-only reachability checks for Supabase Auth, the configured Vercel project, and the configured GitHub repository.
+2. `recent_deployments` — list up to 10 Vercel deployment metadata records.
+3. `repository_activity` — list up to 10 recent GitHub commit summaries.
+4. `GET /health` — Worker liveness endpoint.
+5. `POST /mcp` — stateless MCP endpoint protected by a bearer token.
+
+Deferred until least-privilege API access is verified: `database_overview`, `edge_function_inventory`, and a combined Swahili health report. The initial Worker does not return database rows, seller/customer data, source file contents, or secrets.
+
+The scaffold has been committed to the feature branch only. It has not been deployed or tested against live MCP clients yet. Provider credentials still need to be configured as Worker secrets/variables.
 
 ## Security requirements
 
