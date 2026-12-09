@@ -101,7 +101,7 @@ export default async function AdminAnalyticsPage() {
         </section>
       </div>
       <aside className="admin-right-column">
-        <section className="admin-quick-panel"><h3>Muhtasari wa miezi 6</h3>{monthlySales.map(month => <div className="admin-queue-row" key={month.label}><span>{month.label}</span><strong>{month.count} mauzo</strong></div>)}<p className="admin-description">Hesabu inatumia tarehe ya ombi la coupon lililothibitishwa.</p></section>
+        <section className="admin-quick-panel"><h3>Muhtasari wa miezi 6</h3><div style={{ display: "grid", gap: 13 }}>{monthlySales.map(month => <div key={month.label}><div className="admin-queue-row"><span>{month.label}</span><strong>{month.count} mauzo</strong></div><div style={{ height: 7, background: "var(--border,#e5e7eb)", borderRadius: 20, overflow: "hidden" }}><div style={{ width: (month.count / maxMonthly * 100) + "%", height: "100%", background: "var(--gold,#b99548)", borderRadius: 20 }}/></div></div>)}</div><p className="admin-description">Hesabu inatumia tarehe ya ombi la coupon lililothibitishwa.</p></section>
         <section className="admin-quick-panel admin-note-panel"><span className="admin-gold-kicker">TAARIFA YA UCHAMBUZI</span><h3>Ziara na wasomaji</h3><p>Idadi halisi ya wageni na wasomaji haihesabiwi kwenye ukurasa huu bado. Vercel Analytics na PostHog zipo kwenye mradi, lakini zinahitaji kuunganishwa na dashibodi ya takwimu kabla ya kuonyesha idadi ya ziara hapa.</p></section>
         <Link className="btn btn-outline" href="/admin">Rudi kwenye Dashboard</Link>
       </aside>
