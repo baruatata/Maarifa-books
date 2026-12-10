@@ -7,8 +7,10 @@ import { SiteHeader } from "@/components/site-header";
 import { MobileAppNav } from "@/components/mobile-app-nav";
 import { LanguageProvider } from "@/components/language-provider";
 import { createClient } from "@/lib/supabase/server";
+import { Ubuntu } from "next/font/google";
 
 const siteUrl = "https://maarifabooks.vercel.app";
+const ubuntu = Ubuntu({ subsets: ["latin"], weight: ["400", "500", "700"], display: "swap", variable: "--font-ubuntu" });
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
@@ -48,7 +50,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   return (
     <html lang="sw">
-      <body>
+      <body className={ubuntu.variable}>
         <LanguageProvider initialLanguage={initialLanguage}>
           <SiteHeader />
           {children}
