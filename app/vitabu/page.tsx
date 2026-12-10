@@ -1,8 +1,29 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 
+const siteUrl = "https://maarifabooks.vercel.app";
+
 type Book = { id: string; title: string; author_name: string | null; format: string; price_tzs: number; cover_path: string | null };
 type BooksProps = { searchParams: Promise<{ q?: string }> };
+
+export async function generateMetadata({ searchParams }: BooksProps): Promise<Metadata> {
+  const { q } = await searchParams;
+  return {
+    title: "Vitabu Vyote vya Kiswahili na Kiingereza",
+    description: "Gundua na tafuta vitabu vya kidijitali vya Kiswahili na Kiingereza kwenye MaarifaBooks. Soma vitabu, angalia waandishi na pata vitabu vipya.",
+    alternates: { canonical: `${siteUrl}/vitabu` },
+    robots: q?.trim() ? { index: false, follow: true } : { index: true, follow: true },
+    openGraph: {
+      type: "website",
+      title: "Vitabu Vyote | MaarifaBooks",
+      description: "Tafuta na gundua vitabu vya kidijitali vya Kiswahili na Kiingereza.",
+      url: `${siteUrl}/vitabu`,
+      siteName: "MaarifaBooks",
+      locale: "sw_TZ",
+    },
+  };
+}
 
 export default async function AllBooks({ searchParams }: BooksProps) {
   const params = await searchParams;
