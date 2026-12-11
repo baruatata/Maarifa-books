@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import { LanguageText } from "@/components/language-provider";
+import { createNeonDownloadUrl } from "@/lib/neon-storage";
 
 export default async function Dashboard({searchParams}:{searchParams:Promise<{error?:string;saved?:string;deleted?:string}>}) {
   const query=await searchParams;
@@ -10,11 +11,9 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{er
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/ingia");
 
-  const [{ data: profile }, { data: avatar }] = await Promise.all([
+  const [{ data: profile }, avatarUrl] = await Promise.all([
     supabase.from("profiles").select("full_name,role,seller_status").eq("id", user.id).single(),
-    user.user_metadata?.avatar_path
-      ? supabase.storage.from("book-files").createSignedUrl(String(user.user_metadata.avatar_path), 3600)
-      : Promise.resolve({ data: null, error: null }),
+    user.user_metadata?.avatar_path ? createNeonDownloadUrl(String(user.user_metadata.avatar_path), 3600) : Promise.resolve(null),
   ]);
   if (profile?.role === "admin") redirect("/admin");
 
@@ -35,7 +34,7 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{er
 
   if (application?.status === "approved") {
     return <main className="page seller-dashboard">
-      <div className="seller-dash-top"><div style={{display:"flex",alignItems:"center",gap:14}}>{avatar?.signedUrl ? <img src={avatar.signedUrl} alt="Picha ya wasifu wa muuzaji" width={64} height={64} style={{width:64,height:64,borderRadius:"50%",objectFit:"cover",border:"2px solid #d6b45d"}}/> : <div aria-hidden="true" style={{width:64,height:64,borderRadius:"50%",background:"#eef1f5",display:"grid",placeItems:"center",fontWeight:800,color:"#101d36",fontSize:24}}>{(profile?.full_name || user.email || "M").slice(0,1).toUpperCase()}</div>}<div><p className="eyebrow"><LanguageText sw="DASHIBODI YA MUUZAJI" en="SELLER DASHBOARD" /></p><h1><LanguageText sw="Karibu," en="Welcome," /> {profile?.full_name || user.email}</h1><p className="muted"><LanguageText sw="Duka lako:" en="Your store:" /> <strong>{application?.store_name || "Duka lako"}</strong></p><Link href="/dashboard/wasifu"><LanguageText sw="Badili picha ya wasifu" en="Update profile photo" /></Link></div></div><form action={signOut}><button className="btn btn-outline"><LanguageText sw="Toka kwenye akaunti" en="Sign out" /></button></form></div>
+      <div className="seller-dash-top"><div style={{display:"flex",alignItems:"center",gap:14}}>{avatarUrl ? <img src={avatar.signedUrl} alt="Picha ya wasifu wa muuzaji" width={64} height={64} style={{width:64,height:64,borderRadius:"50%",objectFit:"cover",border:"2px solid #d6b45d"}}/> : <div aria-hidden="true" style={{width:64,height:64,borderRadius:"50%",background:"#eef1f5",display:"grid",placeItems:"center",fontWeight:800,color:"#101d36",fontSize:24}}>{(profile?.full_name || user.email || "M").slice(0,1).toUpperCase()}</div>}<div><p className="eyebrow"><LanguageText sw="DASHIBODI YA MUUZAJI" en="SELLER DASHBOARD" /></p><h1><LanguageText sw="Karibu," en="Welcome," /> {profile?.full_name || user.email}</h1><p className="muted"><LanguageText sw="Duka lako:" en="Your store:" /> <strong>{application?.store_name || "Duka lako"}</strong></p><Link href="/dashboard/wasifu"><LanguageText sw="Badili picha ya wasifu" en="Update profile photo" /></Link></div></div><form action={signOut}><button className="btn btn-outline"><LanguageText sw="Toka kwenye akaunti" en="Sign out" /></button></form></div>
       {(sellerNotifications ?? []).length > 0 && <section className="panel seller-books-panel" aria-live="polite"><h2><LanguageText sw="Taarifa kutoka MaarifaBooks" en="Notifications from MaarifaBooks"/></h2>{(sellerNotifications ?? []).map(notification => <article key={notification.id} style={{padding:"12px 0",borderBottom:"1px solid var(--border, #e5e7eb)"}}><strong>{notification.title}</strong><p className="muted">{notification.message}</p><small>{new Date(notification.created_at).toLocaleString("sw-TZ")}</small></article>)}</section>}
       <section className="seller-metrics">
         <article className="panel"><span><LanguageText sw="Vitabu vyangu" en="My books" /></span><strong>{rows.length}</strong></article>
