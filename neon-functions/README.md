@@ -45,7 +45,7 @@ Handlers that validate Supabase sessions also use:
 - `notify-customer-ticket-response` checks the ticket's SMS-consent flag and requires an approved Sender ID named `Maarifabook`.
 - `admin-send-seller-sms` is restricted to admins and approved seller accounts; batch size is capped at 100.
 - `notify-admin-complaint` uses `ADMIN_ALERT_PHONE` instead of embedding an admin phone number in code.
-- `notify-seller-approval` uses Supabase service-role access only for reading the invited seller's email. Keep that credential in Neon Function secrets, never in Git.
+- `notify-seller-approval` reads the seller email from the Neon `profiles` row, avoiding the Supabase service-role key.
 - `auth-send-sms` now verifies the signed Supabase Auth webhook with `standardwebhooks`, then checks duplicate phone ownership against Neon profiles before sending OTP. Required secret: `SEND_SMS_HOOK_SECRET`.
 - `resend-test-email` is protected by an admin-role check and requires `RESEND_API_KEY`, `RESEND_TEST_TO`; optional `RESEND_FROM` defaults to Resend's onboarding sender.
 - `ehub-sender-lookup` is restricted to admins and queries the eHub sender list. Its current lookup term remains `Youflix`, matching the existing sender configuration.
