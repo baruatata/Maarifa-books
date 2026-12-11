@@ -33,6 +33,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
+  let role: string | null = null;
+  let sellerApproved = false;
   let accountHref = "/ingia?next=%2Fdashboard";
 
   if (user) {
@@ -40,10 +42,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       supabase.from("profiles").select("role").eq("id", user.id).maybeSingle(),
       supabase.from("seller_applications").select("status").eq("user_id", user.id).maybeSingle(),
     ]);
+    role = profile?.role ?? null;
+    sellerApproved = sellerApplication?.status === "approved";
 
-    if (profile?.role === "admin") {
+    if (role === "admin") {
       accountHref = "/admin";
-    } else if (sellerApplication?.status === "approved" || profile?.role === "seller") {
+    } else if (sellerApproved || role === "seller") {
       accountHref = "/dashboard";
     }
   }
@@ -52,7 +56,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang="sw">
       <body className={ubuntu.variable}>
         <LanguageProvider initialLanguage={initialLanguage}>
-          <SiteHeader />
+          <SiteHeader isLoggedIn={Boolean(user)} role={role} sellerApproved={sellerApproved} />
           {children}
           <MobileAppNav accountHref={accountHref} />
         </LanguageProvider>
