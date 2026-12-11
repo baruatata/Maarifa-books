@@ -38,7 +38,7 @@ export async function finishBookUpload(bookId:string,filePath:string,coverPath:s
     const stored = await listNeonFiles(user.id+"/"+bookId);
     const previewFile = stored?.find(file => file.name === previewName);
     if (!previewFile) return {ok:false,error:"Sampuli iliyotengenezwa haijapatikana kwenye hifadhi."};
-    const previewSize = Number(previewFile.metadata?.size ?? previewFile.metadata?.contentLength ?? 0);
+    const previewSize = Number(previewFile.metadata?.size ?? 0);
     if (previewSize > 35 * 1024 * 1024) return {ok:false,error:"Sampuli ya bure haiwezi kuzidi MB 35."};
   }
   const { error } = await supabase.from("books").update({file_path:filePath,cover_path:coverPath,preview_path:previewPath}).eq("id",bookId).eq("seller_id",user.id).eq("status","pending");
@@ -105,7 +105,7 @@ export async function saveSellerBookPreview(bookId:string,previewPath:string):Pr
   
   const previewFile=files?.find(file=>file.name===previewPath.split("/").pop());
   if(!previewFile) return {ok:false,error:"Sampuli mpya haijapatikana kwenye hifadhi."};
-  const size=Number(previewFile.metadata?.size??previewFile.metadata?.contentLength??0);
+  const size=Number(previewFile.metadata?.size??0);
   if(size<=0||size>35*1024*1024) return {ok:false,error:"Sampuli lazima iwe na ukubwa unaokubalika hadi MB 35."};
   const {error}=await supabase.from("books").update({preview_path:previewPath}).eq("id",bookId).eq("seller_id",user.id);
   if(error) return {ok:false,error:error.message};
