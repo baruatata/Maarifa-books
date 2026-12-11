@@ -28,3 +28,10 @@
 .maarifa-ai-form button{min-width:62px;min-height:44px;border:0;border-radius:9px;background:#1b2430;color:#fff;font-weight:700;cursor:pointer}
 .maarifa-ai-form button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:600px){.maarifa-ai-widget{right:12px;bottom:12px}.maarifa-ai-launcher{min-height:56px;min-width:174px}.maarifa-ai-panel{width:calc(100vw - 24px);height:min(68dvh,560px);min-height:300px}}
+
+.maarifa-ai-feedback{display:grid;gap:5px;padding:8px 11px;background:#fff;border-top:1px solid #edf0f4}
+.maarifa-ai-feedback button{min-height:38px;border:1px solid #d5a83d;border-radius:9px;background:#fff8e8;color:#263247;font:700 12px var(--font-ubuntu),Arial,sans-serif;cursor:pointer}
+.maarifa-ai-feedback button:disabled{opacity:.65;cursor:default}
+.maarifa-ai-feedback small{font-size:11px;color:#64748b;line-height:1.4}
+.maarifa-ai-feedback a,.maarifa-ai-support-link a{color:#8b6411;font-weight:700}
+.maarifa-ai-support-link{margin:0;padding:8px 12px;background:#fff8e8;border:1px solid #f0dfb8;border-radius:9px;font-size:12px}
