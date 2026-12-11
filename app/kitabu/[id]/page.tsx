@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getApprovedBookById } from "@/lib/neon-catalog";
 import { createNeonDownloadUrl } from "@/lib/neon-storage";
 import { BookCouponOptions } from "@/components/book-coupon-options";
 import { LanguageText } from "@/components/language-provider";
@@ -16,13 +17,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const supabase = await createClient();
-  const { data: book } = await supabase
-    .from("books")
-    .select("id,title,author_name,description,language,category")
-    .eq("id", id)
-    .eq("status", "approved")
-    .maybeSingle();
+  const book = await getApprovedBookById(id);
 
   if (!book) {
     return {
@@ -75,10 +70,9 @@ export default async function BookDetailsPage({ params, searchParams }: { params
   const { id } = await params;
   const query = await searchParams;
   const supabase = await createClient();
-  const [{ data: { user } }, { data: book }] = await Promise.all([
+  const [{ data: { user } }, book] = await Promise.all([
     supabase.auth.getUser(),
-    supabase.from("books").select("id,title,author_name,description,language,category,format,price_tzs,cover_path,status,seller_id")
-      .eq("id", id).eq("status", "approved").maybeSingle()
+    getApprovedBookById(id)
   ]);
   if (!book) notFound();
 
@@ -93,7 +87,7 @@ export default async function BookDetailsPage({ params, searchParams }: { params
 
   let whatsappHref: string | null = null;
   if (book.price_tzs > 0 && !isSellerOwner) {
-    const { data: sellerPhone } = await supabase.rpc("get_seller_whatsapp", { p_seller_id: book.seller_id });
+    const sellerPhone = book.seller_phone;
     if (sellerPhone) {
       const message = `Habari, nahitaji kununua kitabu "${book.title}" cha TSh ${new Intl.NumberFormat("sw-TZ").format(book.price_tzs)} kupitia MaarifaBooks. Naomba maelekezo ya malipo.`;
       whatsappHref = `https://wa.me/${sellerPhone}?text=${encodeURIComponent(message)}`;
