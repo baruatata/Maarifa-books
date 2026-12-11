@@ -38,14 +38,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Imeshindikana kuthibitisha akaunti yako." }, { status: 403 });
   }
 
-  const storedBody = "Ujumbe uliotumwa kupitia Maarifa AI:\n\n" + message;
+  const storedBody = message;
 
   if (profile.role === "buyer") {
-    const subject = (message.split(/[.!?]/)[0] || "Maoni kupitia Maarifa AI").trim().slice(0, 120);
+    const subject = (message.split(/[.!?]/)[0] || "Ujumbe wa mteja").trim().slice(0, 120);
     const { data: ticket, error: ticketError } = await supabase.from("support_tickets").insert({
       user_id: user.id,
       category: categoryFor(message),
-      subject: subject.length >= 3 ? subject : "Maoni kupitia Maarifa AI",
+      subject: subject.length >= 3 ? subject : "Ujumbe wa mteja",
     }).select("id,reference_code").single();
 
     if (ticketError || !ticket) {
