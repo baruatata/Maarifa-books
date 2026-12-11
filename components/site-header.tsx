@@ -24,15 +24,7 @@ export function SiteHeader({ isLoggedIn, role, sellerApproved }: SiteHeaderProps
                 <Link className="ref-top-link" href={sellerApproved ? "/dashboard/kitabu" : "/wauzaji"}>{sellerApproved ? <LanguageText sw="Pakia kitabu" en="Upload a book" /> : <LanguageText sw="Uza vitabu" en="Sell books" />}</Link>
               )}
               {role === "admin" ? <Link className="ref-top-link" href="/admin">Admin</Link> : (
-                <details className="account-menu">
-                  <summary className="ref-top-link"><LanguageText sw="Akaunti" en="Account" /></summary>
-                  <div className="account-menu-panel">
-                    <Link href="/dashboard"><LanguageText sw="Dashibodi" en="Dashboard" /></Link>
-                    {role === "buyer" && <Link href="/dashboard/jihudumie"><LanguageText sw="Jihudumie" en="Self-service" /></Link>}
-                    {sellerApproved && <Link href="/dashboard/kitabu"><LanguageText sw="Pakia kitabu" en="Upload a book" /></Link>}
-                    <form action={signOut}><button type="submit"><LanguageText sw="Toka" en="Sign out" /></button></form>
-                  </div>
-                </details>
+                <Link className="ref-top-link" href="/dashboard"><LanguageText sw="Akaunti" en="Account" /></Link>
               )}
             </>
           ) : (
