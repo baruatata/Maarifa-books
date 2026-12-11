@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { uploadNeonObject, removeNeonObjectsClient, getNeonObjectUrl } from "@/lib/neon-storage-client";
 
 export function SellerProfilePhoto({ initialUrl, currentPath }: { initialUrl: string | null; currentPath: string | null }) {
   const [imageUrl, setImageUrl] = useState(initialUrl);
@@ -34,12 +35,7 @@ export function SellerProfilePhoto({ initialUrl, currentPath }: { initialUrl: st
 
     const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
     const path = `${user.id}/avatars/${Date.now()}.${extension}`;
-    const { error: uploadError } = await supabase.storage.from("book-files").upload(path, file, {
-      contentType: file.type,
-      cacheControl: "3600",
-      upsert: false,
-    });
-    if (uploadError) {
+    try { await uploadNeonObject(path, file, file.type); } catch {
       setBusy(false);
       setMessage("Picha haikupakiwa. Hakikisha akaunti yako ya muuzaji imeidhinishwa kisha jaribu tena.");
       return;
@@ -47,16 +43,15 @@ export function SellerProfilePhoto({ initialUrl, currentPath }: { initialUrl: st
 
     const { error: metadataError } = await supabase.auth.updateUser({ data: { avatar_path: path } });
     if (metadataError) {
-      await supabase.storage.from("book-files").remove([path]);
+      await removeNeonObjectsClient([path]);
       setBusy(false);
       setMessage("Picha imepakiwa lakini haikuweza kuhifadhiwa kwenye wasifu. Jaribu tena.");
       return;
     }
 
-    const { data: signed } = await supabase.storage.from("book-files").createSignedUrl(path, 3600);
-    setImageUrl(signed?.signedUrl ?? null);
+    setImageUrl(await getNeonObjectUrl(path));
     if (currentPath && currentPath.startsWith(`${user.id}/avatars/`)) {
-      await supabase.storage.from("book-files").remove([currentPath]);
+      await removeNeonObjectsClient([currentPath]);
     }
     setBusy(false);
     setMessage("Picha ya wasifu imehifadhiwa.");
