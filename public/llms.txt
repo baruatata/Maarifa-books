@@ -1,0 +1,12 @@
+# MaarifaBooks
+
+MaarifaBooks ni jukwaa la vitabu vya kidijitali vya Kiswahili na Kiingereza. Wasomaji wanaweza kugundua vitabu, kusoma maelezo ya vitabu na kupata msaada kuhusu huduma.
+
+## Kurasa muhimu
+- [Mwanzo](https://maarifabooks.vercel.app/): Utambulisho wa MaarifaBooks na vitabu vilivyoangaziwa.
+- [Vitabu](https://maarifabooks.vercel.app/vitabu): Tafuta na vinjari katalogi ya vitabu.
+- [Wauzaji](https://maarifabooks.vercel.app/wauzaji): Taarifa kuhusu wauzaji wa vitabu.
+- [Mawasiliano](https://maarifabooks.vercel.app/mawasiliano): Msaada na huduma kwa wateja.
+
+## Matumizi na maudhui
+Tumia kurasa za umma zilizounganishwa hapo juu kupata taarifa sahihi. Bei, upatikanaji na masharti ya vitabu vinaweza kubadilika; hakiki taarifa kwenye ukurasa husika wa kitabu.

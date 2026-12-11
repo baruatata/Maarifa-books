@@ -4,7 +4,6 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
-import { MobileAppNav } from "@/components/mobile-app-nav";
 import { LanguageProvider } from "@/components/language-provider";
 import { createClient } from "@/lib/supabase/server";
 import { Ubuntu } from "next/font/google";
@@ -12,7 +11,7 @@ import { Ubuntu } from "next/font/google";
 const siteUrl = "https://maarifabooks.vercel.app";
 const ubuntu = Ubuntu({ subsets: ["latin"], weight: ["400", "500", "700"], display: "swap", variable: "--font-ubuntu" });
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 5, userScalable: true, viewportFit: "cover" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -36,7 +35,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   let role: string | null = null;
   let sellerApproved = false;
-  let accountHref = "/ingia?next=%2Fdashboard";
 
   if (userId) {
     const { data: profile } = await supabase
@@ -55,11 +53,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       sellerApproved = sellerApplication?.status === "approved";
     }
 
-    if (role === "admin") {
-      accountHref = "/admin";
-    } else if (sellerApproved || role === "seller") {
-      accountHref = "/dashboard";
-    }
   }
 
   return (
@@ -68,7 +61,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <LanguageProvider initialLanguage={initialLanguage}>
           <SiteHeader isLoggedIn={Boolean(userId)} role={role} sellerApproved={sellerApproved} />
           {children}
-          <MobileAppNav accountHref={accountHref} />
         </LanguageProvider>
         <Analytics />
         <SpeedInsights />

@@ -1,0 +1,7 @@
+# Modern browser targets for the Next.js client bundle.
+# Keeps support for current Chrome/Edge, Firefox, Safari and iOS Safari.
+Chrome >= 111
+Edge >= 111
+Firefox >= 128
+Safari >= 16.4
+iOS >= 16.4
