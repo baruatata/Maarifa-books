@@ -37,7 +37,7 @@ async function getNeonAnonymousToken(dataApiUrl: string): Promise<string> {
     : Date.now() + 5 * 60 * 1000;
 
   cachedAnonymousToken = result.token;
-  cachedAnonymousTokenExpiresAt = Math.max(Date.now() + 30_000, expiryMs - 30_000);
+  cachedAnonymousTokenExpiresAt = expiryMs > Date.now() + 30_000 ? expiryMs - 30_000 : Date.now();
   return result.token;
 }
 
