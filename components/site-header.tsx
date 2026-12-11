@@ -13,10 +13,7 @@ export function SiteHeader({ isLoggedIn, role, sellerApproved }: SiteHeaderProps
     <header className="site-header ref-bar">
       <div className="ref-wrap ref-top">
         <Link className="ref-logo" href="/" aria-label="MaarifaBooks mwanzo">MaarifaBooks<span>.</span></Link>
-        <form className="ref-search" action="/" method="get" role="search">
-          <input type="search" name="q" placeholder="Tafuta kitabu au mwandishi" aria-label="Tafuta kitabu au mwandishi" />
-          <button type="submit" aria-label="Tafuta"><LanguageText sw="Tafuta" en="Search" /></button>
-        </form>
+        <nav className="ref-tabs" aria-label="Menyu kuu">
         <Link className="ref-top-link" href="/mafunzo"><LanguageText sw="Muongozo" en="Guide" /></Link>
         {isLoggedIn ? (
           <>
@@ -33,7 +30,11 @@ export function SiteHeader({ isLoggedIn, role, sellerApproved }: SiteHeaderProps
                   {role === "buyer" && <Link href="/dashboard/jihudumie"><LanguageText sw="Jihudumie" en="Self-service" /></Link>}
                   {sellerApproved && <Link href="/dashboard/kitabu"><LanguageText sw="Pakia kitabu" en="Upload a book" /></Link>}
                   <form action={signOut}><button type="submit"><LanguageText sw="Toka" en="Sign out" /></button></form>
-                </div>
+                  <form className="ref-search" action="/" method="get" role="search">
+          <input type="search" name="q" placeholder="Tafuta kitabu au mwandishi" aria-label="Tafuta kitabu au mwandishi" />
+          <button type="submit" aria-label="Tafuta"><LanguageText sw="Tafuta" en="Search" /></button>
+        </form>
+      </div>
               </details>
             )}
           </>
