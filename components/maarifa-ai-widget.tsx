@@ -28,10 +28,6 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
-  const [feedbackDraft, setFeedbackDraft] = useState("");
-  const [feedbackBusy, setFeedbackBusy] = useState(false);
-  const [feedbackSent, setFeedbackSent] = useState(false);
-  const [feedbackHref, setFeedbackHref] = useState("/dashboard/jihudumie");
   const [ready, setReady] = useState(false);
   const [messages, setMessages] = useState<AgentMessage[]>([greeting]);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -43,8 +39,6 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed.messages) && parsed.messages.length) setMessages(parsed.messages.slice(-60));
-        setFeedbackSent(parsed.feedbackSent === true);
-        if (typeof parsed.feedbackHref === "string") setFeedbackHref(parsed.feedbackHref);
         if (userId && !window.localStorage.getItem(storageKey)) {
           window.localStorage.setItem(storageKey, saved);
           window.localStorage.removeItem("maarifabooks-ai-chat:v1:guest");
@@ -61,17 +55,43 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
     try {
       window.localStorage.setItem(storageKey, JSON.stringify({
         messages: messages.slice(-60),
-        feedbackSent,
-        feedbackHref,
       }));
     } catch {
       // Chat remains usable when local storage is unavailable.
     }
-  }, [messages, feedbackSent, feedbackHref, ready, storageKey]);
+  }, [messages, ready, storageKey]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages, open, busy, feedbackBusy]);
+  }, [messages, open, busy]);
+
+  function isCustomerFeedback(text: string) {
+    const value = text.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+    return /\\b(maoni|malalamiko|malalamiko|pendekezo|napendekeza|ningependa|naomba mabadiliko|badilisheni|rekebisheni|tatizo|shida|haifanyi kazi|imeharibika|makosa|hongera|pongezi|asante kwa huduma|feedback|complaint|problem|issue|suggestion|recommend|i wish|please add|please change|does not work|not working|broken|wrong)\\b/.test(value);
+  }
+
+  async function sendCustomerFeedbackToAdmin(message: string) {
+    const response = await fetch("/api/maarifa-ai/support", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message }),
+    });
+    const data = await response.json();
+    if (response.status === 401) {
+      setMessages((current) => [...current, {
+        role: "model",
+        text: "Nimepokea maoni yako. Ili niyafikishe rasmi kwa Admin na uweze kufuatilia majibu, tafadhali ingia kwenye akaunti yako kisha utume maoni hayo tena hapa.",
+      }]);
+      return;
+    }
+    if (!response.ok) throw new Error(data?.error || "Maoni yamepokelewa kwenye mazungumzo, lakini hayakufika kwa Admin. Tafadhali jaribu tena.");
+    setMessages((current) => [...current, {
+      role: "model",
+      text: data.kind === "seller"
+        ? "Asante. Nimewasilisha maoni yako kwa timu ya MaarifaBooks. Utafuatilia majibu kupitia sehemu ya Mawasiliano kwenye dashibodi yako ya muuzaji."
+        : `Asante. Nimewasilisha maoni yako kwa Admin. Namba ya kumbukumbu ni ${data.reference_code}. Unaweza kufuatilia au kujibu kupitia Jihudumie.`,
+    }]);
+  }
 
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -81,7 +101,6 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
     const nextMessages = [...messages, { role: "user" as const, text }];
     setMessages(nextMessages);
     setDraft("");
-    setFeedbackSent(false);
     setBusy(true);
 
     try {
@@ -99,6 +118,16 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
         text: typeof data.answer === "string" ? data.answer : "Samahani, sijapata jibu kwa sasa.",
         books: Array.isArray(data.books) ? data.books : undefined,
       }]);
+      if (isCustomerFeedback(text)) {
+        try {
+          await sendCustomerFeedbackToAdmin(text);
+        } catch (error) {
+          setMessages((current) => [...current, {
+            role: "model",
+            text: error instanceof Error ? error.message : "Imeshindikana kuwasilisha maoni kwa Admin. Tafadhali jaribu tena.",
+          }]);
+        }
+      }
     } catch (error) {
       setMessages((current) => [...current, {
         role: "model",
@@ -108,45 +137,6 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
       setBusy(false);
     }
   }
-
-  async function sendToAdmin() {
-    const customerFeedback = feedbackDraft.trim();
-    if (!customerFeedback || feedbackBusy || feedbackSent) return;
-    setFeedbackBusy(true);
-    try {
-      const response = await fetch("/api/maarifa-ai/support", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: customerFeedback }),
-      });
-      const data = await response.json();
-      if (response.status === 401) {
-        setMessages((current) => [...current, {
-          role: "model",
-          text: "Ili timu ya MaarifaBooks ipokee maoni yako na uweze kufuatilia jibu la Admin, tafadhali ingia kwenye akaunti yako kwanza.",
-        }]);
-        return;
-      }
-      if (!response.ok) throw new Error(data?.error || "Imeshindikana kutuma maoni. Jaribu tena.");
-      setFeedbackSent(true);
-      setFeedbackDraft("");
-      setFeedbackHref(data.kind === "seller" ? "/dashboard/mawasiliano" : "/dashboard/jihudumie");
-      setMessages((current) => [...current, {
-        role: "model",
-        text: data.kind === "seller"
-          ? "Asante! Ujumbe wako umehifadhiwa na kutumwa kwa timu ya MaarifaBooks. Utaweza kuona majibu kupitia sehemu ya Mawasiliano kwenye dashibodi yako ya muuzaji."
-          : `Asante! Ujumbe wako umepokelewa. Namba ya kumbukumbu ni ${data.reference_code}. Admin anaweza kujibu kupitia mfumo; ingia Jihudumie kufuatilia jibu.`,
-      }]);
-    } catch (error) {
-      setMessages((current) => [...current, {
-        role: "model",
-        text: error instanceof Error ? error.message : "Imeshindikana kutuma maoni.",
-      }]);
-    } finally {
-      setFeedbackBusy(false);
-    }
-  }
-
 
   return (
     <aside className="maarifa-ai-widget" aria-label="Maarifa AI msaidizi">
@@ -176,23 +166,6 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
             {busy && <div className="maarifa-ai-typing">Maarifa AI anaandika…</div>}
             {feedbackSent && <p className="maarifa-ai-support-link"><Link href={feedbackHref} onClick={() => setOpen(false)}>Fuatilia jibu la timu kwenye akaunti yako</Link></p>}
             <div ref={bottomRef} />
-          </div>
-          <div className="maarifa-ai-feedback">
-            <label htmlFor="maarifa-ai-customer-feedback">Maoni yako kwa Admin</label>
-            <textarea
-              id="maarifa-ai-customer-feedback"
-              value={feedbackDraft}
-              onChange={(event) => setFeedbackDraft(event.target.value)}
-              placeholder="Andika maoni au malalamiko yako hapa…"
-              maxLength={4900}
-              rows={3}
-              disabled={feedbackBusy || feedbackSent}
-            />
-            <button type="button" onClick={sendToAdmin} disabled={!feedbackDraft.trim() || feedbackBusy || feedbackSent}>
-              {feedbackBusy ? "Inatumwa…" : feedbackSent ? "Maoni yako yametumwa ✓" : "Tuma maoni yangu kwa Admin"}
-            </button>
-            {!userId && <small>Ingia ili kuhifadhi maoni na kufuatilia jibu. <Link href="/ingia?next=%2F">Ingia hapa</Link>.</small>}
-            <small>Maoni yatakayotumwa ni yale uliyoandika kwenye kisanduku hiki, si majibu ya Maarifa AI.</small>
           </div>
           <form className="maarifa-ai-form" onSubmit={sendMessage}>
             <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Andika swali lako…" aria-label="Andika swali lako" maxLength={1200} disabled={busy} />
