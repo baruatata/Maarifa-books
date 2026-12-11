@@ -2,45 +2,6 @@ import { createServerClient } from "@supabase/ssr";
 import { NeonPostgrestClient } from "@neon/postgrest-js";
 import { cookies } from "next/headers";
 
-let cachedAnonymousToken: string | null = null;
-let cachedAnonymousTokenExpiresAt = 0;
-
-async function getNeonAnonymousToken(dataApiUrl: string): Promise<string> {
-  if (cachedAnonymousToken && Date.now() < cachedAnonymousTokenExpiresAt) {
-    return cachedAnonymousToken;
-  }
-
-  const authUrl = new URL(dataApiUrl);
-  authUrl.hostname = authUrl.hostname.replace(".apirest.", ".neonauth.");
-  authUrl.pathname = authUrl.pathname.replace(/\/rest\/v1\/?$/, "/auth");
-  authUrl.search = "";
-  authUrl.hash = "";
-
-  const response = await fetch(new URL("token/anonymous", authUrl.toString().replace(/\/$/, "") + "/"), {
-    method: "GET",
-    headers: { Accept: "application/json" },
-    cache: "no-store",
-  });
-
-  if (!response.ok) {
-    throw new Error(`Neon anonymous token request failed (${response.status})`);
-  }
-
-  const result = (await response.json()) as { token?: unknown; expires_at?: unknown };
-  if (typeof result.token !== "string" || !result.token) {
-    throw new Error("Neon Auth did not return an anonymous access token");
-  }
-
-  const expiresAt = Number(result.expires_at);
-  const expiryMs = Number.isFinite(expiresAt) && expiresAt > 0
-    ? (expiresAt < 1_000_000_000_000 ? expiresAt * 1000 : expiresAt)
-    : Date.now() + 5 * 60 * 1000;
-
-  cachedAnonymousToken = result.token;
-  cachedAnonymousTokenExpiresAt = expiryMs > Date.now() + 30_000 ? expiryMs - 30_000 : Date.now();
-  return result.token;
-}
-
 export async function createClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -72,9 +33,12 @@ export async function createClient() {
       global: {
         fetch: async (input, init) => {
           const { data: { session } } = await authClient.auth.getSession();
-          const accessToken = session?.access_token ?? await getNeonAnonymousToken(dataApiUrl);
           const headers = new Headers(init?.headers);
-          headers.set("Authorization", `Bearer ${accessToken}`);
+          if (session?.access_token) {
+            headers.set("Authorization", `Bearer ${session.access_token}`);
+          } else {
+            headers.delete("Authorization");
+          }
           return fetch(input, { ...init, headers, cache: "no-store" });
         },
       },
