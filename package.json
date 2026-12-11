@@ -21,7 +21,8 @@
     "jszip": "^3.10.1",
     "pdf-lib": "^1.17.1",
     "@aws-sdk/client-s3": "^3.950.0",
-    "@aws-sdk/s3-request-presigner": "^3.950.0"
+    "@aws-sdk/s3-request-presigner": "^3.950.0",
+    "@neon/postgrest-js": "^0.3.0"
   },
   "devDependencies": {
     "@types/node": "^22.18.6",
