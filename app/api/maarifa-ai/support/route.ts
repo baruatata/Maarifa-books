@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 function categoryFor(message: string) {
   const q = message.toLowerCase();
-  if (/malip|kulip|muamala|muuzaji|payment|paid|transaction/.test(q)) return "payment";
+  if (/malip|kulip|muamala|payment|paid|transaction/.test(q)) return "payment";
   if (/kitabu hakifung|sijapata kitabu|coupon|kupon|book access|cannot open/.test(q)) return "book_access";
   if (/kurasa|ubora|makosa ya kitabu|pages|quality/.test(q)) return "book_quality";
   if (/akaunti|kuingia|nenosiri|password|account|login/.test(q)) return "account";
