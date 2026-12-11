@@ -4,6 +4,7 @@ import {useState} from "react";
 import {createBrowserClient} from "@supabase/ssr";
 import {addAudiobookChapter,updateAudiobookChapter} from "@/app/dashboard/kitabu/actions";
 import { useLanguage } from "@/components/language-provider";
+import { uploadNeonObject, removeNeonObjectsClient } from "@/lib/neon-storage-client";
 
 type Chapter={id:string;chapter_index:number;title:string;audio_path:string;is_preview:boolean};
 const MAX_AUDIO_SIZE=100*1024*1024;
@@ -23,14 +24,13 @@ export default function ManageAudiobookChapters({bookId,initialChapters,price}:{
     if(!user) throw new Error(en ? "Please sign in again to continue." : "Ingia tena ili kuendelea.");
     const ext=selected.name.toLowerCase().endsWith(".m4a")?"m4a":"mp3";
     const path=user.id+"/"+bookId+"/audio-chapter-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
-    const {error}=await supabase.storage.from("book-files").upload(path,selected,{upsert:false,contentType:ext==="m4a"?"audio/mp4":"audio/mpeg"});
-    if(error) throw new Error(error.message);
-    return {supabase,path};
+    await uploadNeonObject(path,selected,ext==="m4a"?"audio/mp4":"audio/mpeg");
+    return {path};
   }
   async function addChapter(event:React.FormEvent<HTMLFormElement>){
     event.preventDefault();const form=event.currentTarget;if(!file||!title.trim())return;
     setBusy(true);setMessage("");
-    let uploaded:{supabase:ReturnType<typeof createBrowserClient>;path:string}|null=null;
+    let uploaded:{path:string}|null=null;
     try{
       uploaded=await uploadAudio(file);
       const result=await addAudiobookChapter(bookId,title,uploaded.path,preview);
@@ -39,7 +39,7 @@ export default function ManageAudiobookChapters({bookId,initialChapters,price}:{
       setTitle("");setFile(null);setPreview(false);form.reset();
       setMessage(en ? "New chapter added. The audiobook has been returned to the administrator for review." : "Sura mpya imeongezwa. Audiobook imerudishwa kwa Admin kwa ukaguzi.");
     }catch(error){
-      if(uploaded)await uploaded.supabase.storage.from("book-files").remove([uploaded.path]);
+      if(uploaded)await removeNeonObjectsClient([uploaded.path]);
       setMessage(error instanceof Error?error.message:(en ? "Could not add the chapter." : "Imeshindikana kuongeza sura."));
     }finally{setBusy(false);}
   }
