@@ -58,7 +58,15 @@ export async function GET(request: NextRequest) {
     const metadata = (user.user_metadata ?? {}) as Record<string, unknown>;
     const neonData = new NeonPostgrestClient({
       dataApiUrl,
-      options: { global: { headers: { Authorization: `Bearer ${session.access_token}` } } },
+      options: {
+        global: {
+          fetch: async (input, init) => {
+            const headers = new Headers(init?.headers);
+            headers.set("Authorization", `Bearer ${session.access_token}`);
+            return fetch(input, { ...init, headers, cache: "no-store" });
+          },
+        },
+      },
     });
     const { error } = await neonData.rpc("sync_auth_profile", {
       p_user_id: user.id,
