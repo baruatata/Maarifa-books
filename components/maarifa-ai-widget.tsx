@@ -65,11 +65,16 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, open, busy]);
 
-  function isCustomerFeedback(text: string) {
-    const value = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    return /\b(maoni yangu|natoa maoni|malalamiko|pendekezo|napendekeza|ningependa|naomba mabadiliko|badilisheni|rekebisheni|tatizo|shida|haifanyi kazi|haifunguki|imeharibika|makosa|hongera|pongezi|asante kwa huduma|feedback|complaint|problem|issue|suggestion|recommend|i wish|please add|please change|does not work|not working|broken|wrong)\b/.test(value);
+  function isFeedbackOpening(text: string) {
+    const value = text.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").trim().replace(/[.!?]+$/g, "");
+    return /^(nina maoni|nina maoni yangu|nataka kutoa maoni|ningependa kutoa maoni|naomba kutoa maoni|nina pendekezo|nataka kutoa pendekezo|nina malalamiko|i have feedback|i have a suggestion|i want to give feedback|i have a complaint)$/.test(value);
   }
 
+  function isCustomerFeedback(text: string) {
+    const value = text.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").trim();
+    if (isFeedbackOpening(value) || value.length < 18) return false;
+    return /\\b(maoni yangu|natoa maoni|malalamiko|pendekezo|napendekeza|naomba mabadiliko|badilisheni|rekebisheni|tatizo|shida|haifanyi kazi|haifunguki|imeharibika|makosa|hongera|pongezi|asante kwa huduma|feedback|complaint|problem|issue|suggestion|recommend|please add|please change|does not work|not working|broken|wrong)\\b/.test(value);
+  }
   async function sendCustomerFeedbackToAdmin(message: string) {
     const response = await fetch("/api/maarifa-ai/support", {
       method: "POST",
@@ -102,6 +107,15 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
     setMessages(nextMessages);
     setDraft("");
     setBusy(true);
+
+    if (isFeedbackOpening(text)) {
+      setMessages((current) => [...current, {
+        role: "model",
+        text: "Karibu! Tungependa kusikia maoni yako. Tafadhali eleza maoni, pendekezo au changamoto unayotaka kutufahamisha. Nitayawasilisha kwa timu yetu baada ya kuyaeleza.",
+      }]);
+      setBusy(false);
+      return;
+    }
 
     try {
       const response = await fetch("/api/maarifa-ai", {
