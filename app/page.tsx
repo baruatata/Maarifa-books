@@ -1,22 +1,23 @@
 import Link from "next/link";
 import Image from "next/image";
-import { createClient } from "@/lib/supabase/server";
+import { getApprovedBooks, type ApprovedBook } from "@/lib/neon-catalog";
 import { createNeonDownloadUrls } from "@/lib/neon-storage";
 
-type Book = { id: string; title: string; author_name: string | null; format: string; price_tzs: number; cover_path: string | null; category: string | null };
+type Book = ApprovedBook;
 type HomeProps = { searchParams: Promise<{ q?: string; category?: string }> };
 
 export default async function Home({ searchParams }: HomeProps) {
   const params = await searchParams;
   const q = (params.q ?? "").trim().replace(/[%,()]/g, "").slice(0, 80);
   const category = (params.category ?? "").trim().slice(0, 80);
-  const supabase = await createClient();
-  let query = supabase.from("books").select("id,title,author_name,format,price_tzs,cover_path,category").eq("status", "approved").order("created_at", { ascending: false }).limit(q || category ? 1000 : 8);
-  if (q) query = query.or(`title.ilike.%${q}%,author_name.ilike.%${q}%`);
-  if (category) query = query.eq("category", category);
-  const { data, error } = await query;
-  if (error) console.error("[Maktaba] Failed to load approved books:", error.message);
-  const books = (data ?? []) as Book[];
+  const allBooks = await getApprovedBooks();
+  const normalizedQuery = q.toLocaleLowerCase();
+  const matchingBooks = allBooks.filter((book) => {
+    const matchesQuery = !normalizedQuery || `${book.title} ${book.author_name ?? ""}`.toLocaleLowerCase().includes(normalizedQuery);
+    const matchesCategory = !category || book.category === category;
+    return matchesQuery && matchesCategory;
+  });
+  const books = matchingBooks.slice(0, q || category ? 1000 : 8);
   const coverPaths = books.flatMap((book) => book.cover_path ? [book.cover_path] : []);
   const signedCovers = coverPaths.length ? await createNeonDownloadUrls(coverPaths, 86400) : [];
   const covers = new Map(signedCovers.flatMap((item) => item.path && item.signedUrl ? [[item.path, item.signedUrl] as const] : []));
