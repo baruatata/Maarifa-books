@@ -67,7 +67,7 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
 
   function isCustomerFeedback(text: string) {
     const value = text.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
-    return /\\b(maoni|malalamiko|malalamiko|pendekezo|napendekeza|ningependa|naomba mabadiliko|badilisheni|rekebisheni|tatizo|shida|haifanyi kazi|imeharibika|makosa|hongera|pongezi|asante kwa huduma|feedback|complaint|problem|issue|suggestion|recommend|i wish|please add|please change|does not work|not working|broken|wrong)\\b/.test(value);
+    return /\\b(maoni yangu|natoa maoni|malalamiko|pendekezo|napendekeza|ningependa|naomba mabadiliko|badilisheni|rekebisheni|tatizo|shida|haifanyi kazi|haifunguki|imeharibika|makosa|hongera|pongezi|asante kwa huduma|feedback|complaint|problem|issue|suggestion|recommend|i wish|please add|please change|does not work|not working|broken|wrong)\\b/.test(value);
   }
 
   async function sendCustomerFeedbackToAdmin(message: string) {
