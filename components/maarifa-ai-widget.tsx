@@ -147,7 +147,6 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
     }
   }
 
-  const hasCustomerMessage = messages.some((message) => message.role === "user");
 
   return (
     <aside className="maarifa-ai-widget" aria-label="Maarifa AI msaidizi">
