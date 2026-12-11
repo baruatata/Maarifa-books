@@ -14,6 +14,15 @@ export async function submitManualPayment(bookId: string, formData: FormData) {
     if (guestError || !guest.user) {
       redirect("/kitabu/" + bookId + "?error=" + encodeURIComponent("Hatukuweza kuanzisha ununuzi wa haraka. Jaribu tena."));
     }
+    const { error: syncError } = await supabase.rpc("sync_auth_profile", {
+      p_user_id: guest.user.id,
+      p_full_name: null,
+      p_phone: null,
+      p_email: guest.user.email ?? null,
+      p_preferred_language: "sw",
+      p_phone_verified: false,
+    });
+    if (syncError) redirect("/kitabu/" + bookId + "?error=" + encodeURIComponent("Hatukuweza kuandaa akaunti ya ununuzi. Jaribu tena."));
   }
 
   const payerPhone = String(formData.get("payer_phone") || "").trim();
