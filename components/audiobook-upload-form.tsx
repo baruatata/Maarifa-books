@@ -4,6 +4,7 @@ import { useState } from "react";
 import { createBrowserClient } from "@supabase/ssr";
 import { createBookDraft, finishAudiobookUpload } from "@/app/dashboard/kitabu/actions";
 import { useLanguage } from "@/components/language-provider";
+import { uploadNeonObject, removeNeonObjectsClient } from "@/lib/neon-storage-client";
 
 type Chapter={title:string;file:File|null;isPreview:boolean};
 const MAX_AUDIO_SIZE=100*1024*1024;
@@ -39,23 +40,21 @@ export function AudiobookUploadForm(){
       const coverExt=cover.name.split(".").pop()?.toLowerCase()||"jpg";
       const coverPath=base+"cover-audiobook."+coverExt;
       setProgress(en ? "Uploading cover..." : "Inapakia jalada...");
-      const coverResult=await supabase.storage.from("book-files").upload(coverPath,cover,{upsert:false,contentType:cover.type});
-      if(coverResult.error)throw new Error(coverResult.error.message);uploaded.push(coverPath);
+      await uploadNeonObject(coverPath,cover,cover.type);uploaded.push(coverPath);
       const uploadedChapters:{title:string;audioPath:string;isPreview:boolean}[]=[];
       for(let i=0;i<chapters.length;i++){
         const chapter=chapters[i];const file=chapter.file!;
         const ext=file.name.toLowerCase().endsWith(".m4a")?"m4a":"mp3";
         const path=base+"audio-chapter-"+String(i+1).padStart(3,"0")+"."+ext;
         setProgress((en ? "Uploading chapter " : "Inapakia sura ")+(i+1)+(en ? " of " : " kati ya ")+chapters.length+"...");
-        const result=await supabase.storage.from("book-files").upload(path,file,{upsert:false,contentType:ext==="m4a"?"audio/mp4":"audio/mpeg"});
-        if(result.error)throw new Error(result.error.message);
+        await uploadNeonObject(path,file,ext==="m4a"?"audio/mp4":"audio/mpeg");
         uploaded.push(path);uploadedChapters.push({title:chapter.title,audioPath:path,isPreview:chapter.isPreview});
       }
       setProgress(en ? "Saving chapter order..." : "Inahifadhi mpangilio wa sura...");
       const done=await finishAudiobookUpload(draft.bookId,coverPath,uploadedChapters);if(!done.ok)throw new Error(done.error);
       uploaded.length=0;setMessage(en ? "Audiobook submitted to the administrator for review." : "Audiobook imewasilishwa kwa Admin kwa ukaguzi.");setProgress("");form.reset();setChapters([{title:"Sura ya Kwanza",file:null,isPreview:true}]);
     }catch(error){
-      if(uploaded.length){try{const supabase=createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);await supabase.storage.from("book-files").remove(uploaded);}catch{}}
+      if(uploaded.length){try{const supabase=createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);await removeNeonObjectsClient(uploaded);}catch{}}
       setMessage(error instanceof Error?error.message:(en ? "Could not upload the audiobook." : "Imeshindikana kupakia audiobook."));setProgress("");
     }finally{setBusy(false);}
   }
