@@ -29,3 +29,12 @@ export async function downloadNeonObject(path: string): Promise<Blob> {
   if (!result.ok) throw new Error("Imeshindikana kupakua faili kutoka Neon Storage.");
   return result.blob();
 }
+
+export async function getNeonObjectUrl(path: string): Promise<string> {
+  const response = await fetch("/api/storage/download-url", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path }),
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok || !payload.url) throw new Error(payload.error || "Imeshindikana kupata kiungo cha faili.");
+  return payload.url as string;
+}
