@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { LanguageText } from "@/components/language-provider";
+import { createNeonDownloadUrl } from "@/lib/neon-storage";
 
 export default async function FreeBooksPage() {
   const supabase = await createClient();
@@ -16,8 +17,8 @@ export default async function FreeBooksPage() {
     .eq("status", "approved").order("created_at", { ascending: false });
   const covers = new Map(await Promise.all((books ?? []).map(async book => {
     if (!book.cover_path) return [book.id, null] as const;
-    const { data } = await supabase.storage.from("book-files").createSignedUrl(book.cover_path, 300);
-    return [book.id, data?.signedUrl ?? null] as const;
+    const url = await createNeonDownloadUrl(book.cover_path, 300);
+    return [book.id, url] as const;
   })));
   return <main className="page purchased-library">
     <p className="eyebrow">MAKTABA YA BURE</p><h1>Vitabu vya kusoma</h1>
