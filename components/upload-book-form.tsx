@@ -5,6 +5,7 @@ import { createBrowserClient } from "@supabase/ssr";
 import { createBookDraft, finishBookUpload } from "@/app/dashboard/kitabu/actions";
 import { createFirstChapterPreview } from "@/lib/book-preview";
 import { useLanguage } from "@/components/language-provider";
+import { uploadNeonObject, removeNeonObjectsClient } from "@/lib/neon-storage-client";
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024;
 const MAX_PREVIEW_SIZE = 35 * 1024 * 1024;
@@ -64,22 +65,16 @@ export function UploadBookForm() {
       const previewPath = previewBlob ? `${base}preview.${ext}` : null;
 
       setProgress((en ? "Uploading the complete book..." : "Inapakia kitabu kamili..."));
-      const bookUpload = await supabase.storage.from("book-files").upload(filePath, bookFile, { upsert: false, contentType: bookFile.type || undefined });
-      if (bookUpload.error) throw new Error(bookUpload.error.message);
+      await uploadNeonObject(filePath, bookFile, bookFile.type || (format === "epub" ? "application/epub+zip" : "application/pdf"));
       uploadedPaths.push(filePath);
 
       setProgress((en ? "Uploading the cover..." : "Inapakia jalada..."));
-      const coverUpload = await supabase.storage.from("book-files").upload(coverPath, coverFile, { upsert: false, contentType: coverFile.type });
-      if (coverUpload.error) throw new Error(coverUpload.error.message);
+      await uploadNeonObject(coverPath, coverFile, coverFile.type);
       uploadedPaths.push(coverPath);
 
       if (previewBlob && previewPath) {
         setProgress((en ? "Uploading the Chapter One preview..." : "Inapakia sampuli ya sura ya kwanza..."));
-        const previewUpload = await supabase.storage.from("book-files").upload(previewPath, previewBlob, {
-          upsert: false,
-          contentType: format === "epub" ? "application/epub+zip" : "application/pdf",
-        });
-        if (previewUpload.error) throw new Error(previewUpload.error.message);
+        await uploadNeonObject(previewPath, previewBlob, format === "epub" ? "application/epub+zip" : "application/pdf");
         uploadedPaths.push(previewPath);
       }
 
@@ -94,7 +89,7 @@ export function UploadBookForm() {
       if (uploadedPaths.length) {
         try {
           const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
-          await supabase.storage.from("book-files").remove(uploadedPaths);
+          await removeNeonObjectsClient(uploadedPaths);
         } catch { /* cleanup is best effort */ }
       }
       setMessage(error instanceof Error ? error.message : (en ? "Could not upload the book." : "Imeshindikana kupakia kitabu."));
