@@ -48,7 +48,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for name in NEON_API_KEY SUPABASE_URL SUPABASE_ANON_KEY EHUB_API_ID EHUB_SECRET_KEY EHUB_OTP_SENDER_UUID SEND_SMS_HOOK_SECRET OTP_HASH_SECRET WELCOME_HOOK_SECRET ADMIN_ALERT_PHONE RESEND_API_KEY RESEND_TEST_TO; do
+          for name in NEON_API_KEY SUPABASE_URL SUPABASE_ANON_KEY EHUB_API_ID EHUB_SECRET_KEY EHUB_OTP_SENDER_UUID SEND_SMS_HOOK_SECRET OTP_HASH_SECRET WELCOME_HOOK_SECRET ADMIN_ALERT_PHONE; do
             value="${!name:-}"
             if [[ -z "$value" ]]; then echo "Missing required GitHub Actions secret: $name"; exit 1; fi
           done
@@ -97,5 +97,9 @@ jobs:
           deploy_function neon-functions/maarifa-welcome-sms maariwelcome "$env"
           env=$(jq -cn --argjson c "$common" '{SUPABASE_URL:$c.SUPABASE_URL,SUPABASE_ANON_KEY:$c.SUPABASE_ANON_KEY,EHUB_API_ID:$c.EHUB_API_ID,EHUB_SECRET_KEY:$c.EHUB_SECRET_KEY,APP_ORIGIN:$c.APP_ORIGIN}')
           deploy_function neon-functions/ehub-sender-lookup ehubsenderlookup "$env"
-          env=$(jq -cn --arg su "$SUPABASE_URL" --arg sa "$SUPABASE_ANON_KEY" --arg k "$RESEND_API_KEY" --arg to "$RESEND_TEST_TO" --arg fr "$RESEND_FROM" '{SUPABASE_URL:$su,SUPABASE_ANON_KEY:$sa,RESEND_API_KEY:$k,RESEND_TEST_TO:$to,RESEND_FROM:$fr}')
-          deploy_function neon-functions/resend-test-email resendtestemail "$env"
+          if [[ -n "${RESEND_API_KEY:-}" && -n "${RESEND_TEST_TO:-}" ]]; then
+            env=$(jq -cn --arg su "$SUPABASE_URL" --arg sa "$SUPABASE_ANON_KEY" --arg k "$RESEND_API_KEY" --arg to "$RESEND_TEST_TO" --arg fr "$RESEND_FROM" '{SUPABASE_URL:$su,SUPABASE_ANON_KEY:$sa,RESEND_API_KEY:$k,RESEND_TEST_TO:$to,RESEND_FROM:$fr}')
+            deploy_function neon-functions/resend-test-email resendtestemail "$env"
+          else
+            echo "Skipping resendtestemail: Resend secrets are not configured yet."
+          fi
