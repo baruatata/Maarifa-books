@@ -78,6 +78,15 @@ export function CustomerPhoneAuth({ next, hideModeSelect = false }: { next?: str
       const { data, error: verifyError } = await supabase.auth.verifyOtp({ phone, token: code.trim(), type: "sms" });
       if (verifyError) throw verifyError;
       if (!data.user) throw new Error(en ? "Unable to verify the account." : "Imeshindikana kuthibitisha akaunti.");
+      const { error: syncError } = await supabase.rpc("sync_auth_profile", {
+        p_user_id: data.user.id,
+        p_full_name: name.trim() || (typeof data.user.user_metadata?.full_name === "string" ? data.user.user_metadata.full_name : null),
+        p_phone: phone,
+        p_email: data.user.email ?? null,
+        p_preferred_language: en ? "en" : "sw",
+        p_phone_verified: true,
+      });
+      if (syncError) throw syncError;
       const { data: profile, error: profileError } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
       if (profileError) throw profileError;
       if (profile?.role && profile.role !== "buyer") {
