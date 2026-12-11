@@ -1,0 +1,46 @@
+name: Check Neon Functions — Development branch
+
+on:
+  push:
+    branches: [migration/neon-development]
+    paths:
+      - 'neon-functions/**'
+      - '.github/workflows/check-neon-functions-dev.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        function:
+          - notify-coupon-request
+          - seller-phone-otp
+          - notify-admin-complaint
+          - notify-customer-coupon
+          - notify-seller-application
+          - notify-seller-approval
+          - notify-customer-ticket-response
+          - admin-send-seller-sms
+          - auth-send-sms
+          - ehub-sender-lookup
+          - resend-test-email
+          - maarifa-welcome-sms
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install function dependencies
+        working-directory: neon-functions/${{ matrix.function }}
+        run: npm install --no-audit --no-fund --package-lock=false
+      - name: Bundle for Neon Node.js 24
+        working-directory: neon-functions/${{ matrix.function }}
+        run: |
+          mkdir -p dist
+          npx --yes esbuild index.mjs --bundle --platform=node --target=node24 --format=esm --banner:js="import{createRequire as ___cr}from'module';import{fileURLToPath as ___f}from'url';import{dirname as ___d}from'path';const require=___cr(import.meta.url);const __filename=___f(import.meta.url);const __dirname=___d(__filename);" --outfile=dist/index.mjs
+          node --check dist/index.mjs
