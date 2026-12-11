@@ -31,19 +31,29 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const cookieStore = await cookies();
   const initialLanguage = cookieStore.get("maarifa-language")?.value === "en" ? "en" : "sw";
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const { data: { claims } } = await supabase.auth.getClaims();
+  const userId = typeof claims?.sub === "string" ? claims.sub : null;
 
   let role: string | null = null;
   let sellerApproved = false;
   let accountHref = "/ingia?next=%2Fdashboard";
 
-  if (user) {
-    const [{ data: profile }, { data: sellerApplication }] = await Promise.all([
-      supabase.from("profiles").select("role").eq("id", user.id).maybeSingle(),
-      supabase.from("seller_applications").select("status").eq("user_id", user.id).maybeSingle(),
-    ]);
+  if (userId) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", userId)
+      .maybeSingle();
     role = profile?.role ?? null;
-    sellerApproved = sellerApplication?.status === "approved";
+
+    if (role !== "buyer" && role !== "admin") {
+      const { data: sellerApplication } = await supabase
+        .from("seller_applications")
+        .select("status")
+        .eq("user_id", userId)
+        .maybeSingle();
+      sellerApproved = sellerApplication?.status === "approved";
+    }
 
     if (role === "admin") {
       accountHref = "/admin";
@@ -56,7 +66,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang="sw">
       <body className={ubuntu.variable}>
         <LanguageProvider initialLanguage={initialLanguage}>
-          <SiteHeader isLoggedIn={Boolean(user)} role={role} sellerApproved={sellerApproved} />
+          <SiteHeader isLoggedIn={Boolean(userId)} role={role} sellerApproved={sellerApproved} />
           {children}
           <MobileAppNav accountHref={accountHref} />
         </LanguageProvider>
