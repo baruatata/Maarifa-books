@@ -13,6 +13,10 @@ export async function POST(request: Request) {
     const contentType = typeof body.contentType === "string" ? body.contentType : "";
     const size = Number(body.size);
     if (!path.startsWith(user.id + "/") || path.includes("..") || path.startsWith("/")) return NextResponse.json({ error: "Njia ya faili si sahihi." }, { status: 400 });
+    if (!path.startsWith(user.id + "/avatars/")) {
+      const { data: application } = await supabase.from("seller_applications").select("status").eq("user_id", user.id).maybeSingle();
+      if (application?.status !== "approved") return NextResponse.json({ error: "Akaunti ya muuzaji bado haijaidhinishwa." }, { status: 403 });
+    }
     if (!ALLOWED.has(contentType) || !Number.isSafeInteger(size) || size < 1 || size > 100 * 1024 * 1024) return NextResponse.json({ error: "Aina au ukubwa wa faili haukubaliki." }, { status: 400 });
     const url = await createNeonUploadUrl(path, contentType, size);
     return NextResponse.json({ url });
