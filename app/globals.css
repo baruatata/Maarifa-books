@@ -9,18 +9,14 @@
 .card,.panel{border:1px solid var(--line);border-radius:11px;background:white;overflow:hidden}.cover{height:195px;margin:13px;padding:17px;background:var(--navy);border-left:6px solid var(--gold);color:#e7c783;display:flex;flex-direction:column;justify-content:space-between}.cover strong{font:700 22px var(--font-ubuntu),Arial,sans-serif;color:white}.cover small{font-size:9px;letter-spacing:1px}.book-info{padding:0 16px 17px}.book-info h3{font-size:15px}.book-info p{font-size:12px;color:var(--muted)}.price{font-weight:800;color:var(--navy)}
 .empty,.notice,.message{background:var(--paper);border:1px solid var(--line);padding:25px;border-radius:10px;color:var(--muted)}.seller{background:var(--navy);color:white;padding:48px 10vw;display:flex;align-items:center;justify-content:space-between;gap:30px}.seller h2{color:white;font-size:32px;max-width:600px}.seller p{color:#c7cfdb;max-width:600px;line-height:1.7}.outline{border:1px solid var(--gold);color:#f0d69f;border-radius:7px;padding:13px 18px;font-weight:700;white-space:nowrap}
 .page{max-width:1050px;margin:45px auto;padding:0 22px}.page h1{font-size:36px}.form{max-width:540px;padding:25px}.field{display:grid;gap:7px;margin:15px 0}.field label{font-size:13px;font-weight:700}.field input,.field textarea,.field select{width:100%;border:1px solid #d9dce2;border-radius:7px;padding:12px}.field textarea{min-height:95px}.form button{width:100%;margin-top:8px}.message{color:#78551b}.dashlinks{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}.dashlinks a{border:1px solid var(--line);border-radius:8px;padding:12px;font-weight:700}.table{width:100%;border-collapse:collapse}.table td,.table th{text-align:left;padding:12px;border-bottom:1px solid var(--line)}.status{font-size:11px;padding:5px 8px;background:#f5edda;border-radius:20px;color:#77561e}footer{background:#0b1528;color:#aab3c3;padding:30px 10vw;margin-top:40px}
-@media(max-width:800px){.site-header{padding:12px 4vw;gap:9px}.brand img{width:230px;max-height:58px}.site-header nav{gap:10px;font-size:12px}.site-header nav>a:first-child{display:none}.nav-cta{padding:10px 13px}.hero{grid-template-columns:1fr;padding:50px 7vw 20px}.art{height:260px}.section{padding:48px 7vw}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cover{height:160px;margin:9px;padding:12px}.cover strong{font-size:18px}.book-info{padding:0 10px 13px}.seller{padding:40px 7vw;display:block}.seller h2{font-size:28px}.page{margin:28px auto;padding:0 15px}}
-.admin-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}.admin-tag{background:var(--navy);color:#f0d69f;border-radius:30px;padding:9px 15px;font-size:11px;font-weight:800;letter-spacing:1px}
-.admin-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:28px 0 42px}.admin-stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:19px;display:grid;gap:7px}.admin-stat span,.admin-stat small{font-size:12px;color:var(--muted)}.admin-stat strong{font:700 32px var(--font-ubuntu),Arial,sans-serif;color:var(--navy)}
-.admin-section{margin:38px 0}.admin-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:18px}.admin-heading h2{font:700 27px var(--font-ubuntu),Arial,sans-serif;color:var(--navy);margin:7px 0}.admin-list{display:grid;gap:14px}.admin-card{border:1px solid var(--line);border-radius:11px;background:#fff;padding:20px}.admin-card-main{display:flex;justify-content:space-between;gap:16px}.admin-card h3{margin:0 0 8px;color:var(--navy);font-size:18px}.admin-card p{margin:5px 0;font-size:13px;color:var(--muted);line-height:1.55}.admin-description{max-width:760px;color:#4f596b!important}.admin-review-form{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px;padding-top:15px;border-top:1px solid var(--line)}.admin-review-form input{flex:1;min-width:190px;border:1px solid #d9dce2;border-radius:7px;padding:11px}.admin-review-form .btn{font-size:12px;padding:10px 13px}.btn-danger{background:#8f3030!important}.admin-footnote{font-size:12px;color:var(--muted);line-height:1.7;margin:25px 0}
-@media(max-width:650px){.admin-stats{grid-template-columns:1fr}.admin-card-main{display:block}.admin-card-main>.status{display:inline-block;margin-top:10px}.admin-review-form{display:grid;grid-template-columns:1fr 1fr}.admin-review-form input{grid-column:1/-1;min-width:0}.admin-review-form button{width:100%;font-size:11px!important;padding:10px 6px!important}.admin-top{align-items:center}.admin-heading h2{font-size:23px}}
+@media(max-width:800px){.site-header{padding:12px 4vw;gap:9px}.brand img{width:230px;max-height:58px}.site-header nav{gap:10px;font-size:12px}.site-header nav>a:first-child{display:none}.nav-cta{padding:10px 13px}.hero{grid-template-columns:1fr;padding:50px 7vw 20px}.art{height:260px}.section{padding:48px 7vw}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cover{height:160px;margin:9px;padding:12px}.cover strong{font-size:18px}.book-info{padding:0 10px 13px}.seller{padding:40px 7vw;display:block}.seller h2{font-size:28px}.page{margin:28px auto;padding:0 15px}}.btn-danger{background:#8f3030!important}
 
 /* Seller book upload interface */
 .upload-form{max-width:680px;margin-top:24px}.upload-form input[type=file]{background:#faf9f6;padding:11px}.upload-note{font-size:12px;line-height:1.6}
 .site-header{padding:17px 5vw 16px;gap:13px}.brand img{width:min(340px,78vw);max-height:100px}.site-header nav{gap:18px}
 @media(max-width:650px){.site-header{padding:13px 4vw 14px}.brand img{width:min(300px,82vw);max-height:88px}.site-header nav{gap:11px;font-size:12px}}
 
-.book-cover-image{display:block;width:calc(100% - 26px);height:195px;object-fit:cover;margin:13px;border-radius:5px}.admin-file-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.admin-file-links a{display:inline-flex;padding:9px 12px;border:1px solid var(--line);border-radius:7px;color:var(--navy);font-size:12px;font-weight:700}
+.book-cover-image{display:block;width:calc(100% - 26px);height:195px;object-fit:cover;margin:13px;border-radius:5px}
 @media(max-width:800px){.book-cover-image{height:160px;width:calc(100% - 18px);margin:9px}}
 
 /* MaarifaBooks dark storefront interface */
@@ -126,70 +122,7 @@ body{background:#fff!important;color:#172033!important}
 
 /* Admin management console inspired by the approved dashboard reference */
 .site-header .brand img{content:url('/maarifabooks-logo.jpg')!important;width:min(420px,88vw)!important;height:auto!important;max-height:190px!important;object-fit:contain!important}
-.admin-console{--adm-navy:#071b46;--adm-blue:#0b3c8b;--adm-gold:#f4bd32;min-height:calc(100vh - 1px);display:grid;grid-template-columns:245px minmax(0,1fr);background:#f3f5fb;color:#14213b;font-family:Ubuntu,Arial,sans-serif}
-.admin-sidebar{position:sticky;top:0;height:100vh;background:linear-gradient(180deg,#071b46,#092b68);padding:20px 14px;color:#fff;display:flex;flex-direction:column}
-.admin-brand{display:flex;align-items:center;justify-content:center;background:#fff;border-radius:12px;padding:5px;margin-bottom:27px;min-height:94px}
-.admin-brand img{width:100%;height:86px;object-fit:contain}
-.admin-side-label{font-size:10px;letter-spacing:2px;color:#a9b8d8;font-weight:800;padding:0 10px;margin:0 0 10px}
-.admin-side-link{display:flex;align-items:center;gap:11px;color:#e9efff;padding:13px 11px;border-radius:9px;font-size:13px;font-weight:700;margin:3px 0}
-.admin-side-link span{font-size:19px;width:22px;text-align:center}
-.admin-side-link b{margin-left:auto;background:#f4bd32;color:#091d42;border-radius:20px;padding:2px 7px;font-size:10px}
-.admin-side-link.active,.admin-side-link:hover{background:#f4bd32;color:#081b43}
-.admin-side-bottom{margin-top:auto;border-top:1px solid #ffffff2b;padding-top:14px}
-.admin-side-user{display:flex;align-items:center;gap:10px;padding:7px 3px 13px}
-.admin-avatar{width:36px;height:36px;border-radius:50%;background:#f4bd32;color:#071b46;display:grid;place-items:center;font-weight:900}
-.admin-side-user strong,.admin-side-user small{display:block}
-.admin-side-user strong{font-size:12px}.admin-side-user small{font-size:10px;color:#c0cce2;margin-top:3px}
-.admin-logout,.admin-logout-mobile{width:100%;border:1px solid #ffffff55;background:#ffffff12;color:#fff;border-radius:8px;padding:11px 12px;text-align:left;font:700 12px Ubuntu,Arial,sans-serif;cursor:pointer}
-.admin-logout span{font-size:18px;margin-right:8px}
-.admin-workspace{min-width:0;padding:22px clamp(16px,2.6vw,38px) 18px}
-.admin-toolbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:18px}
-.admin-toolbar-kicker{font-size:10px;letter-spacing:1.8px;color:#a17a2f;font-weight:800}
-.admin-toolbar h1{font-size:25px;color:#0b214e;margin:5px 0 0}
-.admin-toolbar-right{display:flex;align-items:center;gap:12px}
-.admin-status-pill{border:1px solid #dfe4ee;background:#fff;color:#24518b;border-radius:25px;padding:9px 12px;font-size:11px;font-weight:700}
-.admin-logout-mobile{display:none;width:auto;background:#0b285d;text-align:center}
-.admin-welcome{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:22px 25px;border-radius:14px;background:linear-gradient(105deg,#09265f,#0750a6 72%,#0c2e70);color:#fff;overflow:hidden}
-.admin-gold-kicker{font-size:10px;letter-spacing:1.7px;color:#bd8b2d;font-weight:900}
-.admin-welcome .admin-gold-kicker{color:#f5c94f}
-.admin-welcome h2{font-size:26px;margin:7px 0}
-.admin-welcome p:last-child{font-size:13px;color:#e2e9f6;margin:0;max-width:620px;line-height:1.6}
-.admin-welcome-mark{font-size:52px;font-weight:900;color:#f4bd32;border:3px solid #f4bd32;border-radius:18px;padding:9px 15px;transform:rotate(-7deg);opacity:.95}
-.admin-metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:17px 0}
-.admin-metric{position:relative;background:#fff;border:1px solid #e1e6f0;border-radius:12px;padding:16px 17px;box-shadow:0 3px 12px #132b5709}
-.admin-metric p{font-size:12px;color:#58657b;margin:0 0 5px}.admin-metric strong{font-size:29px;color:#101f42}.admin-metric small{display:block;color:#8a94a7;font-size:10px;margin-top:4px}
 .metric-icon{float:right;color:#1553a4;font-size:25px}
-.admin-content-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(220px,.8fr);gap:16px;align-items:start}
-.admin-main-column{min-width:0}
-.admin-panel,.admin-quick-panel{background:#fff;border:1px solid #e2e7f0;border-radius:12px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #132b5708}
-.admin-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}
-.admin-panel-heading h2{font-size:19px;color:#10234e;margin:5px 0 0}
-.admin-count,.admin-pending{font-size:10px;font-weight:800;color:#956b16;background:#fff4d9;border-radius:20px;padding:7px 10px;white-space:nowrap}
-.admin-review-list{display:grid;gap:10px}
-.admin-review-card{border:1px solid #e8ebf2;border-radius:9px;padding:14px}
-.admin-review-top{display:flex;justify-content:space-between;gap:12px}
-.admin-review-card h3{font-size:15px;color:#10234e;margin:0 0 6px}
-.admin-review-card p{font-size:11px;color:#667188;margin:4px 0;line-height:1.5}
-.admin-review-card small{font-size:10px;color:#8993a5}
-.admin-description{max-width:680px;color:#4f596b!important}
-.admin-review-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:11px;border-top:1px solid #edf0f5}
-.admin-review-form input{flex:1;min-width:150px;border:1px solid #dfe4ed;border-radius:7px;padding:10px;font:12px Ubuntu,Arial,sans-serif}
-.admin-review-form .btn{font-size:11px;padding:9px 12px}
-.admin-review-form .btn-danger{background:#963c43!important}
-.admin-file-links{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
-.admin-file-links a{font-size:10px;font-weight:700;color:#124c98;border:1px solid #dfe7f4;padding:7px 9px;border-radius:6px}
-.admin-empty{padding:24px 12px;text-align:center;color:#7c879b;background:#f8f9fc;border-radius:8px;font-size:12px}
-.admin-quick-panel h3{font-size:15px;color:#10234e;margin:0 0 13px}
-.admin-quick-panel>a{display:flex;justify-content:space-between;gap:8px;padding:12px 0;border-top:1px solid #edf0f5;color:#2c4c7e;font-size:11px;font-weight:700}
-.admin-quick-panel>a span{color:#c28b1c}
-.admin-note-panel{background:#fffaf0;border-color:#f1e3c2}
-.admin-note-panel p{font-size:11px;color:#6d6b62;line-height:1.7;margin:0}
-.admin-queue-row,.admin-queue-total{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid #edf0f5;font-size:11px;color:#69758a}
-.admin-queue-row strong,.admin-queue-total strong{color:#0c285c}
-.admin-queue-total{font-weight:800;color:#162a50}
-.admin-console-footer{text-align:center;color:#98a1b1;font-size:10px;padding:12px}
-@media(max-width:980px){.admin-console{grid-template-columns:205px minmax(0,1fr)}.admin-content-grid{grid-template-columns:1fr}.admin-right-column{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.admin-quick-panel{margin-bottom:0}}
-@media(max-width:680px){.admin-console{display:block}.admin-sidebar{position:relative;height:auto;padding:10px 12px;display:block}.admin-brand{min-height:62px;margin:0 auto 9px;max-width:200px}.admin-brand img{height:56px}.admin-side-label,.admin-side-bottom{display:none}.admin-sidebar>a.admin-side-link{display:inline-flex;vertical-align:middle;padding:9px 10px;margin:3px 2px;font-size:10px;gap:6px}.admin-side-link span{font-size:15px;width:16px}.admin-side-link b{font-size:9px}.admin-workspace{padding:14px 12px}.admin-toolbar h1{font-size:20px}.admin-toolbar-kicker{font-size:8px}.admin-status-pill{display:none}.admin-logout-mobile{display:block}.admin-welcome{padding:18px}.admin-welcome h2{font-size:20px}.admin-welcome p:last-child{font-size:11px}.admin-welcome-mark{font-size:30px;padding:7px 10px}.admin-metric-grid{grid-template-columns:1fr;gap:9px}.admin-metric{padding:13px 15px}.admin-metric strong{font-size:24px}.admin-right-column{grid-template-columns:1fr}.admin-panel{padding:14px}.admin-panel-heading h2{font-size:17px}.admin-review-top{display:block}.admin-pending{display:inline-block;margin-top:7px}.admin-review-form{display:grid;grid-template-columns:1fr 1fr}.admin-review-form input{grid-column:1/-1;min-width:0}.admin-review-form button{width:100%;font-size:10px!important;padding:9px 5px!important}}
 
 
 /* Seller workspace */
@@ -350,28 +283,6 @@ body{background:#fff!important;color:#172033!important}
 }
 
 
-/* Admin payment monitoring */
-.admin-payment-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
-.admin-payment-summary>div{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid #e7eaf1;border-radius:9px;background:#f8f9fc}
-.admin-payment-summary span,.admin-payment-details small{font-size:10px;color:#748096}
-.admin-payment-summary strong{font-size:22px;color:#10234e}
-.admin-payment-list{display:grid;gap:11px}
-.admin-payment-card{border:1px solid #e5e9f1;border-radius:10px;padding:14px}
-.admin-payment-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.admin-payment-top h3{font-size:15px;color:#10234e;margin:0 0 7px}
-.admin-payment-top p{font-size:11px;color:#667188;margin:4px 0}
-.admin-payment-status{display:inline-flex;padding:7px 10px;border-radius:20px;font-size:10px;font-weight:800;white-space:normal}
-.admin-payment-status.pending{background:#fff4d9;color:#956b16}
-.admin-payment-status.confirmed{background:#e8f6eb;color:#22643a}
-.admin-payment-status.rejected{background:#fbeaec;color:#963c43}
-.admin-payment-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;padding-top:11px;border-top:1px solid #edf0f5}
-.admin-payment-details>div{display:flex;flex-direction:column;gap:4px;min-width:0}
-.admin-payment-details strong{font-size:12px;color:#15274b;overflow-wrap:anywhere}
-.admin-payment-note,.admin-payment-disclaimer{font-size:11px;color:#687184;line-height:1.6}
-.admin-payment-disclaimer{margin:14px 0 0;padding:10px;background:#fffaf0;border-radius:8px}
-@media(max-width:680px){.admin-payment-summary{gap:6px}.admin-payment-summary>div{padding:9px}.admin-payment-summary span{font-size:9px}.admin-payment-summary strong{font-size:19px}.admin-payment-top{display:block}.admin-payment-status{margin-top:8px}.admin-payment-details{grid-template-columns:1fr}}
-
-
 /* Continuous vertical PDF reader */
 .scroll-reader{width:100%;max-width:100%;margin:0 auto;background:#eef1f5;color:#172b4d;border:1px solid #dce2eb;border-radius:14px;overflow:clip}
 .scroll-toolbar{position:sticky;top:0;z-index:20;min-height:62px;display:flex;align-items:center;gap:12px;padding:9px 14px;background:#172b4d;color:#fff;box-shadow:0 2px 10px #10213a22}
@@ -437,7 +348,7 @@ body{background:#fff!important;color:#172033!important}
 .book-payment-note {
   overflow-wrap: anywhere;
 }
-@media (max-width: 700px) {
+@media (max-width: 700px){
   .book-purchase-panel > div:first-child {
     flex-wrap: wrap;
   }
@@ -1380,47 +1291,3 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;}
 .coupon-code-hint{display:block;color:#687184;font-size:12px;font-weight:600}
 .coupon-modal .coupon-redeem-form button{width:auto;min-width:150px;min-height:46px}
 @media(max-width:600px){.coupon-modal .coupon-redeem-form input[name="coupon_code"]{width:170px;min-height:50px;font-size:21px!important}}
-
-
-/* Admin SMS console */
-.admin-sms-page{max-width:1180px;padding-top:28px}
-.admin-sms-page-header{margin:22px 0 24px}
-.admin-sms-page-header h1{font-size:clamp(26px,4vw,36px);color:#0b214e;margin:7px 0}
-.admin-sms-page-header p{color:#667188;margin:0;line-height:1.6}
-.admin-sms-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:16px;align-items:start}
-.admin-sms-compose textarea{display:block;width:100%;resize:vertical;border:1px solid #dfe4ed;border-radius:9px;padding:13px;font:14px Ubuntu,Arial,sans-serif;line-height:1.6;color:#14213b;min-height:130px}
-.admin-sms-label{display:block;font-size:12px;font-weight:800;color:#243b64;margin:18px 0 8px}
-.admin-sms-compose-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
-.admin-sms-compose-footer small,.admin-sms-selection-note{color:#8993a5;font-size:11px}
-.admin-sms-compose .btn{min-height:44px}
-.admin-sms-select-all{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #edf0f5;font-size:13px;font-weight:800;color:#243b64}
-.admin-sms-seller-list{display:grid;gap:0;max-height:420px;overflow:auto}
-.admin-sms-seller{display:flex;align-items:center;gap:11px;padding:12px 2px;border-bottom:1px solid #edf0f5;cursor:pointer}
-.admin-sms-seller span{display:grid;gap:3px;min-width:0}
-.admin-sms-seller strong{font-size:13px;color:#10234e}
-.admin-sms-seller small{font-size:11px;color:#738096;overflow-wrap:anywhere}
-.admin-sms-seller input,.admin-sms-select-all input{width:18px;height:18px;accent-color:#0b3c8b;flex:0 0 auto}
-.admin-sms-selection-note{margin:12px 0 0}
-.admin-sms-result{margin-top:16px;padding:14px;border:1px solid #cce5d4;border-radius:9px;background:#f3fbf5;color:#24583a}
-.admin-sms-result.has-errors{border-color:#efd9b5;background:#fff9ee;color:#76501a}
-.admin-sms-result p{margin:6px 0;font-size:13px}
-.admin-sms-result small{font-size:11px;line-height:1.5}
-.admin-sms-result ul{padding-left:18px;font-size:12px;line-height:1.7}
-.admin-sms-footnote{font-size:12px;color:#7d8799;margin-top:16px;line-height:1.6}
-@media(max-width:760px){.admin-sms-layout{grid-template-columns:1fr}.admin-sms-page{padding:20px 14px}.admin-sms-compose-footer{align-items:flex-start;flex-direction:column}.admin-sms-compose-footer .btn{width:100%}}
-
-
-/* Admin navigation and workspace refinements */
-.admin-sidebar{overflow-y:auto;scrollbar-width:thin}
-.admin-side-link{min-height:42px;text-decoration:none}
-.admin-panel{box-shadow:0 5px 18px #10264f0a}
-.admin-review-card{background:#fff}
-@media(max-width:680px){
-  .admin-sidebar{display:flex;flex-direction:row;align-items:center;gap:5px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:8px 10px;scrollbar-width:thin}
-  .admin-sidebar .admin-brand{flex:0 0 126px;width:126px;min-height:48px;margin:0 7px 0 0;padding:3px}
-  .admin-sidebar .admin-brand img{height:43px}
-  .admin-sidebar>a.admin-side-link{flex:0 0 auto;display:inline-flex;min-height:38px}
-  .admin-workspace{padding-top:16px}
-  .admin-content-grid{display:block}
-  .admin-panel-heading{align-items:flex-start}
-}
