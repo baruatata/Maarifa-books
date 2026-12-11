@@ -1,0 +1,130 @@
+name: Migrate MaarifaBooks Storage to Neon Development
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_storage_migration:
+        description: 'Type MIGRATE-NEON-STORAGE to copy files to Neon Development'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    if: github.ref == 'refs/heads/migration/neon-development' && inputs.confirm_storage_migration == 'MIGRATE-NEON-STORAGE'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout migration branch only
+        uses: actions/checkout@v4
+        with:
+          ref: migration/neon-development
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install S3 client
+        run: npm install --no-save @aws-sdk/client-s3
+
+      - name: Copy and verify Supabase Storage objects into Neon Development
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          NEON_STORAGE_ACCESS_KEY_ID: ${{ secrets.NEON_STORAGE_ACCESS_KEY_ID }}
+          NEON_STORAGE_SECRET_ACCESS_KEY: ${{ secrets.NEON_STORAGE_SECRET_ACCESS_KEY }}
+        run: |
+          node <<'NODE'
+          const { S3Client, PutObjectCommand, HeadObjectCommand } = require("@aws-sdk/client-s3");
+
+          const bucket = "book-files";
+          const endpoint = "https://br-mute-mud-bdzr4gnx.storage.c-8.us-east-2.aws.neon.tech";
+          const region = "us-east-2";
+
+          const objects = [
+            ["0049a8ff-09a6-4e68-aa1f-0c198891f87a/0b67e626-9e6f-499d-b6be-727e391ea6e1/book.pdf","application/pdf",73224],
+            ["0049a8ff-09a6-4e68-aa1f-0c198891f87a/0b67e626-9e6f-499d-b6be-727e391ea6e1/cover.png","image/png",2017109],
+            ["0049a8ff-09a6-4e68-aa1f-0c198891f87a/11f07ee1-0691-4b4a-9272-06af43324aec/book.pdf","application/pdf",67269],
+            ["0049a8ff-09a6-4e68-aa1f-0c198891f87a/39f12c69-bf0f-428b-b8ba-399f0b04f8d2/audio-chapter-001.mp3","audio/mpeg",6074367],
+            ["0049a8ff-09a6-4e68-aa1f-0c198891f87a/39f12c69-bf0f-428b-b8ba-399f0b04f8d2/cover-audiobook.jpeg","image/jpeg",31110],
+            ["0049a8ff-09a6-4e68-aa1f-0c198891f87a/52d7f120-a356-4b5c-8232-2574807b4977/book.pdf","application/pdf",71444],
+            ["0049a8ff-09a6-4e68-aa1f-0c198891f87a/52d7f120-a356-4b5c-8232-2574807b4977/cover.jpeg","image/jpeg",365231],
+            ["0049a8ff-09a6-4e68-aa1f-0c198891f87a/541473ed-2e5f-44d3-aa69-78a19ad08535/book.pdf","application/pdf",68125],
+            ["0049a8ff-09a6-4e68-aa1f-0c198891f87a/541473ed-2e5f-44d3-aa69-78a19ad08535/cover.jpeg","image/jpeg",792554],
+            ["0049a8ff-09a6-4e68-aa1f-0c198891f87a/88217f4a-e782-4572-bedd-74458e6de547/book.pdf","application/pdf",67269],
+            ["0049a8ff-09a6-4e68-aa1f-0c198891f87a/88217f4a-e782-4572-bedd-74458e6de547/cover.png","image/png",2096576],
+            ["0049a8ff-09a6-4e68-aa1f-0c198891f87a/8f8f3d92-b4cd-4c51-a494-c7cd2b93f766/book.pdf","application/pdf",85505],
+            ["0049a8ff-09a6-4e68-aa1f-0c198891f87a/8f8f3d92-b4cd-4c51-a494-c7cd2b93f766/cover.jpeg","image/jpeg",523585],
+            ["0049a8ff-09a6-4e68-aa1f-0c198891f87a/8f8f3d92-b4cd-4c51-a494-c7cd2b93f766/preview.pdf","application/pdf",29388],
+            ["daad34f8-3d87-4ad1-ad71-182730d6baed/.emptyFolderPlaceholder","application/octet-stream",0],
+            ["daad34f8-3d87-4ad1-ad71-182730d6baed/063b51fd-772d-4cf1-bdc0-823f0ef1373f/book.pdf","application/pdf",64038],
+            ["daad34f8-3d87-4ad1-ad71-182730d6baed/063b51fd-772d-4cf1-bdc0-823f0ef1373f/cover.jpeg","image/jpeg",559358],
+            ["daad34f8-3d87-4ad1-ad71-182730d6baed/0d3b864d-24aa-46f7-916f-6ceed4bcdc68/book.pdf","application/pdf",84041],
+            ["daad34f8-3d87-4ad1-ad71-182730d6baed/0d3b864d-24aa-46f7-916f-6ceed4bcdc68/cover.jpeg","image/jpeg",486863],
+            ["daad34f8-3d87-4ad1-ad71-182730d6baed/31aec92e-6c50-44c4-83c1-9f4a405f05ce/book.pdf","application/pdf",392892],
+            ["daad34f8-3d87-4ad1-ad71-182730d6baed/31aec92e-6c50-44c4-83c1-9f4a405f05ce/cover.jpeg","image/jpeg",606074],
+            ["daad34f8-3d87-4ad1-ad71-182730d6baed/3ce82d33-6586-4554-b56d-8397567bc98d/book.pdf","application/pdf",61566],
+            ["daad34f8-3d87-4ad1-ad71-182730d6baed/3ce82d33-6586-4554-b56d-8397567bc98d/cover.png","image/png",2092669],
+            ["daad34f8-3d87-4ad1-ad71-182730d6baed/3ce82d33-6586-4554-b56d-8397567bc98d/preview.pdf","application/pdf",30042],
+            ["daad34f8-3d87-4ad1-ad71-182730d6baed/89b8d880-c4ad-431e-8b29-58d325d3481b/book.pdf","application/pdf",62642],
+            ["daad34f8-3d87-4ad1-ad71-182730d6baed/89b8d880-c4ad-431e-8b29-58d325d3481b/cover.png","image/png",1841697],
+            ["daad34f8-3d87-4ad1-ad71-182730d6baed/89b8d880-c4ad-431e-8b29-58d325d3481b/preview.pdf","application/pdf",21562],
+            ["daad34f8-3d87-4ad1-ad71-182730d6baed/avatars/1796718989464.png","image/png",2035301],
+            ["daad34f8-3d87-4ad1-ad71-182730d6baed/ee036bbc-4571-4973-951d-47a5ba8f010d/book.pdf","application/pdf",86750],
+            ["daad34f8-3d87-4ad1-ad71-182730d6baed/ee036bbc-4571-4973-951d-47a5ba8f010d/cover.jpeg","image/jpeg",455336],
+            ["daad34f8-3d87-4ad1-ad71-182730d6baed/ee036bbc-4571-4973-951d-47a5ba8f010d/preview.pdf","application/pdf",30625]
+          ];
+
+          const required = ["SUPABASE_URL","SUPABASE_SERVICE_ROLE_KEY","NEON_STORAGE_ACCESS_KEY_ID","NEON_STORAGE_SECRET_ACCESS_KEY"];
+          for (const k of required) if (!process.env[k]) throw new Error("Missing required GitHub secret: " + k);
+
+          const s3 = new S3Client({
+            region,
+            endpoint,
+            forcePathStyle: true,
+            credentials: {
+              accessKeyId: process.env.NEON_STORAGE_ACCESS_KEY_ID,
+              secretAccessKey: process.env.NEON_STORAGE_SECRET_ACCESS_KEY
+            }
+          });
+
+          async function main() {
+            let copied = 0;
+            let bytes = 0;
+            for (const [key, contentType, expectedSize] of objects) {
+              const encodedKey = key.split("/").map(encodeURIComponent).join("/");
+              const sourceUrl = `${process.env.SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/authenticated/${bucket}/${encodedKey}`;
+              const response = await fetch(sourceUrl, {
+                headers: {
+                  apikey: process.env.SUPABASE_SERVICE_ROLE_KEY,
+                  Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`
+                }
+              });
+              if (!response.ok) throw new Error(`Supabase download failed for ${key}: HTTP ${response.status}`);
+              const body = Buffer.from(await response.arrayBuffer());
+              if (body.length !== expectedSize) throw new Error(`Source size mismatch for ${key}: expected ${expectedSize}, got ${body.length}`);
+
+              await s3.send(new PutObjectCommand({
+                Bucket: bucket,
+                Key: key,
+                Body: body,
+                ContentType: contentType,
+                ContentLength: body.length
+              }));
+
+              const head = await s3.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+              if (Number(head.ContentLength) !== expectedSize) throw new Error(`Neon verification failed for ${key}: expected ${expectedSize}, got ${head.ContentLength}`);
+              if (head.ContentType && !head.ContentType.toLowerCase().startsWith(contentType.toLowerCase())) {
+                throw new Error(`Neon content-type mismatch for ${key}: ${head.ContentType}`);
+              }
+              copied++;
+              bytes += body.length;
+              console.log(`Verified ${copied}/${objects.length}: ${key} (${body.length} bytes)`);
+            }
+            console.log(`SUCCESS: copied and verified ${copied} objects; ${bytes} bytes total.`);
+          }
+
+          main().catch(error => { console.error(error.message); process.exit(1); });
+          NODE
