@@ -62,7 +62,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <LanguageProvider initialLanguage={initialLanguage}>
           <SiteHeader isLoggedIn={Boolean(userId)} role={role} sellerApproved={sellerApproved} />
           {children}
-          <MaarifaAiWidget />
+          <MaarifaAiWidget userId={userId} />
         </LanguageProvider>
         <Analytics />
         <SpeedInsights />
