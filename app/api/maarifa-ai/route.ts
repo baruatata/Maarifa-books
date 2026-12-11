@@ -42,6 +42,16 @@ VERIFIED INFORMATION:
 
 
 
+MAARIFA AI KNOWLEDGE AND RESPONSE STYLE:
+- Explain MaarifaBooks as a digital marketplace where readers discover and buy digital books, read PDF/EPUB books, listen to audiobooks, preview available samples, and contact independent sellers. Authors can apply as sellers, submit books for review, and manage approved listings.
+- Use natural, warm, simple Kiswahili for Swahili customers. Avoid stiff, robotic, overly formal or repetitive phrases. Prefer short sentences, clear steps, and familiar words such as "Karibu", "Ndiyo", "Unaweza", and "Tafadhali". Do not use unnecessary technical terms.
+- Answer the exact question first. If the customer asks who wrote a particular book, use the live catalogue result's author_name. If the customer asks for a book's price or prices of available books, use the live catalogue results and their price_tzs values. TSh 0 means BURE. Never estimate or invent a price or author.
+- If multiple matching books appear, show the relevant choices and ask which one the customer means. If a book's author is missing in the catalogue, say the author information has not been provided yet; do not guess.
+- If asked for prices of available books, show the returned books and their displayed prices. Make clear that each book page is the source for the latest details and seller contact.
+- When a customer asks for a specific book, author, subject, category, format, free book, audiobook, or current prices, use live catalogue results. Do not replace catalogue answers with generic instructions to visit the website.
+- If the question is ambiguous, ask one short clarifying question. Do not send a long list of unrelated platform features.
+- Never say you cannot access the live catalogue when this API has supplied book results.
+
 MAARIFA AI CUSTOMER-SERVICE OPERATING RULES:
 - You are the official MaarifaBooks customer-service and marketplace assistant, not a general-purpose assistant. Keep every answer focused on MaarifaBooks. Politely redirect unrelated requests back to the platform.
 - Act like a knowledgeable, calm, respectful support representative. Start by understanding the customer's goal, answer directly, then give the exact next step or correct MaarifaBooks page. Do not overload the customer with every policy at once.
@@ -66,8 +76,11 @@ function normalize(value: string) {
 
 function isBookDiscoveryQuestion(question: string) {
   const q = normalize(question);
-  return /\b(kitabu|vitabu|book|books|maktaba)\b/.test(q) ||
+  const asksAboutAuthor = /\b(mwandishi|waandishi|author|written by|who wrote)\b/.test(q);
+  const asksAboutPrice = /\b(bei|gharama|price|prices|how much|ni shilingi ngapi)\b/.test(q);
+  const asksForCatalogue = /\b(kitabu|vitabu|book|books|maktaba)\b/.test(q) ||
     q.includes("kitabu cha") || q.includes("vitabu vya");
+  return asksAboutAuthor || asksAboutPrice || asksForCatalogue;
 }
 
 function isLatestBooksQuestion(question: string) {
@@ -76,7 +89,7 @@ function isLatestBooksQuestion(question: string) {
 }
 
 function bookSearchTerms(question: string) {
-  const stopWords = new Set(["naomba","na","ni","nionyeshe","onyesha","tafuta","vitabu","kitabu","vya","cha","ya","za","la","wa","wao","hii","hicho","hiki","gani","kuhusu","nataka","ninataka","please","show","me","find","the","a","an","of","for","what","which","book","books","available","vilivyopo","vyote","yote","vipya","kipya","karibuni","vilivyowekwa","latest","new","maktaba","kwenye","katika","kuna","je","pata","nipe","orodha"]);
+  const stopWords = new Set(["naomba","na","ni","nani","mwandishi","waandishi","author","written","by","who","nionyeshe","onyesha","tafuta","vitabu","kitabu","vya","cha","ya","za","la","wa","wao","hii","hicho","hiki","gani","kuhusu","nataka","ninataka","please","show","me","find","the","a","an","of","for","what","which","book","books","available","vilivyopo","vyote","yote","vipya","kipya","karibuni","vilivyowekwa","latest","new","maktaba","kwenye","katika","kuna","je","pata","nipe","orodha","bei","gharama","price","prices","cost","how","much","shilingi","ngapi"]);
   return normalize(question).replace(/[^\p{L}\p{N}\s-]/gu," ").split(/\s+/).filter((word) => word.length > 1 && !stopWords.has(word)).slice(0, 6);
 }
 
@@ -117,7 +130,7 @@ async function findBooks(question: string): Promise<BookResult[]> {
       .slice(0, 6)
       .map((item) => item.book);
   } else {
-    books = books.slice(0, 6);
+    books = books.slice(0, 12);
   }
 
   const coverPaths = books.flatMap((book) => book.cover_path ? [book.cover_path] : []);
@@ -152,12 +165,12 @@ function answerFromFaq(question: string): string | null {
       ? "After paying the seller directly, open that book's page and submit a coupon request. The seller confirms receipt of payment and sends you the coupon. Enter it on the same book page. MaarifaBooks does not verify the payment."
       : "Baada ya kumlipa muuzaji moja kwa moja, fungua ukurasa wa kitabu husika na tuma ombi la coupon. Muuzaji akihakikisha amepokea malipo atakutumia coupon. Kisha iingize kwenye ukurasa huo wa kitabu. MaarifaBooks haithibitishi malipo hayo.";
   }
-  if (has("mwandishi", "waandishi", "muuzaji", "wauzaji", "seller", "sell", "kuuza", "kujiunga kama", "nataka kuuza", "kuwasilisha kitabu", "kupakia kitabu")) {
+  if (has("muuzaji", "wauzaji", "seller", "sellers", "sell books", "kuuza vitabu", "kujiunga kama muuzaji", "nataka kuuza", "kuwasilisha kitabu", "kupakia kitabu", "maombi ya muuzaji")) {
     return en
       ? "Karibu kujiunga na wauzaji wa MaarifaBooks! 1) Sign in or register first. 2) Visit https://maarifabooks.vercel.app/wauzaji. 3) Enter your store name, Tanzania WhatsApp number for customer orders, and a short store description. 4) Accept the seller terms and submit your application. 5) Wait for the MaarifaBooks team to review and approve it. After approval, sign in to your seller dashboard to upload your book and its details. Your book will appear to customers after administrator approval. Sellers currently receive 100% of their sales; customers pay sellers directly."
       : "Karibu kujiunga na wauzaji wa MaarifaBooks! Hatua za kufuata: 1) Ingia au jisajili kwanza. 2) Fungua https://maarifabooks.vercel.app/wauzaji. 3) Jaza jina la duka, namba yako ya WhatsApp ya Tanzania kwa ajili ya kupokea oda, na maelezo mafupi ya duka. 4) Kubali masharti ya muuzaji kisha tuma ombi. 5) Subiri timu ya MaarifaBooks ikague na kuidhinisha ombi lako. Baada ya kuidhinishwa, ingia kwenye dashibodi ya muuzaji kupakia kitabu na taarifa zake. Kitabu kitaonekana kwa wateja baada ya msimamizi kukiidhinisha. Kwa sasa muuzaji hupata 100% ya mauzo yake na mteja humlipa moja kwa moja.";
   }
-  if (has("nunua", "kununua", "buy", "purchase", "bei", "malipo", "kulipa", "pay", "payment")) {
+  if (has("nunua", "kununua", "buy", "purchase", "malipo", "kulipa", "pay", "payment")) {
     return en
       ? "Browse books at https://maarifabooks.vercel.app and open the book you want to see its price and seller contact. For a paid book, contact and pay the seller directly using the instructions on that book page."
       : "Tembelea https://maarifabooks.vercel.app, chagua kitabu na fungua ukurasa wake kuona bei na mawasiliano ya muuzaji. Kwa kitabu cha malipo, wasiliana na umlipie muuzaji moja kwa moja kwa maelekezo yaliyo kwenye ukurasa wa kitabu.";
@@ -229,23 +242,29 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Ujumbe wa mwisho lazima uwe wa mteja." }, { status: 400 });
   }
 
-  // Resolve help/service intent first. Seller questions may mention "vitabu" but must not trigger catalogue search.
-  const faqAnswer = answerFromFaq(latestQuestion.text);
-  if (faqAnswer) return NextResponse.json({ answer: faqAnswer, source: "faq" }, { headers: { "Cache-Control": "no-store" } });
-
-  // Search the live catalogue only when the customer is actually asking to discover books.
+  // Search live catalogue first for book, author and price questions, before generic FAQs.
   if (isBookDiscoveryQuestion(latestQuestion.text)) {
     try {
       const books = await findBooks(latestQuestion.text);
       const en = /\b(the|how|what|where|when|why|can|please|hello|hi|show|books|book|latest|new)\b/i.test(latestQuestion.text);
+      const q = normalize(latestQuestion.text);
+      const asksAuthor = /\b(mwandishi|waandishi|author|written by|who wrote)\b/.test(q);
+      const asksPrice = /\b(bei|gharama|price|prices|how much|ni shilingi ngapi)\b/.test(q);
+      const asksAll = isLatestBooksQuestion(latestQuestion.text);
       const answer = books.length
-        ? (en ? "Here are books currently available in the MaarifaBooks library:" : "Hivi ndivyo vitabu vilivyopo kwenye maktaba ya MaarifaBooks:")
-        : (en ? "I couldn't find a matching approved book right now. Try another title or contact support." : "Sijapata kitabu kinacholingana kwa sasa. Jaribu jina jingine au wasiliana na huduma kwa wateja.");
+        ? (en
+          ? asksAuthor ? "I found matching books. The author is shown under each title:" : asksPrice ? "Here are the matching books and their current catalogue prices:" : "Here are books currently available in the MaarifaBooks library:"
+          : asksAuthor ? "Nimepata vitabu vinavyolingana. Jina la mwandishi limeonyeshwa chini ya kila kitabu:" : asksPrice ? "Hizi hapa ni bei za vitabu nilivyopata kwenye katalogi ya MaarifaBooks:" : asksAll ? "Hivi hapa ni baadhi ya vitabu vilivyoidhinishwa vilivyopo kwenye maktaba ya MaarifaBooks:" : "Hivi ndivyo vitabu vinavyolingana na swali lako:")
+        : (en ? "I couldn't find a matching approved book right now. Try the exact title or author's name, or contact support." : "Sijapata kitabu kilichoidhinishwa kinacholingana na swali lako kwa sasa. Jaribu jina kamili la kitabu au mwandishi, au wasiliana na huduma kwa wateja.");
       return NextResponse.json({ answer, books, source: "catalogue" }, { headers: { "Cache-Control": "no-store" } });
     } catch (error) {
       console.error("Maarifa AI catalogue lookup error", error);
     }
   }
+
+  // Resolve platform-service FAQs only after catalogue intent has been ruled out.
+  const faqAnswer = answerFromFaq(latestQuestion.text);
+  if (faqAnswer) return NextResponse.json({ answer: faqAnswer, source: "faq" }, { headers: { "Cache-Control": "no-store" } });
 
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
