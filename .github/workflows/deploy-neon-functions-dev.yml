@@ -81,7 +81,7 @@ jobs:
           common=$(jq -cn --arg su "$SUPABASE_URL" --arg sa "$SUPABASE_ANON_KEY" --arg ea "$EHUB_API_ID" --arg es "$EHUB_SECRET_KEY" --arg eu "$EHUB_OTP_SENDER_UUID" --arg ao "$APP_ORIGIN" '{SUPABASE_URL:$su,SUPABASE_ANON_KEY:$sa,EHUB_API_ID:$ea,EHUB_SECRET_KEY:$es,EHUB_OTP_SENDER_UUID:$eu,APP_ORIGIN:$ao}')
           env=$(jq -cn --argjson c "$common" --arg h "$MAKE_WEBHOOK_URL" '$c + {MAKE_WEBHOOK_URL:$h}')
           deploy_function neon-functions/notify-seller-application notifysellerapp "$env"
-          env=$(jq -cn --argjson c "$common" --arg h "$MAKE_WEBHOOK_URL" --arg sk "$SUPABASE_SERVICE_ROLE_KEY" '$c + {MAKE_WEBHOOK_URL:$h,SUPABASE_SERVICE_ROLE_KEY:$sk}')
+          env=$(jq -cn --argjson c "$common" --arg h "$MAKE_WEBHOOK_URL" '$c + {MAKE_WEBHOOK_URL:$h}')
           deploy_function neon-functions/notify-seller-approval notifysellerapproval "$env"
           env=$(jq -cn --argjson c "$common" --arg p "$ADMIN_ALERT_PHONE" '$c + {ADMIN_ALERT_PHONE:$p}')
           deploy_function neon-functions/notify-admin-complaint notifyadmincomplaint "$env"
