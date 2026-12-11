@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { createClient } from "@/lib/supabase/server";
+import { getApprovedBooks } from "@/lib/neon-catalog";
 import { createNeonDownloadUrls } from "@/lib/neon-storage";
 
 const siteUrl = "https://maarifabooks.vercel.app";
@@ -30,12 +30,9 @@ export async function generateMetadata({ searchParams }: BooksProps): Promise<Me
 export default async function AllBooks({ searchParams }: BooksProps) {
   const params = await searchParams;
   const q = (params.q ?? "").trim().replace(/[%,()]/g, "").slice(0, 80);
-  const supabase = await createClient();
-  let query = supabase.from("books").select("id,title,author_name,format,price_tzs,cover_path").eq("status", "approved").order("created_at", { ascending: false }).limit(1000);
-  if (q) query = query.or(`title.ilike.%${q}%,author_name.ilike.%${q}%`);
-  const { data, error } = await query;
-  if (error) console.error("[Maktaba] Failed to load approved books:", error.message);
-  const books = (data ?? []) as Book[];
+  const allBooks = await getApprovedBooks();
+  const normalizedQuery = q.toLocaleLowerCase();
+  const books = allBooks.filter((book) => !normalizedQuery || `${book.title} ${book.author_name ?? ""}`.toLocaleLowerCase().includes(normalizedQuery));
   const coverPaths = books.flatMap((book) => book.cover_path ? [book.cover_path] : []);
   const signedCovers = coverPaths.length ? await createNeonDownloadUrls(coverPaths, 86400) : [];
   const covers = new Map(signedCovers.flatMap((item) => item.path && item.signedUrl ? [[item.path, item.signedUrl] as const] : []));
