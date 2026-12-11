@@ -52,6 +52,12 @@ Handlers that validate Supabase sessions also use:
 - `maarifa-welcome-sms` now validates a dedicated `WELCOME_HOOK_SECRET` and checks that the Neon profile exists before sending. Its calling trigger must be redirected only after a successful development test.
 - `auth-send-email` remains on the existing Supabase Auth hook because it does not query the database; moving it is not required for the database cutover.
 
+## Build verification
+
+All 12 staged function bundles passed the GitHub Actions Node.js 24 build and syntax checks. This confirms bundling and JavaScript syntax only; it does not confirm live function runtime, JWT, SMS, email, or Storage behavior. See [the CI run](https://github.com/baruatata/Maarifa-books/actions/runs/48702201207).
+
+Before deployment, follow [SECRETS_SETUP.md](./SECRETS_SETUP.md) and [TEST_PLAN.md](./TEST_PLAN.md). The manually gated deployment workflow is staged under `.github/workflows/deploy-neon-functions-dev.yml` and targets only the Neon Development branch.
+
 ## Deployment guardrails
 
 Do not deploy until secrets have been securely provisioned on the Neon **development** branch and every handler has passed runtime tests. Do not change Supabase, Vercel, or MaarifaBooks Production during this phase.
