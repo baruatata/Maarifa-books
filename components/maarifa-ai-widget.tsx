@@ -170,7 +170,7 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
                     {message.books.map((book) => (
                       <Link href={book.url || `/kitabu/${book.id}`} key={book.id} onClick={() => setOpen(false)}>
                         <strong>{book.title}</strong>
-                        <small>{book.author_name || "Mwandishi"} · {book.price_tzs > 0 ? `TSh ${new Intl.NumberFormat("sw-TZ").format(book.price_tzs)}` : "BURE"} · {book.format}</small>
+                        <small>Mwandishi: {book.author_name || "Hajatajwa"} · Bei: {book.price_tzs > 0 ? `TSh ${new Intl.NumberFormat("sw-TZ").format(book.price_tzs)}` : "BURE"} · Aina: {book.format}</small>
                       </Link>
                     ))}
                   </div>
