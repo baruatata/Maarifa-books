@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createNeonDownloadUrl } from "@/lib/neon-storage";
 import { BookCouponOptions } from "@/components/book-coupon-options";
 import { LanguageText } from "@/components/language-provider";
 
@@ -87,8 +88,7 @@ export default async function BookDetailsPage({ params, searchParams }: { params
 
   let coverUrl: string | null = null;
   if (book.cover_path) {
-    const { data } = await supabase.storage.from("book-files").createSignedUrl(book.cover_path, 86400);
-    coverUrl = data?.signedUrl ?? null;
+    coverUrl = await createNeonDownloadUrl(book.cover_path, 86400);
   }
 
   let whatsappHref: string | null = null;
