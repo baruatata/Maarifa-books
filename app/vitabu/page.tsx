@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
+import { createNeonDownloadUrls } from "@/lib/neon-storage";
 
 const siteUrl = "https://maarifabooks.vercel.app";
 
@@ -35,10 +36,8 @@ export default async function AllBooks({ searchParams }: BooksProps) {
   const { data } = await query;
   const books = (data ?? []) as Book[];
   const coverPaths = books.flatMap((book) => book.cover_path ? [book.cover_path] : []);
-  const { data: signedCovers } = coverPaths.length
-    ? await supabase.storage.from("book-files").createSignedUrls(coverPaths, 86400)
-    : { data: [] };
-  const covers = new Map((signedCovers ?? []).flatMap((item) => item.path && item.signedUrl ? [[item.path, item.signedUrl] as const] : []));
+  const signedCovers = coverPaths.length ? await createNeonDownloadUrls(coverPaths, 86400) : [];
+  const covers = new Map(signedCovers.flatMap((item) => item.path && item.signedUrl ? [[item.path, item.signedUrl] as const] : []));
 
   return (
     <main className="ref-home">
