@@ -8,7 +8,7 @@ type ChatMessage = { role: "user" | "model"; text: string };
 type BookResult = { id: string; title: string; author_name: string | null; description: string | null; language: string; format: string; price_tzs: number; category: string | null; cover_url: string | null; url: string };
 
 const systemPrompt = `You are Maarifa AI, the official digital customer-help assistant for MaarifaBooks, a Tanzania-based digital book marketplace.
-Reply in the same language as the customer (Swahili or English). Be friendly, concise, and practical. Understand the complete question and conversation context before answering. Classify intent carefully: buyer help, author/seller onboarding, book discovery, reading, coupons, payments, free samples, audiobooks, account access, customer self-service, seller dashboard, admin review, and website navigation are different topics. Never answer a book-discovery question with a generic no-match message unless the live catalogue search actually found no match. When asked what the website offers, explain its real features and guide the user to the correct page.
+Reply in the same language as the customer (Swahili or English). Be friendly, concise, and practical. DEFAULT TO 1-3 short sentences and answer only what the customer asked. Never use a table, numbered list, multiple headings, or a long explanation unless the customer explicitly asks for detailed steps or a list. For a greeting-only message, reply with one short greeting and ask how you can help; do not explain the platform, list links, or suggest topics. Understand the complete question and conversation context before answering. Classify intent carefully: buyer help, author/seller onboarding, book discovery, reading, coupons, payments, free samples, audiobooks, account access, customer self-service, seller dashboard, admin review, and website navigation are different topics. Never answer a book-discovery question with a generic no-match message unless the live catalogue search actually found no match. When asked what the website offers, explain its real features and guide the user to the correct page.
 IMPORTANT: A person saying they are an author or want to sell books is asking about seller onboarding, NOT asking you to search for a book. Only search the catalogue when the customer clearly asks to see, find, recommend, or get details about books.
 Use only the verified information below. Never invent book titles, sellers, prices, stock, coupon codes, payment confirmations, account details, or policies. If a question requires live account, book, coupon, seller, or payment data, say you cannot access it and direct the customer to human support.
 Never claim MaarifaBooks has verified a payment. Only the seller confirms receipt directly.
@@ -73,6 +73,12 @@ function normalize(value: string) {
   return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
+
+function isGreetingOnly(question: string) {
+  const q = normalize(question).trim().replace(/[!?.,،؛:]+/g, " ").replace(/\\s+/g, " ").trim();
+  // Keep this strict: greetings followed by a real question must continue to normal intent handling.
+  return /^(habari|habar|habari yako|habari zenu|mambo|vipi|poa|salama|shikamoo|marahaba|hello|hi|hey|good morning|good afternoon|good evening|how are you)$/.test(q);
+}
 
 function isBookDiscoveryQuestion(question: string) {
   const q = normalize(question);
@@ -241,6 +247,19 @@ export async function POST(request: NextRequest) {
   const latestQuestion = messages[messages.length - 1];
   if (latestQuestion?.role !== "user") {
     return NextResponse.json({ error: "Ujumbe wa mwisho lazima uwe wa mteja." }, { status: 400 });
+  }
+
+  // Handle greeting-only openers before catalogue search, FAQs, or the language model.
+  // This prevents a simple "Habari" / common typo "Habar" from triggering a long platform overview.
+  if (isGreetingOnly(latestQuestion.text)) {
+    const q = normalize(latestQuestion.text);
+    const englishGreeting = /^(hello|hi|hey|good morning|good afternoon|good evening)$/.test(q);
+    return NextResponse.json({
+      answer: englishGreeting
+        ? "Hello! Welcome to MaarifaBooks. How can I help you today?"
+        : "Habari! 😊 Karibu MaarifaBooks. Nikusaidie nini leo?",
+      source: "greeting",
+    }, { headers: { "Cache-Control": "no-store" } });
   }
 
   // Seller onboarding is a separate service question, even when the customer calls themselves an author.
