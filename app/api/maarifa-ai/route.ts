@@ -78,9 +78,10 @@ function isBookDiscoveryQuestion(question: string) {
   const q = normalize(question);
   const asksAboutAuthor = /\b(mwandishi|waandishi|author|written by|who wrote|ameandika|aliandika)\b/.test(q);
   const asksAboutPrice = /\b(bei|gharama|price|prices|how much|ni shilingi ngapi)\b/.test(q);
+  const asksHowToBuy = /\b(nunua|kununua|buy|purchase|how to buy|how do i buy)\b/.test(q);
   const asksForCatalogue = /\b(kitabu|vitabu|book|books|maktaba)\b/.test(q) ||
     q.includes("kitabu cha") || q.includes("vitabu vya");
-  return asksAboutAuthor || asksAboutPrice || asksForCatalogue;
+  return asksAboutAuthor || asksAboutPrice || (asksForCatalogue && !asksHowToBuy);
 }
 
 function isLatestBooksQuestion(question: string) {
@@ -240,6 +241,13 @@ export async function POST(request: NextRequest) {
   const latestQuestion = messages[messages.length - 1];
   if (latestQuestion?.role !== "user") {
     return NextResponse.json({ error: "Ujumbe wa mwisho lazima uwe wa mteja." }, { status: 400 });
+  }
+
+  // Seller onboarding is a separate service question, even when the customer calls themselves an author.
+  const sellerIntent = /\b(muuzaji|wauzaji|seller|sellers|sell my book|nataka kuuza|kujiunga kama|kupakia kitabu|kuwasilisha kitabu|maombi ya muuzaji)\b/i.test(normalize(latestQuestion.text));
+  if (sellerIntent) {
+    const sellerAnswer = answerFromFaq(latestQuestion.text);
+    if (sellerAnswer) return NextResponse.json({ answer: sellerAnswer, source: "faq" }, { headers: { "Cache-Control": "no-store" } });
   }
 
   // Search live catalogue first for book, author and price questions, before generic FAQs.
