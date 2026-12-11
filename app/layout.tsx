@@ -12,7 +12,7 @@ import { Ubuntu } from "next/font/google";
 const siteUrl = "https://maarifabooks.vercel.app";
 const ubuntu = Ubuntu({ subsets: ["latin"], weight: ["400", "500", "700"], display: "swap", variable: "--font-ubuntu" });
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 5, userScalable: true, viewportFit: "cover" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
