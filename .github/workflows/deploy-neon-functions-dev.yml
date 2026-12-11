@@ -33,7 +33,6 @@ jobs:
           NEON_BRANCH_ID: br-mute-mud-bdzr4gnx
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           EHUB_API_ID: ${{ secrets.EHUB_API_ID }}
           EHUB_SECRET_KEY: ${{ secrets.EHUB_SECRET_KEY }}
           EHUB_OTP_SENDER_UUID: ${{ secrets.EHUB_OTP_SENDER_UUID }}
