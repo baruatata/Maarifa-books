@@ -30,6 +30,7 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
   const [busy, setBusy] = useState(false);
   const [feedbackBusy, setFeedbackBusy] = useState(false);
   const [feedbackSent, setFeedbackSent] = useState(false);
+  const [feedbackHref, setFeedbackHref] = useState("/dashboard/jihudumie");
   const [ready, setReady] = useState(false);
   const [messages, setMessages] = useState<AgentMessage[]>([greeting]);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -37,13 +38,16 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(storageKey);
+      const saved = window.localStorage.getItem(storageKey) || (userId ? window.localStorage.getItem("maarifabooks-ai-chat:v1:guest") : null);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed.messages) && parsed.messages.length) {
-          setMessages(parsed.messages.slice(-60));
-        }
+        if (Array.isArray(parsed.messages) && parsed.messages.length) setMessages(parsed.messages.slice(-60));
         setFeedbackSent(parsed.feedbackSent === true);
+        if (typeof parsed.feedbackHref === "string") setFeedbackHref(parsed.feedbackHref);
+        if (userId && !window.localStorage.getItem(storageKey)) {
+          window.localStorage.setItem(storageKey, saved);
+          window.localStorage.removeItem("maarifabooks-ai-chat:v1:guest");
+        }
       }
     } catch {
       // Keep the greeting if browser storage is unavailable or invalid.
@@ -57,11 +61,12 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
       window.localStorage.setItem(storageKey, JSON.stringify({
         messages: messages.slice(-60),
         feedbackSent,
+        feedbackHref,
       }));
     } catch {
       // Chat remains usable when local storage is unavailable.
     }
-  }, [messages, feedbackSent, ready, storageKey]);
+  }, [messages, feedbackSent, feedbackHref, ready, storageKey]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -123,6 +128,7 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
       }
       if (!response.ok) throw new Error(data?.error || "Imeshindikana kutuma maoni. Jaribu tena.");
       setFeedbackSent(true);
+      setFeedbackHref(data.kind === "seller" ? "/dashboard/mawasiliano" : "/dashboard/jihudumie");
       setMessages((current) => [...current, {
         role: "model",
         text: data.kind === "seller"
@@ -167,7 +173,7 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
               </div>
             ))}
             {busy && <div className="maarifa-ai-typing">Maarifa AI anaandika…</div>}
-            {feedbackSent && <p className="maarifa-ai-support-link"><Link href={userId ? (messages.some(m => m.role === "user") ? ("/dashboard/jihudumie") : "/dashboard") : "/ingia"} onClick={() => setOpen(false)}>Fuatilia jibu la timu kwenye akaunti yako</Link></p>}
+            {feedbackSent && <p className="maarifa-ai-support-link"><Link href={feedbackHref} onClick={() => setOpen(false)}>Fuatilia jibu la timu kwenye akaunti yako</Link></p>}
             <div ref={bottomRef} />
           </div>
           {hasCustomerMessage && (
@@ -175,7 +181,7 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
               <button type="button" onClick={sendToAdmin} disabled={feedbackBusy || feedbackSent}>
                 {feedbackBusy ? "Inatumwa…" : feedbackSent ? "Ujumbe umetumwa ✓" : "Tuma ujumbe huu kwa Admin"}
               </button>
-              {!userId && <small>Ingia ili kuhifadhi ombi na kufuatilia jibu.</small>}
+              {!userId && <small>Ingia ili kuhifadhi ombi na kufuatilia jibu. <Link href="/ingia?next=%2F">Ingia hapa</Link>.</small>}
             </div>
           )}
           <form className="maarifa-ai-form" onSubmit={sendMessage}>
