@@ -1,0 +1,30 @@
+.maarifa-ai-widget{position:fixed;right:18px;bottom:18px;z-index:1150;display:flex;flex-direction:column;align-items:flex-end;gap:10px;font-family:var(--font-ubuntu),Arial,sans-serif}
+.maarifa-ai-launcher{display:flex;align-items:center;gap:10px;min-width:190px;min-height:60px;padding:9px 13px;border:1px solid #e3b64b;border-radius:14px;background:#1b2430;color:#fff;box-shadow:0 8px 26px #0003;cursor:pointer;text-align:left}
+.maarifa-ai-launcher-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#f4b942;color:#1b2430;font-size:23px}
+.maarifa-ai-launcher>span:nth-child(2){display:grid;gap:2px;flex:1}
+.maarifa-ai-launcher strong{font-size:14px}
+.maarifa-ai-launcher small{font-size:11px;color:#d4dbe5}
+.maarifa-ai-launcher-state{font-size:12px;color:#f4b942}
+.maarifa-ai-launcher.active{border-color:#1b2430}
+.maarifa-ai-panel{width:min(370px,calc(100vw - 28px));height:min(540px,calc(100dvh - 108px));min-height:330px;display:flex;flex-direction:column;overflow:hidden;border:1px solid #d9dee8;border-radius:16px;background:#fff;box-shadow:0 18px 50px #0003;color:#172033}
+.maarifa-ai-panel-head{display:flex;align-items:center;gap:10px;padding:13px 14px;background:#1b2430;color:#fff}
+.maarifa-ai-avatar{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#f4b942;color:#1b2430;font-weight:800}
+.maarifa-ai-head-copy{display:grid;gap:2px;flex:1}
+.maarifa-ai-head-copy strong{font-size:14px}
+.maarifa-ai-head-copy small{font-size:11px;color:#cbd5e1}
+.maarifa-ai-close{width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#fff;font-size:27px;cursor:pointer}
+.maarifa-ai-messages{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px;display:flex;flex-direction:column;gap:11px;background:#f7f8fa}
+.maarifa-ai-message{max-width:88%;padding:10px 12px;border-radius:13px;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.maarifa-ai-message p{margin:0;white-space:pre-wrap}
+.maarifa-ai-message.assistant{align-self:flex-start;background:#fff;border:1px solid #e5e7eb;color:#243044;border-top-left-radius:4px}
+.maarifa-ai-message.user{align-self:flex-end;background:#1b2430;color:#fff;border-top-right-radius:4px}
+.maarifa-ai-books{display:grid;gap:7px;margin-top:10px}
+.maarifa-ai-books a{display:grid;gap:3px;padding:9px;border:1px solid #e3e7ee;border-radius:8px;background:#fff;color:#172033;text-decoration:none}
+.maarifa-ai-books strong{font-size:12px}
+.maarifa-ai-books small{font-size:11px;color:#64748b}
+.maarifa-ai-typing{align-self:flex-start;color:#64748b;font-size:12px;padding:4px}
+.maarifa-ai-form{display:flex;gap:8px;padding:11px;border-top:1px solid #e5e7eb;background:#fff}
+.maarifa-ai-form input{flex:1;min-width:0;height:44px;padding:0 12px;border:1px solid #cbd5e1;border-radius:9px;color:#172033;font-size:16px!important}
+.maarifa-ai-form button{min-width:62px;min-height:44px;border:0;border-radius:9px;background:#1b2430;color:#fff;font-weight:700;cursor:pointer}
+.maarifa-ai-form button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:600px){.maarifa-ai-widget{right:12px;bottom:12px}.maarifa-ai-launcher{min-height:56px;min-width:174px}.maarifa-ai-panel{width:calc(100vw - 24px);height:min(68dvh,560px);min-height:300px}}

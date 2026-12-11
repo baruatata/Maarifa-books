@@ -1,0 +1,88 @@
+/* Storefront header order: brand, navigation tabs, then search. */
+body > .site-header .ref-top{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:10px!important;
+  padding:14px 16px!important;
+}
+body > .site-header .ref-logo{
+  order:0!important;
+  display:block;
+  width:100%;
+  text-align:center!important;
+}
+body > .site-header .ref-tabs{
+  order:1!important;
+  display:flex!important;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+  width:100%;
+}
+body > .site-header .ref-tabs .ref-top-link,
+body > .site-header .ref-tabs .account-menu summary{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:42px;
+  padding:8px 14px;
+  border:1px solid #526174;
+  border-radius:999px;
+  background:transparent;
+  color:#fff!important;
+  font-size:14px;
+  font-weight:700;
+  white-space:nowrap;
+}
+body > .site-header .ref-tabs .ref-top-link:hover,
+body > .site-header .ref-tabs .account-menu[open] summary{
+  border-color:#f4b942;
+  color:#f4b942!important;
+}
+body > .site-header .ref-tabs .account-menu{position:relative}
+body > .site-header .ref-tabs .account-menu-panel{
+  position:absolute;
+  top:calc(100% + 7px);
+  right:0;
+  z-index:150;
+  display:grid;
+  min-width:170px;
+  padding:8px;
+  border:1px solid #526174;
+  border-radius:10px;
+  background:#1b2430;
+  box-shadow:0 12px 28px #0005;
+}
+body > .site-header .ref-tabs .account-menu-panel a,
+body > .site-header .ref-tabs .account-menu-panel button{
+  display:block;
+  width:100%;
+  padding:10px 12px;
+  border:0;
+  border-radius:6px;
+  background:transparent;
+  color:#fff;
+  text-align:left;
+  font:inherit;
+}
+body > .site-header .ref-tabs .account-menu-panel a:hover,
+body > .site-header .ref-tabs .account-menu-panel button:hover{background:#2b3645}
+body > .site-header .ref-search{
+  order:2!important;
+  display:flex!important;
+  width:min(640px,100%)!important;
+  max-width:640px!important;
+  margin:0!important;
+}
+@media(max-width:600px){
+  body > .site-header .ref-top{gap:9px!important;padding:12px 12px!important}
+  body > .site-header .ref-tabs{gap:6px}
+  body > .site-header .ref-tabs .ref-top-link,
+  body > .site-header .ref-tabs .account-menu summary{
+    min-height:40px;padding:7px 11px;font-size:13px;
+  }
+  body > .site-header .ref-search{width:100%!important}
+}
