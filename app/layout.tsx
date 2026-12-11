@@ -31,8 +31,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const cookieStore = await cookies();
   const initialLanguage = cookieStore.get("maarifa-language")?.value === "en" ? "en" : "sw";
   const supabase = await createClient();
-  const { data: { claims } } = await supabase.auth.getClaims();
-  const userId = typeof claims?.sub === "string" ? claims.sub : null;
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const userId = typeof claimsData?.claims?.sub === "string" ? claimsData.claims.sub : null;
 
   let role: string | null = null;
   let sellerApproved = false;
