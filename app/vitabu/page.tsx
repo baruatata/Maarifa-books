@@ -33,7 +33,8 @@ export default async function AllBooks({ searchParams }: BooksProps) {
   const supabase = await createClient();
   let query = supabase.from("books").select("id,title,author_name,format,price_tzs,cover_path").eq("status", "approved").order("created_at", { ascending: false }).limit(1000);
   if (q) query = query.or(`title.ilike.%${q}%,author_name.ilike.%${q}%`);
-  const { data } = await query;
+  const { data, error } = await query;
+  if (error) console.error("[Maktaba] Failed to load approved books:", error.message);
   const books = (data ?? []) as Book[];
   const coverPaths = books.flatMap((book) => book.cover_path ? [book.cover_path] : []);
   const signedCovers = coverPaths.length ? await createNeonDownloadUrls(coverPaths, 86400) : [];
