@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createNeonDownloadUrls } from "@/lib/neon-storage";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -106,10 +107,10 @@ async function findBooks(question: string): Promise<BookResult[]> {
   }
 
   const coverPaths = books.flatMap((book) => book.cover_path ? [book.cover_path] : []);
-  const { data: signedCovers } = coverPaths.length
-    ? await supabase.storage.from("book-files").createSignedUrls(coverPaths, 3600)
-    : { data: [] };
-  const covers = new Map((signedCovers ?? []).flatMap((item) =>
+  const signedCovers = coverPaths.length
+    ? await createNeonDownloadUrls(coverPaths, 3600)
+    : [];
+  const covers = new Map(signedCovers.flatMap((item) =>
     item.path && item.signedUrl ? [[item.path, item.signedUrl] as const] : []
   ));
 
