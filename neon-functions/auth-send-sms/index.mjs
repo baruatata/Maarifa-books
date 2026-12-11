@@ -27,9 +27,9 @@ function phoneValues(value: string) {
 }
 
 async function sendEhubSms(phone: string, message: string) {
-  const apiId = process.env."EHUB_API_ID");
-  const secret = process.env."EHUB_SECRET_KEY");
-  const senderUuid = process.env."EHUB_OTP_SENDER_UUID");
+  const apiId = process.env.EHUB_API_ID;
+  const secret = process.env.EHUB_SECRET_KEY;
+  const senderUuid = process.env.EHUB_OTP_SENDER_UUID;
   if (!apiId || !secret || !senderUuid) throw new Error("Mipangilio ya eHUB haijakamilika.");
 
   const path = "/api/v1/sms/send";
@@ -98,7 +98,7 @@ export default { async fetch(req: Request) {
 
   try {
     const rawBody = await req.text();
-    const configuredSecret = process.env."SEND_SMS_HOOK_SECRET");
+    const configuredSecret = process.env.SEND_SMS_HOOK_SECRET;
     if (!configuredSecret) throw new Error("SEND_SMS_HOOK_SECRET haijawekwa.");
     const hookSecret = configuredSecret.replace(/^v1,whsec_/, "");
     const event = new Webhook(hookSecret).verify(rawBody, Object.fromEntries(req.headers.entries())) as {
@@ -112,13 +112,8 @@ export default { async fetch(req: Request) {
     const userId = String(event.user?.id ?? "");
     if (!/^\d{6}$/.test(otp) || !userId) throw new Error("OTP payload si sahihi.");
 
-    const supabaseUrl = process.env."SUPABASE_URL");
-    const serviceKey = process.env."SUPABASE_SERVICE_ROLE_KEY");
-    if (!supabaseUrl || !serviceKey) throw new Error("Mipangilio ya Supabase haijakamilika.");
-    const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: matches, error: lookupError } = await admin.from("profiles").select("id").in("phone", phoneValues(rawPhone));
-    if (lookupError) throw new Error("Imeshindikana kuhakiki akaunti ya namba hii.");
-    if ((matches ?? []).some((profile) => profile.id !== userId)) {
+    const matches = await pool.query("SELECT id FROM public.profiles WHERE phone = ANY($1::text[])", [phoneValues(rawPhone)]);
+    if (matches.rows.some((profile) => profile.id !== userId)) {
       throw new Error("Namba hii inahusishwa na akaunti ya awali. Ingia kwa njia ya awali ili kuunganisha akaunti bila kupoteza historia yako.");
     }
 
