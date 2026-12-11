@@ -167,7 +167,7 @@ export async function finishAudiobookUpload(bookId:string,coverPath:string,chapt
   const {data:book}=await supabase.from("books").select("id,price_tzs").eq("id",bookId).eq("seller_id",user.id).eq("status","draft").eq("format","audiobook").maybeSingle();
   if(!book) return {ok:false,error:"Rasimu ya audiobook haijapatikana."};
   if(book.price_tzs>0&&!chapters.some(c=>c.isPreview)) return {ok:false,error:"Kwa audiobook ya kulipia, chagua angalau sura moja ya sampuli ya bure."};
-  const {data:files,error:listError}=await supabase.storage.from("book-files").list(user.id+"/"+bookId);
+  const files = await listNeonFiles(user.id+"/"+bookId);
   
   const names=new Set((files??[]).map(f=>f.name));
   if(!names.has(coverPath.split("/").pop()!)||chapters.some(c=>!names.has(c.audioPath.split("/").pop()!))) return {ok:false,error:"Baadhi ya faili hazijafika kwenye hifadhi."};
@@ -224,7 +224,7 @@ export async function updateAudiobookChapter(bookId:string,chapterId:string,titl
   if(audioPath){
     const prefix=user.id+"/"+bookId+"/";
     if(!audioPath.startsWith(prefix)||!(/\.(mp3|m4a)$/i.test(audioPath))) return {ok:false,error:"Faili jipya la sauti si sahihi."};
-    const {data:files,error:fileError}=await supabase.storage.from("book-files").list(user.id+"/"+bookId);
+    const files = await listNeonFiles(user.id+"/"+bookId);
     if(!files.some(f=>f.name===audioPath.split("/").pop())) return {ok:false,error:"Faili jipya halijapatikana kwenye hifadhi."};
   }
   if(book.status==="approved"){
