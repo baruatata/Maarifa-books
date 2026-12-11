@@ -1,4 +1,5 @@
 import Link from "next/link";
+import "./site-header.css";
 import { signOut } from "@/app/auth/actions";
 import { LanguageText } from "@/components/language-provider";
 
