@@ -6,6 +6,7 @@ import { createBrowserClient } from "@supabase/ssr";
 import { createFirstChapterPreview } from "@/lib/book-preview";
 import { saveSellerBookPreview } from "@/app/dashboard/kitabu/actions";
 import { useLanguage } from "@/components/language-provider";
+import { uploadNeonObject, downloadNeonObject, removeNeonObjectsClient } from "@/lib/neon-storage-client";
 
 const MAX_BOOK_SIZE = 100 * 1024 * 1024;
 
@@ -31,8 +32,7 @@ export function GenerateBookPreview({ bookId, currentFilePath, format, isPaid, h
     );
     let uploadedPath: string | null = null;
     try {
-      const { data: source, error: downloadError } = await supabase.storage.from("book-files").download(currentFilePath);
-      if (downloadError || !source) throw new Error(downloadError?.message || (en ? "Could not download the original book file." : "Imeshindikana kusoma faili la kitabu."));
+      const source = await downloadNeonObject(currentFilePath);
       if (source.size > MAX_BOOK_SIZE) throw new Error(en ? "The original book exceeds 100 MB." : "Faili la kitabu limezidi MB 100.");
       const extension = format === "epub" ? "epub" : "pdf";
       const sourceFile = new File([source], "book." + extension, { type: format === "epub" ? "application/epub+zip" : "application/pdf" });
@@ -41,18 +41,14 @@ export function GenerateBookPreview({ bookId, currentFilePath, format, isPaid, h
       if (!user) throw new Error(en ? "Please sign in again." : "Tafadhali ingia tena.");
       uploadedPath = user.id + "/" + bookId + "/preview-generated-" + Date.now() + "." + extension;
       setMessage(en ? "Saving the free preview..." : "Inahifadhi sampuli ya bure...");
-      const { error: uploadError } = await supabase.storage.from("book-files").upload(uploadedPath, preview, {
-        upsert: false,
-        contentType: format === "epub" ? "application/epub+zip" : "application/pdf",
-      });
-      if (uploadError) throw new Error(uploadError.message);
+      await uploadNeonObject(uploadedPath, preview, format === "epub" ? "application/epub+zip" : "application/pdf");
       const saved = await saveSellerBookPreview(bookId, uploadedPath);
       if (!saved.ok) throw new Error(saved.error);
       uploadedPath = null;
       setMessage(en ? "The free Chapter One preview has been generated successfully." : "Sampuli ya bure ya Sura ya Kwanza imetengenezwa kikamilifu.");
       router.refresh();
     } catch (error) {
-      if (uploadedPath) await supabase.storage.from("book-files").remove([uploadedPath]);
+      if (uploadedPath) await removeNeonObjectsClient([uploadedPath]);
       setMessage(error instanceof Error ? error.message : (en ? "Could not generate the preview." : "Imeshindikana kutengeneza sampuli."));
     } finally {
       setBusy(false);
