@@ -16,6 +16,7 @@ Neon function slugs must be lowercase alphanumeric only, maximum 20 characters. 
 | `notify-seller-approval` | `notifysellerapproval` |
 | `notify-customer-ticket-response` | `ticketresponsesms` |
 | `admin-send-seller-sms` | `adminsellersms` |
+| `auth-send-sms` | `authsendsms` |
 
 ## Shared runtime variables
 
@@ -41,7 +42,8 @@ Handlers that validate Supabase sessions also use:
 - `admin-send-seller-sms` is restricted to admins and approved seller accounts; batch size is capped at 100.
 - `notify-admin-complaint` uses `ADMIN_ALERT_PHONE` instead of embedding an admin phone number in code.
 - `notify-seller-approval` uses Supabase service-role access only for reading the invited seller's email. Keep that credential in Neon Function secrets, never in Git.
-- The two auth hook handlers (`auth-send-sms`, `auth-send-email`) and the welcome-SMS flow still need separate migration and signature-verification review.
+- `auth-send-sms` now verifies the signed Supabase Auth webhook with `standardwebhooks`, then checks duplicate phone ownership against Neon profiles before sending OTP. Required secret: `SEND_SMS_HOOK_SECRET`.
+- `auth-send-email` and the welcome-SMS flow remain on the existing Supabase Auth hook pending separate migration and signature-verification review.
 - The remaining helper functions (`ehub-sender-lookup`, `resend-test-email`) need review; the test-email handler must be protected by admin authentication before any migration.
 
 ## Deployment guardrails
