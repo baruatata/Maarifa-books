@@ -1,0 +1,183 @@
+import { Pool } from "pg";
+
+const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
+const allowedOrigin = process.env.APP_ORIGIN ?? "https://maarifabooks.vercel.app";
+const headers = {
+  "Access-Control-Allow-Origin": allowedOrigin,
+  "Access-Control-Allow-Headers": "authorization, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json"
+};
+const json = (body, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers });
+
+function normalizePhone(value) {
+  const digits = String(value ?? "").replace(/[^0-9]/g, "");
+  if (digits.startsWith("0") && digits.length === 10) return "255" + digits.slice(1);
+  if (digits.startsWith("255") && digits.length === 12) return digits;
+  if ((digits.startsWith("7") || digits.startsWith("6")) && digits.length === 9) return "255" + digits;
+  throw new Error("Namba ya simu iliyosajiliwa si sahihi. Wasiliana na msaada wa MaarifaBooks.");
+}
+async function hashOtp(userId, phone, code, salt) {
+  const input = new TextEncoder().encode(userId + ":" + phone + ":" + code + ":" + salt);
+  const digest = await crypto.subtle.digest("SHA-256", input);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+function constantTimeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+async function sendSms(phone, message) {
+  const apiId = process.env.EHUB_API_ID;
+  const secret = process.env.EHUB_SECRET_KEY;
+  const senderId = process.env.EHUB_OTP_SENDER_UUID;
+  if (!apiId || !secret || !senderId) throw new Error("eHub haijakamilika. Wasiliana na msimamizi.");
+  const path = "/api/v1/sms/send";
+  const body = JSON.stringify({ to: phone, message, sender_id: senderId });
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signatureBytes = await crypto.subtle.sign("HMAC", key,
+    new TextEncoder().encode([timestamp, "POST", path, body].join("\n")));
+  const signature = [...new Uint8Array(signatureBytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const response = await fetch("https://sms.ehub.co.tz" + path, {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + apiId, "X-Timestamp": timestamp,
+      "X-Signature": signature, "Content-Type": "application/json",
+      "User-Agent": "MaarifaBooks/1.0"
+    },
+    body, signal: AbortSignal.timeout(8000)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || data?.success !== true) {
+    throw new Error(typeof data?.message === "string" ? data.message : "eHub imeshindwa kutuma SMS.");
+  }
+}
+
+export default {
+  async fetch(req) {
+    if (req.method === "OPTIONS") return new Response("ok", { headers });
+    if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+    try {
+      const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+      if (!token) return json({ error: "Tafadhali ingia kwenye akaunti yako tena." }, 401);
+      const supabaseUrl = process.env.SUPABASE_URL;
+      const anonKey = process.env.SUPABASE_ANON_KEY;
+      const salt = process.env.OTP_HASH_SECRET;
+      if (!supabaseUrl || !anonKey || !salt) return json({ error: "Mipangilio ya uthibitisho haijakamilika." }, 503);
+
+      const authResponse = await fetch(supabaseUrl.replace(/\/$/, "") + "/auth/v1/user", {
+        headers: { apikey: anonKey, Authorization: "Bearer " + token },
+        signal: AbortSignal.timeout(8000)
+      });
+      if (!authResponse.ok) return json({ error: "Kikao chako kimeisha. Ingia tena." }, 401);
+      const user = await authResponse.json();
+      if (!user?.id) return json({ error: "Kikao chako kimeisha. Ingia tena." }, 401);
+
+      const applicationResult = await pool.query(
+        "SELECT id, phone_number, phone_verified_at FROM public.seller_applications WHERE user_id = $1 LIMIT 1",
+        [user.id]);
+      const application = applicationResult.rows[0];
+      if (!application) return json({ error: "Uthibitisho huu unapatikana kwa akaunti za wauzaji pekee." }, 403);
+      const profileResult = await pool.query(
+        "SELECT phone, phone_verified_at FROM public.profiles WHERE id = $1 LIMIT 1", [user.id]);
+      const profile = profileResult.rows[0] ?? null;
+
+      const savedPhone = normalizePhone(application.phone_number ?? profile?.phone ?? "");
+      const profilePhone = profile?.phone ? normalizePhone(profile.phone) : null;
+      const input = await req.json();
+      const phone = normalizePhone(input.phone ?? "");
+      if (phone !== savedPhone || (profilePhone && phone !== profilePhone && phone !== savedPhone)) {
+        return json({ error: "Namba hii haiendani na namba iliyosajiliwa kwenye akaunti yako." }, 403);
+      }
+      if (application.phone_verified_at || (profile?.phone_verified_at && profilePhone === phone)) {
+        return json({ success: true, verified: true, phone, message: "Namba hii tayari imethibitishwa." });
+      }
+
+      if (input.action === "send") {
+        const recentResult = await pool.query(
+          `SELECT id, last_sent_at FROM public.seller_phone_otps
+           WHERE user_id = $1 AND phone_e164 = $2 AND verified_at IS NULL
+           ORDER BY created_at DESC LIMIT 1`, [user.id, phone]);
+        const recent = recentResult.rows[0];
+        if (recent && Date.now() - new Date(recent.last_sent_at).getTime() < 60_000) {
+          return json({ error: "Subiri sekunde 60 kabla ya kuomba OTP nyingine." }, 429);
+        }
+        const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, "0");
+        const codeHash = await hashOtp(user.id, phone, code, salt);
+        const now = new Date();
+        const expiresAt = new Date(now.getTime() + 5 * 60_000);
+        await pool.query(
+          `INSERT INTO public.seller_phone_otps
+           (user_id, phone_e164, code_hash, expires_at, attempts, last_sent_at)
+           VALUES ($1,$2,$3,$4,0,$5)`,
+          [user.id, phone, codeHash, expiresAt.toISOString(), now.toISOString()]);
+        try {
+          await sendSms(phone, "Namba yako ya uthibitisho MaarifaBooks ni " + code +
+            ". Itatumika ndani ya dakika 5. Usimpe mtu yeyote.");
+        } catch (error) {
+          await pool.query(
+            "DELETE FROM public.seller_phone_otps WHERE user_id=$1 AND phone_e164=$2 AND code_hash=$3",
+            [user.id, phone, codeHash]);
+          return json({ error: error instanceof Error ? error.message : "SMS haikutumwa." }, 503);
+        }
+        return json({ success: true, message: "OTP imetumwa kwenye namba yako iliyosajiliwa. Itumie ndani ya dakika 5." });
+      }
+
+      if (input.action === "verify") {
+        const code = String(input.code ?? "").trim();
+        if (!/^\d{6}$/.test(code)) return json({ error: "Ingiza OTP ya tarakimu 6." }, 400);
+        const client = await pool.connect();
+        try {
+          await client.query("BEGIN");
+          const otpResult = await client.query(
+            `SELECT id, code_hash, expires_at, attempts FROM public.seller_phone_otps
+             WHERE user_id=$1 AND phone_e164=$2 AND verified_at IS NULL
+             ORDER BY created_at DESC LIMIT 1 FOR UPDATE`, [user.id, phone]);
+          const otp = otpResult.rows[0];
+          if (!otp || new Date(otp.expires_at).getTime() < Date.now()) {
+            await client.query("ROLLBACK");
+            return json({ error: "OTP imeisha muda. Omba nyingine." }, 400);
+          }
+          if (otp.attempts >= 5) {
+            await client.query("ROLLBACK");
+            return json({ error: "Umefikia kikomo cha majaribio. Omba OTP mpya." }, 429);
+          }
+          const submittedHash = await hashOtp(user.id, phone, code, salt);
+          if (!constantTimeEqual(submittedHash, otp.code_hash)) {
+            await client.query("UPDATE public.seller_phone_otps SET attempts=attempts+1 WHERE id=$1", [otp.id]);
+            await client.query("COMMIT");
+            return json({ error: "OTP si sahihi." }, 400);
+          }
+          const verifiedAt = new Date().toISOString();
+          await client.query(
+            "UPDATE public.seller_applications SET phone_verified_at=$1 WHERE id=$2 AND user_id=$3",
+            [verifiedAt, application.id, user.id]);
+          await client.query(
+            "UPDATE public.profiles SET phone=$1, phone_verified_at=$2 WHERE id=$3",
+            [phone, verifiedAt, user.id]);
+          const consumed = await client.query(
+            "UPDATE public.seller_phone_otps SET verified_at=$1 WHERE id=$2 AND user_id=$3 AND verified_at IS NULL RETURNING id",
+            [verifiedAt, otp.id, user.id]);
+          if (!consumed.rowCount) {
+            await client.query("ROLLBACK");
+            return json({ error: "OTP hii tayari imetumika. Angalia hali ya namba yako au omba nyingine." }, 409);
+          }
+          await client.query("COMMIT");
+          return json({ success: true, verified: true, phone, message: "Hongera! Namba yako imethibitishwa." });
+        } catch (error) {
+          await client.query("ROLLBACK");
+          throw error;
+        } finally {
+          client.release();
+        }
+      }
+      return json({ error: "Ombi halitambuliki." }, 400);
+    } catch (error) {
+      return json({ error: error instanceof Error ? error.message : "Hitilafu imetokea." }, 400);
+    }
+  }
+};
