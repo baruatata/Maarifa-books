@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
   const storedBody = "Ujumbe uliotumwa kupitia Maarifa AI:\n\n" + message;
 
   if (profile.role === "buyer") {
-    const subject = (message.split(/[\\n.!?]/)[0] || "Maoni kupitia Maarifa AI").trim().slice(0, 120);
+    const subject = (message.split(/[.!?]/)[0] || "Maoni kupitia Maarifa AI").trim().slice(0, 120);
     const { data: ticket, error: ticketError } = await supabase.from("support_tickets").insert({
       user_id: user.id,
       category: categoryFor(message),
