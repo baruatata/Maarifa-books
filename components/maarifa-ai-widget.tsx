@@ -66,14 +66,14 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
   }, [messages, open, busy]);
 
   function isFeedbackOpening(text: string) {
-    const value = text.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").trim().replace(/[.!?]+$/g, "");
+    const value = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().replace(/[.!?]+$/g, "");
     return /^(nina maoni|nina maoni yangu|nataka kutoa maoni|ningependa kutoa maoni|naomba kutoa maoni|nina pendekezo|nataka kutoa pendekezo|nina malalamiko|i have feedback|i have a suggestion|i want to give feedback|i have a complaint)$/.test(value);
   }
 
   function isCustomerFeedback(text: string) {
-    const value = text.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").trim();
+    const value = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
     if (isFeedbackOpening(value) || value.length < 18) return false;
-    return /\\b(maoni yangu|natoa maoni|malalamiko|pendekezo|napendekeza|naomba mabadiliko|badilisheni|rekebisheni|tatizo|shida|haifanyi kazi|haifunguki|imeharibika|makosa|hongera|pongezi|asante kwa huduma|feedback|complaint|problem|issue|suggestion|recommend|please add|please change|does not work|not working|broken|wrong)\\b/.test(value);
+    return /\b(maoni yangu|natoa maoni|malalamiko|pendekezo|napendekeza|naomba mabadiliko|badilisheni|rekebisheni|tatizo|shida|haifanyi kazi|haifunguki|imeharibika|makosa|hongera|pongezi|asante kwa huduma|feedback|complaint|problem|issue|suggestion|recommend|please add|please change|does not work|not working|broken|wrong)\b/.test(value);
   }
   async function sendCustomerFeedbackToAdmin(message: string) {
     const response = await fetch("/api/maarifa-ai/support", {
