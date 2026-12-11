@@ -6,6 +6,7 @@ import { createBrowserClient } from "@supabase/ssr";
 import { replaceSellerBookPdf } from "@/app/dashboard/kitabu/actions";
 import { createFirstChapterPreview } from "@/lib/book-preview";
 import { useLanguage } from "@/components/language-provider";
+import { uploadNeonObject, removeNeonObjectsClient } from "@/lib/neon-storage-client";
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024;
 const MAX_PREVIEW_SIZE = 35 * 1024 * 1024;
@@ -37,13 +38,11 @@ export function ReplaceBookPdf({bookId,currentFilePath,format,isPaid}:{bookId:st
       const suffix=Date.now();
       const path=user.id+"/"+bookId+"/book-replacement-"+suffix+".pdf";
       const previewPath=previewBlob?user.id+"/"+bookId+"/preview-replacement-"+suffix+".pdf":null;
-      const uploaded=await supabase.storage.from("book-files").upload(path,file,{upsert:false,contentType:"application/pdf"});
-      if(uploaded.error) throw new Error(uploaded.error.message);
+      await uploadNeonObject(path,file,"application/pdf");
       uploadedPaths.push(path);
       if(previewBlob&&previewPath) {
         setMessage((en ? "Uploading the Chapter One preview..." : "Inapakia sampuli ya Sura ya Kwanza..."));
-        const previewUpload=await supabase.storage.from("book-files").upload(previewPath,previewBlob,{upsert:false,contentType:"application/pdf"});
-        if(previewUpload.error) throw new Error(previewUpload.error.message);
+        await uploadNeonObject(previewPath,previewBlob,"application/pdf");
         uploadedPaths.push(previewPath);
       }
       const result=await replaceSellerBookPdf(bookId,path,previewPath);
@@ -52,7 +51,7 @@ export function ReplaceBookPdf({bookId,currentFilePath,format,isPaid}:{bookId:st
       setMessage(isPaid?(en ? "The PDF and Chapter One preview have been replaced. The book has been returned to the administrator for review." : "PDF na sampuli ya Sura ya Kwanza vimebadilishwa. Kitabu kimerudi kwa Admin kukaguliwa."):(en ? "The PDF has been replaced and the book has been returned to the administrator for review." : "PDF imebadilishwa na kitabu kimerudi kwa Admin kukaguliwa."));
       router.refresh();
     } catch(error) {
-      if(uploadedPaths.length) await supabase.storage.from("book-files").remove(uploadedPaths);
+      if(uploadedPaths.length) await removeNeonObjectsClient(uploadedPaths);
       setMessage(error instanceof Error?error.message:(en ? "Could not replace the PDF." : "Imeshindikana kubadilisha PDF."));
     } finally { setBusy(false); }
   }
