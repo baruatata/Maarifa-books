@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { listNeonFiles, removeNeonObjects } from "@/lib/neon-storage";
 
 export async function createBookDraft(formData: FormData): Promise<{ok:true;bookId:string}|{ok:false;error:string}> {
   const supabase = await createClient();
@@ -34,9 +35,9 @@ export async function finishBookUpload(bookId:string,filePath:string,coverPath:s
   if (book.price_tzs > 0 && !previewPath) return {ok:false,error:"Kitabu cha kulipia lazima kiwe na faili la sampuli ya bure."};
   if (previewPath) {
     const previewName = previewPath.split("/").pop();
-    const { data: stored, error: storageError } = await supabase.storage.from("book-files").list(user.id+"/"+bookId);
+    const stored = await listNeonFiles(user.id+"/"+bookId);
     const previewFile = stored?.find(file => file.name === previewName);
-    if (storageError || !previewFile) return {ok:false,error:"Sampuli iliyotengenezwa haijapatikana kwenye hifadhi."};
+    if (!previewFile) return {ok:false,error:"Sampuli iliyotengenezwa haijapatikana kwenye hifadhi."};
     const previewSize = Number(previewFile.metadata?.size ?? previewFile.metadata?.contentLength ?? 0);
     if (previewSize > 35 * 1024 * 1024) return {ok:false,error:"Sampuli ya bure haiwezi kuzidi MB 35."};
   }
@@ -100,8 +101,8 @@ export async function saveSellerBookPreview(bookId:string,previewPath:string):Pr
   if(book.price_tzs<=0||!["pdf","epub"].includes(book.format)||!book.file_path) return {ok:false,error:"Sampuli ya kiotomatiki inapatikana kwa vitabu vya PDF/EPUB vya kulipia pekee."};
   const expectedExtension=book.format==="epub"?".epub":".pdf";
   if(!previewPath.toLowerCase().endsWith(expectedExtension)) return {ok:false,error:"Muundo wa sampuli haulingani na kitabu."};
-  const {data:files,error:listError}=await supabase.storage.from("book-files").list(user.id+"/"+bookId);
-  if(listError) return {ok:false,error:"Imeshindikana kuthibitisha sampuli kwenye hifadhi."};
+  const files = await listNeonFiles(user.id+"/"+bookId);
+  
   const previewFile=files?.find(file=>file.name===previewPath.split("/").pop());
   if(!previewFile) return {ok:false,error:"Sampuli mpya haijapatikana kwenye hifadhi."};
   const size=Number(previewFile.metadata?.size??previewFile.metadata?.contentLength??0);
@@ -126,13 +127,13 @@ export async function replaceSellerBookPdf(bookId:string,newFilePath:string,newP
   if(countError) return {ok:false,error:"Imeshindikana kukagua historia ya kitabu."};
   if((count??0)>0) return {ok:false,error:"Kitabu hiki kina historia ya mauzo; wasiliana na Admin kabla ya kubadilisha PDF."};
   const filename=newFilePath.split("/").pop();
-  const {data:stored,error:listError}=await supabase.storage.from("book-files").list(user.id+"/"+bookId);
-  if(listError||!stored?.some(file=>file.name===filename)) return {ok:false,error:"PDF mpya haijapatikana kwenye hifadhi."};
+  const stored = await listNeonFiles(user.id+"/"+bookId);
+  if(!stored.some(file=>file.name===filename)) return {ok:false,error:"PDF mpya haijapatikana kwenye hifadhi."};
   if(newPreviewPath){const previewName=newPreviewPath.split("/").pop();if(!stored?.some(file=>file.name===previewName)) return {ok:false,error:"Sampuli mpya haijapatikana kwenye hifadhi."};}
   const {error}=await supabase.from("books").update({file_path:newFilePath,preview_path:newPreviewPath,format:"pdf",status:"pending",approved_by:null,approved_at:null}).eq("id",bookId).eq("seller_id",user.id);
   if(error) return {ok:false,error:error.message};
   const oldPaths=[book.file_path,book.preview_path].filter((path):path is string=>Boolean(path)&&path!==newFilePath&&path!==newPreviewPath);
-  if(oldPaths.length) await supabase.storage.from("book-files").remove(oldPaths);
+  if(oldPaths.length) await removeNeonObjects(oldPaths);
   return {ok:true};
 }
 
@@ -151,7 +152,7 @@ export async function deleteSellerBook(bookId:string):Promise<{ok:true}|{ok:fals
   if(book.format==="audiobook"){const {data:chapters}=await supabase.from("book_audio_chapters").select("audio_path").eq("book_id",bookId).eq("seller_id",user.id);for(const chapter of chapters??[])paths.push(chapter.audio_path);}
   const {error}=await supabase.from("books").delete().eq("id",bookId).eq("seller_id",user.id);
   if(error) return {ok:false,error:error.message};
-  if(paths.length) await supabase.storage.from("book-files").remove([...new Set(paths)]);
+  if(paths.length) await removeNeonObjects([...new Set(paths)]);
   return {ok:true};
 }
 
@@ -167,7 +168,7 @@ export async function finishAudiobookUpload(bookId:string,coverPath:string,chapt
   if(!book) return {ok:false,error:"Rasimu ya audiobook haijapatikana."};
   if(book.price_tzs>0&&!chapters.some(c=>c.isPreview)) return {ok:false,error:"Kwa audiobook ya kulipia, chagua angalau sura moja ya sampuli ya bure."};
   const {data:files,error:listError}=await supabase.storage.from("book-files").list(user.id+"/"+bookId);
-  if(listError) return {ok:false,error:"Imeshindikana kuthibitisha faili zilizopakiwa."};
+  
   const names=new Set((files??[]).map(f=>f.name));
   if(!names.has(coverPath.split("/").pop()!)||chapters.some(c=>!names.has(c.audioPath.split("/").pop()!))) return {ok:false,error:"Baadhi ya faili hazijafika kwenye hifadhi."};
   const rows=chapters.map((c,i)=>({book_id:bookId,seller_id:user.id,chapter_index:i+1,title:c.title.trim(),audio_path:c.audioPath,is_preview:c.isPreview}));
@@ -193,8 +194,8 @@ export async function addAudiobookChapter(bookId:string,title:string,audioPath:s
   if(readError) return {ok:false,error:"Imeshindikana kusoma sura zilizopo."};
   if((chapters?.length??0)>=100) return {ok:false,error:"Audiobook haiwezi kuzidi sura 100."};
   if(book.price_tzs>0&&!isPreview&&!(chapters??[]).some(c=>c.is_preview)) return {ok:false,error:"Audiobook ya kulipia lazima iwe na angalau sura moja ya sampuli ya bure."};
-  const {data:files,error:fileError}=await supabase.storage.from("book-files").list(user.id+"/"+bookId);
-  if(fileError||!files?.some(f=>f.name===audioPath.split("/").pop())) return {ok:false,error:"Faili la sauti halijapatikana kwenye hifadhi."};
+  const files = await listNeonFiles(user.id+"/"+bookId);
+  if(!files.some(f=>f.name===audioPath.split("/").pop())) return {ok:false,error:"Faili la sauti halijapatikana kwenye hifadhi."};
   if(book.status==="approved"){
     const {error}=await supabase.from("books").update({status:"pending"}).eq("id",bookId).eq("seller_id",user.id);
     if(error) return {ok:false,error:"Imeshindikana kupeleka audiobook kwa ukaguzi mpya."};
@@ -224,7 +225,7 @@ export async function updateAudiobookChapter(bookId:string,chapterId:string,titl
     const prefix=user.id+"/"+bookId+"/";
     if(!audioPath.startsWith(prefix)||!(/\.(mp3|m4a)$/i.test(audioPath))) return {ok:false,error:"Faili jipya la sauti si sahihi."};
     const {data:files,error:fileError}=await supabase.storage.from("book-files").list(user.id+"/"+bookId);
-    if(fileError||!files?.some(f=>f.name===audioPath.split("/").pop())) return {ok:false,error:"Faili jipya halijapatikana kwenye hifadhi."};
+    if(!files.some(f=>f.name===audioPath.split("/").pop())) return {ok:false,error:"Faili jipya halijapatikana kwenye hifadhi."};
   }
   if(book.status==="approved"){
     const {error}=await supabase.from("books").update({status:"pending"}).eq("id",bookId).eq("seller_id",user.id);
@@ -232,6 +233,6 @@ export async function updateAudiobookChapter(bookId:string,chapterId:string,titl
   }
   const {error}=await supabase.from("book_audio_chapters").update({title:title.trim(),audio_path:audioPath||chapter.audio_path,is_preview:isPreview}).eq("id",chapterId).eq("book_id",bookId).eq("seller_id",user.id);
   if(error) return {ok:false,error:error.message};
-  if(audioPath&&audioPath!==chapter.audio_path) await supabase.storage.from("book-files").remove([chapter.audio_path]);
+  if(audioPath&&audioPath!==chapter.audio_path) await removeNeonObjects([chapter.audio_path]);
   return {ok:true};
 }
