@@ -28,6 +28,7 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  const [feedbackDraft, setFeedbackDraft] = useState("");
   const [feedbackBusy, setFeedbackBusy] = useState(false);
   const [feedbackSent, setFeedbackSent] = useState(false);
   const [feedbackHref, setFeedbackHref] = useState("/dashboard/jihudumie");
@@ -109,14 +110,14 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
   }
 
   async function sendToAdmin() {
-    const latestCustomerMessage = [...messages].reverse().find((message) => message.role === "user");
-    if (!latestCustomerMessage || feedbackBusy || feedbackSent) return;
+    const customerFeedback = feedbackDraft.trim();
+    if (!customerFeedback || feedbackBusy || feedbackSent) return;
     setFeedbackBusy(true);
     try {
       const response = await fetch("/api/maarifa-ai/support", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: latestCustomerMessage.text }),
+        body: JSON.stringify({ message: customerFeedback }),
       });
       const data = await response.json();
       if (response.status === 401) {
@@ -128,6 +129,7 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
       }
       if (!response.ok) throw new Error(data?.error || "Imeshindikana kutuma maoni. Jaribu tena.");
       setFeedbackSent(true);
+      setFeedbackDraft("");
       setFeedbackHref(data.kind === "seller" ? "/dashboard/mawasiliano" : "/dashboard/jihudumie");
       setMessages((current) => [...current, {
         role: "model",
@@ -176,14 +178,23 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
             {feedbackSent && <p className="maarifa-ai-support-link"><Link href={feedbackHref} onClick={() => setOpen(false)}>Fuatilia jibu la timu kwenye akaunti yako</Link></p>}
             <div ref={bottomRef} />
           </div>
-          {hasCustomerMessage && (
-            <div className="maarifa-ai-feedback">
-              <button type="button" onClick={sendToAdmin} disabled={feedbackBusy || feedbackSent}>
-                {feedbackBusy ? "Inatumwa…" : feedbackSent ? "Ujumbe umetumwa ✓" : "Tuma ujumbe huu kwa Admin"}
-              </button>
-              {!userId && <small>Ingia ili kuhifadhi ombi na kufuatilia jibu. <Link href="/ingia?next=%2F">Ingia hapa</Link>.</small>}
-            </div>
-          )}
+          <div className="maarifa-ai-feedback">
+            <label htmlFor="maarifa-ai-customer-feedback">Maoni yako kwa Admin</label>
+            <textarea
+              id="maarifa-ai-customer-feedback"
+              value={feedbackDraft}
+              onChange={(event) => setFeedbackDraft(event.target.value)}
+              placeholder="Andika maoni au malalamiko yako hapa…"
+              maxLength={4900}
+              rows={3}
+              disabled={feedbackBusy || feedbackSent}
+            />
+            <button type="button" onClick={sendToAdmin} disabled={!feedbackDraft.trim() || feedbackBusy || feedbackSent}>
+              {feedbackBusy ? "Inatumwa…" : feedbackSent ? "Maoni yako yametumwa ✓" : "Tuma maoni yangu kwa Admin"}
+            </button>
+            {!userId && <small>Ingia ili kuhifadhi maoni na kufuatilia jibu. <Link href="/ingia?next=%2F">Ingia hapa</Link>.</small>}
+            <small>Maoni yatakayotumwa ni yale uliyoandika kwenye kisanduku hiki, si majibu ya Maarifa AI.</small>
+          </div>
           <form className="maarifa-ai-form" onSubmit={sendMessage}>
             <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Andika swali lako…" aria-label="Andika swali lako" maxLength={1200} disabled={busy} />
             <button type="submit" disabled={!draft.trim() || busy} aria-label="Tuma ujumbe">Tuma</button>
