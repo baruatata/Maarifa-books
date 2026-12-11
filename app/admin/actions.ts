@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { removeNeonObjects } from "@/lib/neon-storage";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 
 async function requireAdmin() {
@@ -299,7 +300,7 @@ export async function removeBookFromLibrary(formData: FormData) {
   const { error } = await supabase.from("books").delete().eq("id", bookId);
   if (error) redirect("/admin?error=" + encodeURIComponent(error.message));
   const paths = [book.file_path, book.preview_path, book.cover_path].filter(Boolean) as string[];
-  if (paths.length) await supabase.storage.from("book-files").remove(paths);
+  if (paths.length) await removeNeonObjects(paths);
   revalidatePath("/admin"); revalidatePath("/");
   redirect("/admin?success=Kitabu+kimefutwa+kabisa");
 }
