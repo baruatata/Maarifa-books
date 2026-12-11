@@ -5,15 +5,14 @@ import PdfFlipbook from "@/components/pdf-flipbook";
 import AudiobookPlayer from "@/components/audiobook-player";
 import { LanguageText } from "@/components/language-provider";
 import { createNeonDownloadUrl } from "@/lib/neon-storage";
+import { getApprovedBookById, getApprovedAudioChapters } from "@/lib/neon-catalog";
 
 export default async function ReadBookPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const { data: book, error: bookError } = await supabase.from("books")
-    .select("id,title,author_name,format,file_path,preview_path,price_tzs,status,seller_id")
-    .eq("id", id).eq("status", "approved").maybeSingle();
-  if (bookError || !book || (book.format !== "audiobook" && !book.file_path)) {
+  const book = await getApprovedBookById(id);
+  if (!book || (book.format !== "audiobook" && !book.file_path)) {
     redirect("/?error=" + encodeURIComponent("Kitabu hakijapatikana au bado hakijaidhinishwa."));
   }
 
@@ -27,10 +26,8 @@ export default async function ReadBookPage({ params }: { params: Promise<{ id: s
   const isFreePreview = book.price_tzs > 0 && !hasPurchasedAccess;
 
   if (book.format === "audiobook") {
-    const { data: rows, error: chaptersError } = await supabase.from("book_audio_chapters")
-      .select("id,title,audio_path,chapter_index,is_preview")
-      .eq("book_id",book.id).order("chapter_index",{ascending:true});
-    if(chaptersError||!rows?.length) return <main className="page"><h1><LanguageText sw="Audiobook haijakamilika" en="Audiobook is incomplete"/></h1><p className="muted"><LanguageText sw="Sauti za kitabu hazipatikani kwa sasa. Tafadhali wasiliana na muuzaji." en="Book audio is currently unavailable. Please contact the seller."/></p><Link className="btn" href={"/kitabu/"+book.id}><LanguageText sw="Rudi kwenye kitabu" en="Back to book"/></Link></main>;
+    const rows = await getApprovedAudioChapters(book.id);
+    if(!rows.length) return <main className="page"><h1><LanguageText sw="Audiobook haijakamilika" en="Audiobook is incomplete"/></h1><p className="muted"><LanguageText sw="Sauti za kitabu hazipatikani kwa sasa. Tafadhali wasiliana na muuzaji." en="Book audio is currently unavailable. Please contact the seller."/></p><Link className="btn" href={"/kitabu/"+book.id}><LanguageText sw="Rudi kwenye kitabu" en="Back to book"/></Link></main>;
     const availableRows=isFreePreview?rows.filter(chapter=>chapter.is_preview):rows;
     if(!availableRows.length) return <main className="page"><h1><LanguageText sw="Sampuli haijawekwa" en="Preview not available"/></h1><p className="muted"><LanguageText sw="Muuzaji bado hajaweka sura ya sampuli ya bure." en="The seller has not added a free preview chapter yet."/></p><Link className="btn" href={"/kitabu/"+book.id}>Rudi kwenye kitabu</Link></main>;
     const chapters=[];
