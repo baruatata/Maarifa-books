@@ -7,8 +7,10 @@ import { SiteHeader } from "@/components/site-header";
 import { MobileAppNav } from "@/components/mobile-app-nav";
 import { LanguageProvider } from "@/components/language-provider";
 import { createClient } from "@/lib/supabase/server";
+import { Ubuntu } from "next/font/google";
 
 const siteUrl = "https://maarifabooks.vercel.app";
+const ubuntu = Ubuntu({ subsets: ["latin"], weight: ["400", "500", "700"], display: "swap", variable: "--font-ubuntu" });
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
@@ -29,28 +31,42 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const cookieStore = await cookies();
   const initialLanguage = cookieStore.get("maarifa-language")?.value === "en" ? "en" : "sw";
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const userId = typeof claimsData?.claims?.sub === "string" ? claimsData.claims.sub : null;
 
+  let role: string | null = null;
+  let sellerApproved = false;
   let accountHref = "/ingia?next=%2Fdashboard";
 
-  if (user) {
-    const [{ data: profile }, { data: sellerApplication }] = await Promise.all([
-      supabase.from("profiles").select("role").eq("id", user.id).maybeSingle(),
-      supabase.from("seller_applications").select("status").eq("user_id", user.id).maybeSingle(),
-    ]);
+  if (userId) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", userId)
+      .maybeSingle();
+    role = profile?.role ?? null;
 
-    if (profile?.role === "admin") {
+    if (role !== "buyer" && role !== "admin") {
+      const { data: sellerApplication } = await supabase
+        .from("seller_applications")
+        .select("status")
+        .eq("user_id", userId)
+        .maybeSingle();
+      sellerApproved = sellerApplication?.status === "approved";
+    }
+
+    if (role === "admin") {
       accountHref = "/admin";
-    } else if (sellerApplication?.status === "approved" || profile?.role === "seller") {
+    } else if (sellerApproved || role === "seller") {
       accountHref = "/dashboard";
     }
   }
 
   return (
     <html lang="sw">
-      <body>
+      <body className={ubuntu.variable}>
         <LanguageProvider initialLanguage={initialLanguage}>
-          <SiteHeader />
+          <SiteHeader isLoggedIn={Boolean(userId)} role={role} sellerApproved={sellerApproved} />
           {children}
           <MobileAppNav accountHref={accountHref} />
         </LanguageProvider>

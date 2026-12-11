@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 
 type Book = { id: string; title: string; author_name: string | null; format: string; price_tzs: number; cover_path: string | null; category: string | null };
@@ -45,7 +46,7 @@ export default async function Home({ searchParams }: HomeProps) {
               {books.map((book, index) => (
                 <Link className="ref-book" href={`/kitabu/${book.id}`} key={book.id}>
                   <div className="ref-cover" style={{ backgroundColor: ["#0F766E", "#9A3412", "#1E3A8A", "#6B21A8", "#166534", "#92400E", "#9D174D", "#334155"][index % 8] }}>
-                    {book.cover_path && covers.get(book.cover_path) ? <img src={covers.get(book.cover_path)!} alt={`Jalada la ${book.title}`} loading={index < 4 ? "eager" : "lazy"} /> : <><i className="ref-format">{book.format.toUpperCase()}</i><span className="ref-initial">{book.title.trim().charAt(0).toUpperCase()}</span></>}
+                    {book.cover_path && covers.get(book.cover_path) ? <Image src={covers.get(book.cover_path)!} alt={`Jalada la ${book.title}`} fill sizes="(max-width: 600px) 44vw, (max-width: 900px) 28vw, 220px" priority={index === 0} /> : <><i className="ref-format">{book.format.toUpperCase()}</i><span className="ref-initial">{book.title.trim().charAt(0).toUpperCase()}</span></>}
                     {book.format === "audiobook" && <span className="ref-audiobook-badge">♫ AUDIOBOOK</span>}
                   </div>
                   <div className="ref-info"><b>{book.title}</b><span className="ref-author">{book.author_name ?? "Mwandishi"}</span><em className={book.price_tzs > 0 ? "ref-paid" : "ref-free"}>{book.price_tzs > 0 ? `TSh ${new Intl.NumberFormat("sw-TZ").format(book.price_tzs)}` : "BURE"}</em></div>
