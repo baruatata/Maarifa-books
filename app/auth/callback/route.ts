@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { NeonPostgrestClient } from "@neon/postgrest-js";
 
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
@@ -46,9 +47,33 @@ export async function GET(request: NextRequest) {
     },
   });
 
+  const syncNeonProfile = async () => {
+    const dataApiUrl = process.env.NEXT_PUBLIC_NEON_DATA_API_URL;
+    if (!dataApiUrl) return;
+    const [{ data: { user } }, { data: { session } }] = await Promise.all([
+      supabase.auth.getUser(),
+      supabase.auth.getSession(),
+    ]);
+    if (!user || !session) return;
+    const metadata = (user.user_metadata ?? {}) as Record<string, unknown>;
+    const neonData = new NeonPostgrestClient({
+      dataApiUrl,
+      options: { global: { headers: { Authorization: `Bearer ${session.access_token}` } } },
+    });
+    const { error } = await neonData.rpc("sync_auth_profile", {
+      p_user_id: user.id,
+      p_full_name: typeof metadata.full_name === "string" ? metadata.full_name : null,
+      p_phone: user.phone ?? (typeof metadata.phone === "string" ? metadata.phone : null),
+      p_email: user.email ?? null,
+      p_preferred_language: metadata.preferred_language === "en" ? "en" : "sw",
+      p_phone_verified: Boolean(user.phone_confirmed_at),
+    });
+    if (error) console.error("Neon profile sync failed after Supabase auth callback", error.message);
+  };
+
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return response;
+    if (!error) { await syncNeonProfile(); return response; }
   } else if (
     tokenHash &&
     (otpType === "recovery" ||
@@ -64,7 +89,7 @@ export async function GET(request: NextRequest) {
     });
     // Return the same redirect response so its Set-Cookie headers reach
     // the browser together with the redirect to the password reset page.
-    if (!error) return response;
+    if (!error) { await syncNeonProfile(); return response; }
   }
 
   return NextResponse.redirect(
