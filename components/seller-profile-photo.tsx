@@ -75,7 +75,7 @@ export function SellerProfilePhoto({ initialUrl, currentPath }: { initialUrl: st
       return;
     }
     if (currentPath && currentPath.startsWith(`${user.id}/avatars/`)) {
-      await supabase.storage.from("book-files").remove([currentPath]);
+      await removeNeonObjectsClient([currentPath]);
     }
     setImageUrl(null);
     setBusy(false);
