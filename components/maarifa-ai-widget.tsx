@@ -66,8 +66,8 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
   }, [messages, open, busy]);
 
   function isCustomerFeedback(text: string) {
-    const value = text.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
-    return /\\b(maoni yangu|natoa maoni|malalamiko|pendekezo|napendekeza|ningependa|naomba mabadiliko|badilisheni|rekebisheni|tatizo|shida|haifanyi kazi|haifunguki|imeharibika|makosa|hongera|pongezi|asante kwa huduma|feedback|complaint|problem|issue|suggestion|recommend|i wish|please add|please change|does not work|not working|broken|wrong)\\b/.test(value);
+    const value = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return /\b(maoni yangu|natoa maoni|malalamiko|pendekezo|napendekeza|ningependa|naomba mabadiliko|badilisheni|rekebisheni|tatizo|shida|haifanyi kazi|haifunguki|imeharibika|makosa|hongera|pongezi|asante kwa huduma|feedback|complaint|problem|issue|suggestion|recommend|i wish|please add|please change|does not work|not working|broken|wrong)\b/.test(value);
   }
 
   async function sendCustomerFeedbackToAdmin(message: string) {
@@ -164,7 +164,6 @@ export function MaarifaAiWidget({ userId }: { userId: string | null }) {
               </div>
             ))}
             {busy && <div className="maarifa-ai-typing">Maarifa AI anaandika…</div>}
-            {feedbackSent && <p className="maarifa-ai-support-link"><Link href={feedbackHref} onClick={() => setOpen(false)}>Fuatilia jibu la timu kwenye akaunti yako</Link></p>}
             <div ref={bottomRef} />
           </div>
           <form className="maarifa-ai-form" onSubmit={sendMessage}>
