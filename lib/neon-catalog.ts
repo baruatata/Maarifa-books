@@ -13,6 +13,7 @@ export type ApprovedBook = {
   language?: string | null;
   seller_id?: string;
   preview_path?: string | null;
+  file_path?: string | null;
   seller_phone?: string | null;
 };
 
@@ -39,10 +40,30 @@ export async function getApprovedBookById(id: string): Promise<ApprovedBook | nu
   const sql = getCatalogClient();
   const rows = await sql`
     SELECT id, title, author_name, description, language, category, format,
-           price_tzs, cover_path, seller_id, preview_path, seller_phone
-    FROM catalog.approved_books
+           price_tzs, cover_path, seller_id, preview_path, file_path, seller_phone
+    FROM catalog.approved_book_reader
     WHERE id = ${id}
     LIMIT 1
   `;
   return (rows[0] as ApprovedBook | undefined) ?? null;
+}
+
+
+export type ApprovedAudioChapter = {
+  id: string;
+  title: string;
+  audio_path: string;
+  chapter_index: number;
+  is_preview: boolean;
+};
+
+export async function getApprovedAudioChapters(bookId: string): Promise<ApprovedAudioChapter[]> {
+  const sql = getCatalogClient();
+  const rows = await sql`
+    SELECT id, title, audio_path, chapter_index, is_preview
+    FROM catalog.approved_audio_chapters
+    WHERE book_id = ${bookId}
+    ORDER BY chapter_index ASC
+  `;
+  return rows as ApprovedAudioChapter[];
 }
