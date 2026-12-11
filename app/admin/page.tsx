@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { reviewBook, reviewSeller, removeBookFromLibrary, promoteMaarifabooksAdmin, createSellerByAdmin } from "@/app/admin/actions";
 import { signOut } from "@/app/auth/actions";
 import { LanguageText } from "@/components/language-provider";
+import { createNeonDownloadUrl } from "@/lib/neon-storage";
 
 type MemberProfile = { id: string; full_name: string | null; email: string | null; phone: string | null; role: string; created_at: string };
 type SellerApplication = { id: string; user_id: string; store_name: string; bio: string | null; phone_number: string; status: string; created_at: string };
@@ -87,11 +88,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const buyerRows = [...buyerMap.entries()].map(([id, buyer]) => ({ id, ...buyer })).sort((a, b) => b.lastPurchase.localeCompare(a.lastPurchase));
   const money = (amount: number) => new Intl.NumberFormat("sw-TZ").format(amount);
   const bookLinks = new Map(await Promise.all(libraryRows.map(async book => {
-    const [file, cover] = await Promise.all([
-      book.file_path ? supabase.storage.from("book-files").createSignedUrl(book.file_path, 86400) : Promise.resolve({data:null}),
-      book.cover_path ? supabase.storage.from("book-files").createSignedUrl(book.cover_path, 86400) : Promise.resolve({data:null}),
+    const [fileUrl, coverUrl] = await Promise.all([
+      book.file_path ? createNeonDownloadUrl(book.file_path, 86400) : Promise.resolve(null),
+      book.cover_path ? createNeonDownloadUrl(book.cover_path, 86400) : Promise.resolve(null),
     ]);
-    return [book.id, {fileUrl:file.data?.signedUrl ?? null, coverUrl:cover.data?.signedUrl ?? null}] as const;
+    return [book.id, {fileUrl, coverUrl}] as const;
   })));
 
   return <main className="admin-console">
