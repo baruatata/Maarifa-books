@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
+import { createNeonDownloadUrls } from "@/lib/neon-storage";
 
 type Book = { id: string; title: string; author_name: string | null; format: string; price_tzs: number; cover_path: string | null; category: string | null };
 type HomeProps = { searchParams: Promise<{ q?: string; category?: string }> };
@@ -16,10 +17,8 @@ export default async function Home({ searchParams }: HomeProps) {
   const { data } = await query;
   const books = (data ?? []) as Book[];
   const coverPaths = books.flatMap((book) => book.cover_path ? [book.cover_path] : []);
-  const { data: signedCovers } = coverPaths.length
-    ? await supabase.storage.from("book-files").createSignedUrls(coverPaths, 86400)
-    : { data: [] };
-  const covers = new Map((signedCovers ?? []).flatMap((item) => item.path && item.signedUrl ? [[item.path, item.signedUrl] as const] : []));
+  const signedCovers = coverPaths.length ? await createNeonDownloadUrls(coverPaths, 86400) : [];
+  const covers = new Map(signedCovers.flatMap((item) => item.path && item.signedUrl ? [[item.path, item.signedUrl] as const] : []));
 
   return (
     <main className="ref-home">
