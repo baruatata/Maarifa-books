@@ -107,7 +107,7 @@ export default async function BookDetailsPage({ params, searchParams }: { params
         <p className="eyebrow"><LanguageText sw="TAARIFA ZA KITABU" en="BOOK DETAILS"/></p>
         <h1>{book.title}</h1>
         <p className="book-detail-author">Na {book.author_name || <LanguageText sw="Mwandishi hajatajwa" en="Author not specified"/>}</p>
-        <div className="book-detail-tags"><span>{formatLabel[book.format] || book.format}</span><span>{languageLabel[book.language] || book.language}</span>{book.category && <span>{book.category}</span>}</div>
+        <div className="book-detail-tags"><span>{formatLabel[book.format] || book.format}</span><span>{languageLabel[book.language ?? ""] || book.language}</span>{book.category && <span>{book.category}</span>}</div>
         <h2><LanguageText sw="Maelezo ya kitabu" en="Book description"/></h2>
         <p className="book-detail-description">{book.description || <LanguageText sw="Maelezo ya kitabu hiki hayajawekwa bado." en="A description for this book has not been added yet."/>}</p>
         <div className="book-purchase-panel">
