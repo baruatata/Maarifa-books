@@ -76,7 +76,7 @@ function normalize(value: string) {
 
 function isBookDiscoveryQuestion(question: string) {
   const q = normalize(question);
-  const asksAboutAuthor = /\b(mwandishi|waandishi|author|written by|who wrote)\b/.test(q);
+  const asksAboutAuthor = /\b(mwandishi|waandishi|author|written by|who wrote|ameandika|aliandika)\b/.test(q);
   const asksAboutPrice = /\b(bei|gharama|price|prices|how much|ni shilingi ngapi)\b/.test(q);
   const asksForCatalogue = /\b(kitabu|vitabu|book|books|maktaba)\b/.test(q) ||
     q.includes("kitabu cha") || q.includes("vitabu vya");
@@ -246,9 +246,9 @@ export async function POST(request: NextRequest) {
   if (isBookDiscoveryQuestion(latestQuestion.text)) {
     try {
       const books = await findBooks(latestQuestion.text);
-      const en = /\b(the|how|what|where|when|why|can|please|hello|hi|show|books|book|latest|new)\b/i.test(latestQuestion.text);
+      const en = /\b(the|how|what|where|when|why|who|can|please|hello|hi|show|books|book|latest|new|author|price|prices)\b/i.test(latestQuestion.text);
       const q = normalize(latestQuestion.text);
-      const asksAuthor = /\b(mwandishi|waandishi|author|written by|who wrote)\b/.test(q);
+      const asksAuthor = /\b(mwandishi|waandishi|author|written by|who wrote|ameandika|aliandika)\b/.test(q);
       const asksPrice = /\b(bei|gharama|price|prices|how much|ni shilingi ngapi)\b/.test(q);
       const asksAll = isLatestBooksQuestion(latestQuestion.text);
       const answer = books.length
