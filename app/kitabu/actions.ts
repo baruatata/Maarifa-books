@@ -23,6 +23,15 @@ export async function redeemBookCoupon(_previous: RedeemCouponState, formData: F
       return { error: "Hatukuweza kuanzisha kikao cha kusoma. Jaribu tena au ingia kwenye akaunti yako." };
     }
     user = data.user;
+    const { error: syncError } = await supabase.rpc("sync_auth_profile", {
+      p_user_id: user.id,
+      p_full_name: null,
+      p_phone: null,
+      p_email: user.email ?? null,
+      p_preferred_language: "sw",
+      p_phone_verified: false,
+    });
+    if (syncError) return { error: "Hatukuweza kuandaa akaunti ya kusoma. Jaribu tena." };
   }
 
   const { data, error } = await supabase.rpc("redeem_book_access_code", { p_code: code });
