@@ -19,6 +19,7 @@ Neon function slugs must be lowercase alphanumeric only, maximum 20 characters. 
 | `auth-send-sms` | `authsendsms` |
 | `ehub-sender-lookup` | `ehubsenderlookup` |
 | `resend-test-email` | `resendtestemail` |
+| `maarifa-welcome-sms` | `maariwelcome` |
 
 ## Shared runtime variables
 
@@ -34,6 +35,7 @@ Handlers that validate Supabase sessions also use:
 ## Per-function variables
 
 - `seller-phone-otp`: `OTP_HASH_SECRET` (generate a new random secret securely).
+- `maarifa-welcome-sms`: `WELCOME_HOOK_SECRET` (a new random secret; update the caller to send it only after testing).
 - `notify-admin-complaint`: `ADMIN_ALERT_PHONE` (admin destination; not hardcoded).
 - `notify-seller-application` and `notify-seller-approval`: optional `MAKE_WEBHOOK_URL`; the webhook URL must be stored as a secret, not in source.
 - Any handler that constructs site links may use `APP_ORIGIN`; defaults to `https://maarifabooks.vercel.app`.
@@ -47,7 +49,8 @@ Handlers that validate Supabase sessions also use:
 - `auth-send-sms` now verifies the signed Supabase Auth webhook with `standardwebhooks`, then checks duplicate phone ownership against Neon profiles before sending OTP. Required secret: `SEND_SMS_HOOK_SECRET`.
 - `resend-test-email` is protected by an admin-role check and requires `RESEND_API_KEY`, `RESEND_TEST_TO`; optional `RESEND_FROM` defaults to Resend's onboarding sender.
 - `ehub-sender-lookup` is restricted to admins and queries the eHub sender list. Its current lookup term remains `Youflix`, matching the existing sender configuration.
-- `auth-send-email` and the welcome-SMS flow remain on the existing Supabase Auth hook pending separate migration and signature-verification review.
+- `maarifa-welcome-sms` now validates a dedicated `WELCOME_HOOK_SECRET` and checks that the Neon profile exists before sending. Its calling trigger must be redirected only after a successful development test.
+- `auth-send-email` remains on the existing Supabase Auth hook because it does not query the database; moving it is not required for the database cutover.
 
 ## Deployment guardrails
 
