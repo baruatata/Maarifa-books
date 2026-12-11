@@ -1,0 +1,100 @@
+name: Deploy MaarifaBooks Neon Functions (Development only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_development_deploy:
+        description: 'Type DEPLOY-NEON-DEVELOPMENT to deploy only to the Neon development branch'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/migration/neon-development' && inputs.confirm_development_deploy == 'DEPLOY-NEON-DEVELOPMENT'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout migration branch
+        uses: actions/checkout@v4
+        with:
+          ref: migration/neon-development
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install zip and jq
+        run: sudo apt-get update && sudo apt-get install -y zip jq
+      - name: Build and deploy each function to Neon Development
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: purple-sunset-61232634
+          NEON_BRANCH_ID: br-mute-mud-bdzr4gnx
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          EHUB_API_ID: ${{ secrets.EHUB_API_ID }}
+          EHUB_SECRET_KEY: ${{ secrets.EHUB_SECRET_KEY }}
+          EHUB_OTP_SENDER_UUID: ${{ secrets.EHUB_OTP_SENDER_UUID }}
+          SEND_SMS_HOOK_SECRET: ${{ secrets.SEND_SMS_HOOK_SECRET }}
+          OTP_HASH_SECRET: ${{ secrets.OTP_HASH_SECRET }}
+          WELCOME_HOOK_SECRET: ${{ secrets.WELCOME_HOOK_SECRET }}
+          ADMIN_ALERT_PHONE: ${{ secrets.ADMIN_ALERT_PHONE }}
+          MAKE_WEBHOOK_URL: ${{ secrets.MAKE_WEBHOOK_URL }}
+          APP_ORIGIN: https://maarifabooks.vercel.app
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_TEST_TO: ${{ secrets.RESEND_TEST_TO }}
+          RESEND_FROM: ${{ secrets.RESEND_FROM }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$NEON_API_KEY" || { echo 'Missing GitHub Actions secret: NEON_API_KEY'; exit 1; }
+          deploy_function() {
+            local dir="$1" slug="$2" env_json="$3"
+            echo "Building $slug"
+            pushd "$dir" >/dev/null
+            npm install --no-audit --no-fund
+            mkdir -p dist
+            npx esbuild index.mjs --bundle --platform=node --target=node24 --format=esm --banner:js="import{createRequire as ___cr}from'module';import{fileURLToPath as ___f}from'url';import{dirname as ___d}from'path';const require=___cr(import.meta.url);const __filename=___f(import.meta.url);const __dirname=___d(__filename);" --outfile=dist/index.mjs
+            (cd dist && zip -q -j ../function.zip index.mjs)
+            curl --fail-with-body --silent --show-error -X POST \
+              "https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID/branches/$NEON_BRANCH_ID/functions/$slug/deployments" \
+              -H "Authorization: Bearer $NEON_API_KEY" \
+              -F "zip=@function.zip;type=application/zip" \
+              -F "runtime=nodejs24" \
+              -F "environment=$env_json"
+            popd >/dev/null
+          }
+          common=$(jq -cn --arg su "$SUPABASE_URL" --arg sa "$SUPABASE_ANON_KEY" --arg ea "$EHUB_API_ID" --arg es "$EHUB_SECRET_KEY" --arg eu "$EHUB_OTP_SENDER_UUID" --arg ao "$APP_ORIGIN" '{SUPABASE_URL:$su,SUPABASE_ANON_KEY:$sa,EHUB_API_ID:$ea,EHUB_SECRET_KEY:$es,EHUB_OTP_SENDER_UUID:$eu,APP_ORIGIN:$ao}')
+          env=$(jq -cn --argjson c "$common" --arg h "$MAKE_WEBHOOK_URL" '$c + {MAKE_WEBHOOK_URL:$h}')
+          deploy_function neon-functions/notify-seller-application notifysellerapp "$env"
+          env=$(jq -cn --argjson c "$common" --arg h "$MAKE_WEBHOOK_URL" --arg sk "$SUPABASE_SERVICE_ROLE_KEY" '$c + {MAKE_WEBHOOK_URL:$h,SUPABASE_SERVICE_ROLE_KEY:$sk}')
+          deploy_function neon-functions/notify-seller-approval notifysellerapproval "$env"
+          env=$(jq -cn --argjson c "$common" --arg p "$ADMIN_ALERT_PHONE" '$c + {ADMIN_ALERT_PHONE:$p}')
+          deploy_function neon-functions/notify-admin-complaint notifyadmincomplaint "$env"
+          deploy_function neon-functions/notify-customer-coupon notifycustomercoupon "$common"
+          deploy_function neon-functions/notify-coupon-request notifycouponreq "$common"
+          deploy_function neon-functions/notify-customer-ticket-response ticketresponsesms "$common"
+          deploy_function neon-functions/admin-send-seller-sms adminsellersms "$common"
+          env=$(jq -cn --argjson c "$common" --arg s "$SEND_SMS_HOOK_SECRET" '$c + {SEND_SMS_HOOK_SECRET:$s}')
+          deploy_function neon-functions/auth-send-sms authsendsms "$env"
+          env=$(jq -cn --argjson c "$common" --arg s "$OTP_HASH_SECRET" '$c + {OTP_HASH_SECRET:$s}')
+          deploy_function neon-functions/seller-phone-otp sellerphoneotp "$env"
+          env=$(jq -cn --argjson c "$common" --arg s "$WELCOME_HOOK_SECRET" '$c + {WELCOME_HOOK_SECRET:$s}')
+          deploy_function neon-functions/maarifa-welcome-sms maariwelcome "$env"
+          env=$(jq -cn --argjson c "$common" '{SUPABASE_URL:$c.SUPABASE_URL,SUPABASE_ANON_KEY:$c.SUPABASE_ANON_KEY,EHUB_API_ID:$c.EHUB_API_ID,EHUB_SECRET_KEY:$c.EHUB_SECRET_KEY,APP_ORIGIN:$c.APP_ORIGIN}')
+          deploy_function neon-functions/ehub-sender-lookup ehubsenderlookup "$env"
+          env=$(jq -cn --arg su "$SUPABASE_URL" --arg sa "$SUPABASE_ANON_KEY" --arg k "$RESEND_API_KEY" --arg to "$RESEND_TEST_TO" --arg fr "$RESEND_FROM" '{SUPABASE_URL:$su,SUPABASE_ANON_KEY:$sa,RESEND_API_KEY:$k,RESEND_TEST_TO:$to,RESEND_FROM:$fr}')
+          deploy_function neon-functions/resend-test-email resendtestemail "$env"
+      - name: Verify function deployments
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+        run: |
+          set -euo pipefail
+          for slug in notifysellerapp notifysellerapproval notifyadmincomplaint notifycustomercoupon notifycouponreq ticketresponsesms adminsellersms authsendsms sellerphoneotp maariwelcome ehubsenderlookup resendtestemail; do
+            echo "Checking $slug"
+            curl --fail-with-body --silent --show-error \
+              "https://console.neon.tech/api/v2/projects/purple-sunset-61232634/branches/br-mute-mud-bdzr4gnx/functions/$slug" \
+              -H "Authorization: Bearer $NEON_API_KEY" | jq '{slug,status:.current_deployment.status,error:.current_deployment.error}'
+          done
