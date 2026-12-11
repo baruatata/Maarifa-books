@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Ujumbe haukusomeka." }, { status: 400 });
   }
 
-  const message = typeof body.message === "string" ? body.message.trim().slice(0, 5000) : "";
+  const message = typeof body.message === "string" ? body.message.trim().slice(0, 4900) : "";
   if (message.length < 3) {
     return NextResponse.json({ error: "Andika ujumbe wenye maelezo zaidi." }, { status: 400 });
   }
