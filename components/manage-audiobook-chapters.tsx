@@ -47,7 +47,7 @@ export default function ManageAudiobookChapters({bookId,initialChapters,price}:{
     const data=new FormData(form);const nextTitle=String(data.get("title")||"").trim();
     const nextPreview=data.get("is_preview")==="on";
     const selected=(data.get("audio") instanceof File&&(data.get("audio") as File).size>0)?data.get("audio") as File:null;
-    setBusy(true);setMessage("");let uploaded:{supabase:ReturnType<typeof createBrowserClient>;path:string}|null=null;
+    setBusy(true);setMessage("");let uploaded:{path:string}|null=null;
     try{
       if(selected)uploaded=await uploadAudio(selected);
       const result=await updateAudiobookChapter(bookId,chapter.id,nextTitle,uploaded?.path||null,nextPreview);
@@ -55,7 +55,7 @@ export default function ManageAudiobookChapters({bookId,initialChapters,price}:{
       setChapters(current=>current.map((c,i)=>i===index?{...c,title:nextTitle,is_preview:nextPreview,audio_path:uploaded?.path||c.audio_path}:c));
       setMessage(en ? "Chapter changes saved. The audiobook has been returned to the administrator for review." : "Mabadiliko ya sura yamehifadhiwa. Audiobook imerudishwa kwa Admin kwa ukaguzi.");
     }catch(error){
-      if(uploaded)await uploaded.supabase.storage.from("book-files").remove([uploaded.path]);
+      if(uploaded)await removeNeonObjectsClient([uploaded.path]);
       setMessage(error instanceof Error?error.message:(en ? "Could not save the chapter." : "Imeshindikana kuhifadhi sura."));
     }finally{setBusy(false);}
   }
