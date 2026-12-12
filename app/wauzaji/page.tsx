@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { LanguageText } from "@/components/language-provider";
+import { invokeNeonFunction } from "@/lib/neon-functions";
 
 async function applyAsSeller(formData: FormData) {
   "use server";
@@ -21,10 +22,11 @@ async function applyAsSeller(formData: FormData) {
   const { error } = await supabase.from("seller_applications").insert({ user_id: user.id, store_name, phone_number, bio, status: "pending", terms_accepted_at: new Date().toISOString(), terms_version: "seller-v1" });
   if (error) redirect("/wauzaji?error=" + encodeURIComponent(error.message));
 
-  // Send the application-received SMS automatically; the application remains saved if the SMS provider is temporarily unavailable.
-  const { data: smsResult, error: smsError } = await supabase.functions.invoke("notify-seller-application", { body: {} });
+  // Neon Development notification is guarded by NEON_FUNCTIONS_SMS_ENABLED.
+  // The application is saved even when SMS delivery is disabled or unavailable.
+  const { data: smsResult, error: smsError } = await invokeNeonFunction(supabase, "notifySellerApplication", {});
   if (smsError || !smsResult?.success) {
-    console.error("Seller application saved, but confirmation SMS failed:", smsResult?.error || smsError?.message || "Unknown error");
+    console.error("Seller application saved, but confirmation SMS was not sent:", smsResult?.error || smsError?.message || "SMS disabled or unavailable");
   }
 
   if (emailMarketing) {
