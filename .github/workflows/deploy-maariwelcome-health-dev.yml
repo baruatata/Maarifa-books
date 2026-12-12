@@ -1,19 +1,18 @@
 name: Deploy maariwelcome Health Check (Neon Development only)
 
 on:
-  workflow_dispatch:
-    inputs:
-      confirm_development_deploy:
-        description: 'Type DEPLOY-MAARIWELCOME-ONLY to deploy only this function to Neon Development'
-        required: true
-        type: string
+  push:
+    branches:
+      - migration/neon-development
+    paths:
+      - '.github/trigger-maariwelcome-health-dev'
 
 permissions:
   contents: read
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/migration/neon-development' && inputs.confirm_development_deploy == 'DEPLOY-MAARIWELCOME-ONLY'
+    if: github.ref == 'refs/heads/migration/neon-development'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
