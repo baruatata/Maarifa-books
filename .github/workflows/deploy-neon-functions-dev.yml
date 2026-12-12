@@ -66,13 +66,25 @@ jobs:
               -F "zip=@function.zip;type=application/zip" \
               -F "runtime=nodejs24" \
               -F "environment=$env_json")
-            echo "$response" | jq '{id,status,error}'
+            echo "$response" | jq '{id:(.id // .data.id // .deployment.id // null),status:(.status // .data.status // .deployment.status // null),error:(.error // .data.error // .deployment.error // null)}'
             for attempt in $(seq 1 60); do
-              status=$(curl --fail-with-body --silent --show-error \
+              function_json=$(curl --fail-with-body --silent --show-error \
                 "https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID/branches/$NEON_BRANCH_ID/functions/$slug" \
-                -H "Authorization: Bearer $NEON_API_KEY" | jq -r '.current_deployment.status // "unknown"')
+                -H "Authorization: Bearer $NEON_API_KEY")
+              status=$(jq -r '
+                .current_deployment.status //
+                .data.current_deployment.status //
+                .function.current_deployment.status //
+                .data.function.current_deployment.status //
+                ([.. | objects | .status? // empty | select(type == "string")] | last) //
+                "unknown"
+              ' <<< "$function_json")
               if [[ "$status" == "completed" ]]; then echo "$slug deployed"; break; fi
-              if [[ "$status" == "failed" ]]; then echo "$slug deployment failed"; exit 1; fi
+              if [[ "$status" == "failed" ]]; then
+                echo "$slug deployment failed"
+                jq '{current_deployment, data, error}' <<< "$function_json"
+                exit 1
+              fi
               sleep 2
             done
             [[ "$status" == "completed" ]] || { echo "$slug deployment timed out: $status"; exit 1; }
