@@ -5,6 +5,7 @@ type NeonFunctionName =
   | "notifyCustomerCoupon"
   | "notifyCouponRequest"
   | "notifySellerApproval"
+  | "notifySellerApplication"
   | "notifyCustomerTicketResponse";
 
 type FunctionResult = {
@@ -19,6 +20,7 @@ const functionUrls: Record<NeonFunctionName, string | undefined> = {
   notifyCustomerCoupon: process.env.NEON_FUNCTION_NOTIFY_CUSTOMER_COUPON_URL,
   notifyCouponRequest: process.env.NEON_FUNCTION_NOTIFY_COUPON_REQUEST_URL,
   notifySellerApproval: process.env.NEON_FUNCTION_NOTIFY_SELLER_APPROVAL_URL,
+  notifySellerApplication: process.env.NEON_FUNCTION_NOTIFY_SELLER_APPLICATION_URL,
   notifyCustomerTicketResponse: process.env.NEON_FUNCTION_NOTIFY_CUSTOMER_TICKET_RESPONSE_URL,
 };
 
