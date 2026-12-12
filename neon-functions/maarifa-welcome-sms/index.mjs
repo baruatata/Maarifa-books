@@ -37,6 +37,21 @@ async function sendSms(to, message) {
 }
 export default {
   async fetch(request) {
+    // Safe GET health check: verifies the configured database connection and
+    // required tables without authenticating a user, writing rows, or sending SMS.
+    if (request.method === "GET") {
+      try {
+        const check = await pool.query(`
+          SELECT
+            to_regclass('public.profiles') IS NOT NULL AS profiles_ready,
+            to_regclass('public.welcome_sms_deliveries') IS NOT NULL AS deliveries_ready
+        `);
+        const ready = check.rows[0]?.profiles_ready === true && check.rows[0]?.deliveries_ready === true;
+        return json({ ok: ready, service: "maariwelcome", database: ready ? "connected" : "schema_not_ready" }, ready ? 200 : 503);
+      } catch {
+        return json({ ok: false, service: "maariwelcome", database: "unavailable" }, 503);
+      }
+    }
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
     let userId = "";
     let reserved = false;
