@@ -51,7 +51,7 @@ export async function updateCustomerTicket(formData: FormData) {
       ? `MaarifaBooks: Kuna jibu jipya kwenye ombi ${ticket.reference_code}: ${body}`
       : `MaarifaBooks: Hali ya ombi ${ticket.reference_code} imebadilika: ${statusMessages[status]}.`;
     const { data: smsResult, error: smsInvokeError } = await invokeNeonFunction(supabase, "notifyCustomerTicketResponse", {
-      body: { ticket_id: ticketId, message },
+      ticket_id: ticketId, message,
     });
     if (smsInvokeError || smsResult?.error) {
       console.error("Customer ticket SMS failed:", smsInvokeError?.message ?? smsResult?.error);
