@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { invokeNeonFunction } from "@/lib/neon-functions";
 
 export async function submitManualPayment(bookId: string, formData: FormData) {
   const supabase = await createClient();
@@ -103,7 +104,7 @@ export async function requestBookCoupon(bookId: string, formData: FormData) {
     ));
   }
 
-  const { data: smsResult, error: smsError } = await supabase.functions.invoke("notify-coupon-request", {
+  const { data: smsResult, error: smsError } = await invokeNeonFunction(supabase, "notifyCouponRequest", {
     body: { request_id: requestId },
   });
   const smsStatus = !smsError && smsResult?.success ? "sent" : "pending";
