@@ -67,3 +67,33 @@ export async function getApprovedAudioChapters(bookId: string): Promise<Approved
   `;
   return rows as ApprovedAudioChapter[];
 }
+
+export type BookStoragePaths = {
+  id: string;
+  seller_id: string;
+  status: string;
+  file_path: string | null;
+  preview_path: string | null;
+  cover_path: string | null;
+};
+
+export async function getBookStoragePathsForSeller(bookId: string, sellerId: string): Promise<BookStoragePaths | null> {
+  const sql = getCatalogClient();
+  const rows = await sql`
+    SELECT id, seller_id, status, file_path, preview_path, cover_path
+    FROM catalog.book_storage_paths
+    WHERE id = ${bookId} AND seller_id = ${sellerId}
+    LIMIT 1
+  `;
+  return (rows[0] as BookStoragePaths | undefined) ?? null;
+}
+
+export async function getAdminBookStoragePaths(): Promise<BookStoragePaths[]> {
+  const sql = getCatalogClient();
+  const rows = await sql`
+    SELECT id, seller_id, status, file_path, preview_path, cover_path
+    FROM catalog.book_storage_paths
+    ORDER BY id
+  `;
+  return rows as BookStoragePaths[];
+}
