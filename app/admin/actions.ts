@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { removeNeonObjects } from "@/lib/neon-storage";
+import { getBookStoragePathsForSeller, getAdminBookStoragePaths } from "@/lib/neon-catalog";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 
 async function requireAdmin() {
@@ -264,9 +265,10 @@ export async function reviewBook(formData: FormData) {
   if (!bookId || !["approved", "rejected"].includes(decision)) redirect("/admin?error=Taarifa+za+kitabu+si+sahihi");
 
   const { data: book, error: bookLookupError } = await supabase.from("books")
-    .select("id,file_path,preview_path,cover_path,price_tzs,status").eq("id", bookId).eq("status", "pending").single();
+    .select("id,seller_id,price_tzs,status").eq("id", bookId).eq("status", "pending").single();
   if (bookLookupError || !book) redirect("/admin?error=Kitabu+hakijapatikana");
-  if (decision === "approved" && (!book.file_path || !book.cover_path || (book.price_tzs > 0 && !book.preview_path))) {
+  const bookPaths = await getBookStoragePathsForSeller(bookId, book.seller_id);
+  if (decision === "approved" && (!bookPaths?.file_path || !bookPaths?.cover_path || (book.price_tzs > 0 && !bookPaths?.preview_path))) {
     redirect("/admin?error=Kitabu+cha+kulipia+kinahitaji+faili+kamili%2C+sampuli+ya+bure+na+jalada");
   }
 
@@ -287,8 +289,9 @@ export async function removeBookFromLibrary(formData: FormData) {
   const { supabase } = await requireAdmin();
   const bookId = String(formData.get("book_id") ?? "");
   if (!bookId) redirect("/admin?error=Kitabu+hakijachaguliwa");
-  const { data: book, error: lookupError } = await supabase.from("books").select("id,file_path,preview_path,cover_path").eq("id", bookId).maybeSingle();
+  const { data: book, error: lookupError } = await supabase.from("books").select("id,seller_id").eq("id", bookId).maybeSingle();
   if (lookupError || !book) redirect("/admin?error=Kitabu+hakijapatikana");
+  const bookPaths = await getBookStoragePathsForSeller(bookId, book.seller_id);
   const { count, error: salesError } = await supabase.from("order_items").select("id", { count: "exact", head: true }).eq("book_id", bookId);
   if (salesError) redirect("/admin?error=Imeshindikana+kukagua+historia+ya+kitabu");
   if ((count ?? 0) > 0) {
@@ -299,7 +302,7 @@ export async function removeBookFromLibrary(formData: FormData) {
   }
   const { error } = await supabase.from("books").delete().eq("id", bookId);
   if (error) redirect("/admin?error=" + encodeURIComponent(error.message));
-  const paths = [book.file_path, book.preview_path, book.cover_path].filter(Boolean) as string[];
+  const paths = [bookPaths?.file_path, bookPaths?.preview_path, bookPaths?.cover_path].filter(Boolean) as string[];
   if (paths.length) await removeNeonObjects(paths);
   revalidatePath("/admin"); revalidatePath("/");
   redirect("/admin?success=Kitabu+kimefutwa+kabisa");
