@@ -56,7 +56,7 @@ export async function createCustomerTicket(formData: FormData) {
 
   // SMS delivery must never hold the complaint submission open indefinitely.
   const adminNotice = invokeNeonFunction(supabase, "notifyAdminComplaint", {
-    body: { ticket_id: ticket.id },
+    ticket_id: ticket.id,
   }).then(({ error }) => {
     if (error) console.error("Admin complaint SMS notification failed:", error.message);
   }).catch((error) => {
