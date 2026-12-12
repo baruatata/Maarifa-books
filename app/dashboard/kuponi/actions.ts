@@ -70,7 +70,7 @@ export async function createBookAccessCoupon(_previous: CouponActionState, formD
   }
 
   const { data: smsResult, error: smsError } = await invokeNeonFunction(supabase, "notifyCustomerCoupon", {
-    body: { request_id: request.id, code },
+    request_id: request.id, code,
   });
   if (!smsError && smsResult?.success) {
     smsMessage = "SMS ya coupon imetumwa kwa mteja.";
