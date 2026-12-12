@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { removeNeonObjects } from "@/lib/neon-storage";
-import { getBookStoragePathsForSeller, getAdminBookStoragePaths } from "@/lib/neon-catalog";
+import { getBookStoragePathsForSeller } from "@/lib/neon-catalog";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 
 async function requireAdmin() {
