@@ -79,9 +79,40 @@ export async function GET(request: NextRequest) {
     if (error) console.error("Neon profile sync failed after Supabase auth callback", error.message);
   };
 
+  const sendWelcomeSms = async () => {
+    const [{ data: { user } }, { data: { session } }] = await Promise.all([
+      supabase.auth.getUser(),
+      supabase.auth.getSession(),
+    ]);
+    if (!user || !session || user.user_metadata?.sms_welcome_consent !== true) return;
+    if (!user.email_confirmed_at && !user.phone_confirmed_at) return;
+    const endpoint = process.env.NEON_FUNCTION_MAARIFA_WELCOME_SMS_URL;
+    const hookSecret = process.env.WELCOME_HOOK_SECRET;
+    const phone = user.phone ?? user.user_metadata?.phone;
+    if (!endpoint || !hookSecret || typeof phone !== "string" || !phone.trim()) {
+      console.error("Welcome SMS skipped: server configuration or verified phone is missing.");
+      return;
+    }
+    try {
+      const result = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-welcome-hook-secret": hookSecret },
+        body: JSON.stringify({ user_id: user.id, phone }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!result.ok) {
+        const payload = await result.json().catch(() => null);
+        console.error("Welcome SMS request failed:", payload?.error || result.status);
+      }
+    } catch (error) {
+      console.error("Welcome SMS request failed:", error instanceof Error ? error.message : "unknown error");
+    }
+  };
+
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) { await syncNeonProfile(); return response; }
+    if (!error) { await syncNeonProfile(); await sendWelcomeSms(); return response; }
   } else if (
     tokenHash &&
     (otpType === "recovery" ||
@@ -97,7 +128,7 @@ export async function GET(request: NextRequest) {
     });
     // Return the same redirect response so its Set-Cookie headers reach
     // the browser together with the redirect to the password reset page.
-    if (!error) { await syncNeonProfile(); return response; }
+    if (!error) { await syncNeonProfile(); await sendWelcomeSms(); return response; }
   }
 
   return NextResponse.redirect(
