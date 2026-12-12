@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { LanguageText } from "@/components/language-provider";
 import { createNeonDownloadUrl } from "@/lib/neon-storage";
+import { getApprovedBookById } from "@/lib/neon-catalog";
 
 export default async function FreeBooksPage() {
   const supabase = await createClient();
@@ -22,11 +23,12 @@ export default async function FreeBooksPage() {
     redirect("/dashboard/vitabu");
   }
   const { data: books } = await supabase.from("books")
-    .select("id,title,author_name,format,cover_path")
+    .select("id,title,author_name,format")
     .eq("status", "approved").order("created_at", { ascending: false });
   const covers = new Map(await Promise.all((books ?? []).map(async book => {
-    if (!book.cover_path) return [book.id, null] as const;
-    const url = await createNeonDownloadUrl(book.cover_path, 300);
+    const storage = await getApprovedBookById(book.id);
+    if (!storage?.cover_path) return [book.id, null] as const;
+    const url = await createNeonDownloadUrl(storage.cover_path, 300);
     return [book.id, url] as const;
   })));
   return <main className="page purchased-library">
