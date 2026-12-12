@@ -44,9 +44,9 @@ export default {
       const input = await request.json();
       userId = String(input.user_id ?? "");
       const phone = normalizePhone(input.phone);
-      const token = (request.headers.get("authorization") ?? "").replace(/^Bearer\\s+/i, "");
+      const token = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
       if (!/^[0-9a-f-]{36}$/i.test(userId) || !token) return json({ error: "Unauthorized" }, 401);
-      const authResponse = await fetch(process.env.SUPABASE_URL.replace(/\\/$/, "") + "/auth/v1/user", {
+      const authResponse = await fetch(process.env.SUPABASE_URL.replace(/\/$/, "") + "/auth/v1/user", {
         headers: { apikey: process.env.SUPABASE_ANON_KEY, Authorization: "Bearer " + token },
         signal: AbortSignal.timeout(8000),
       });
