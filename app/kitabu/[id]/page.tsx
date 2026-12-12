@@ -101,7 +101,7 @@ export default async function BookDetailsPage({ params, searchParams }: { params
     <Link href="/" className="book-detail-back"><LanguageText sw="← Rudi kwenye vitabu" en="← Back to books"/></Link>
     <section className="book-detail-layout">
       <div className="book-detail-cover">
-        {coverUrl ? <Image unoptimized src={coverUrl} alt={"Jalada la " + book.title} width={600} height={900} sizes="(max-width: 800px) 90vw, 420px" priority /> : <div className="book-cover-fallback"><strong>{book.title}</strong><small>{book.author_name || <LanguageText sw="Mwandishi" en="Author"/>}</small></div>}
+        {coverUrl ? <Image src={coverUrl} alt={"Jalada la " + book.title} width={600} height={900} sizes="(max-width: 800px) 90vw, 420px" priority /> : <div className="book-cover-fallback"><strong>{book.title}</strong><small>{book.author_name || <LanguageText sw="Mwandishi" en="Author"/>}</small></div>}
       </div>
       <div className="book-detail-info">
         <p className="eyebrow"><LanguageText sw="TAARIFA ZA KITABU" en="BOOK DETAILS"/></p>
