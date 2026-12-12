@@ -5,10 +5,11 @@ import { reviewBook, reviewSeller, removeBookFromLibrary, promoteMaarifabooksAdm
 import { signOut } from "@/app/auth/actions";
 import { LanguageText } from "@/components/language-provider";
 import { createNeonDownloadUrl } from "@/lib/neon-storage";
+import { getAdminBookStoragePaths } from "@/lib/neon-catalog";
 
 type MemberProfile = { id: string; full_name: string | null; email: string | null; phone: string | null; role: string; created_at: string };
 type SellerApplication = { id: string; user_id: string; store_name: string; bio: string | null; phone_number: string; status: string; created_at: string };
-type Book = { id: string; seller_id: string; title: string; author_name: string | null; description: string | null; format: string; language: string; price_tzs: number; status: string; created_at: string; file_path: string | null; cover_path: string | null };
+type Book = { id: string; seller_id: string; title: string; author_name: string | null; description: string | null; format: string; language: string; price_tzs: number; status: string; created_at: string };
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ error?: string; success?: string; tab?: string }> }) {
   const params = await searchParams;
@@ -21,8 +22,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   const [{ data: applications }, { data: books }, { data: allBooks }, { count: sellerCount }, { count: bookCount }, { count: memberCount }, { data: members }, { data: allCouponRequests }, { data: redeemedCodes }, { data: paidOrders }, { data: confirmedPayments }] = await Promise.all([
     supabase.from("seller_applications").select("id,user_id,store_name,bio,phone_number,status,created_at").order("created_at", { ascending: true }),
-    supabase.from("books").select("id,seller_id,title,author_name,description,format,language,price_tzs,status,created_at,file_path,cover_path").eq("status", "pending").order("created_at", { ascending: true }),
-    supabase.from("books").select("id,seller_id,title,author_name,description,format,language,price_tzs,status,created_at,file_path,cover_path").order("created_at", { ascending: false }),
+    supabase.from("books").select("id,seller_id,title,author_name,description,format,language,price_tzs,status,created_at").eq("status", "pending").order("created_at", { ascending: true }),
+    supabase.from("books").select("id,seller_id,title,author_name,description,format,language,price_tzs,status,created_at").order("created_at", { ascending: false }),
     supabase.from("seller_applications").select("*", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("books").select("*", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("profiles").select("*", { count: "exact", head: true }).neq("role", "buyer"),
@@ -87,12 +88,15 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   }
   const buyerRows = [...buyerMap.entries()].map(([id, buyer]) => ({ id, ...buyer })).sort((a, b) => b.lastPurchase.localeCompare(a.lastPurchase));
   const money = (amount: number) => new Intl.NumberFormat("sw-TZ").format(amount);
+  const storageRows = await getAdminBookStoragePaths();
+  const storageById = new Map(storageRows.map(row => [row.id, row]));
   const bookLinks = new Map(await Promise.all(libraryRows.map(async book => {
+    const paths = storageById.get(book.id);
     const [fileUrl, coverUrl] = await Promise.all([
-      book.file_path ? createNeonDownloadUrl(book.file_path, 86400) : Promise.resolve(null),
-      book.cover_path ? createNeonDownloadUrl(book.cover_path, 86400) : Promise.resolve(null),
+      paths?.file_path ? createNeonDownloadUrl(paths.file_path, 86400) : Promise.resolve(null),
+      paths?.cover_path ? createNeonDownloadUrl(paths.cover_path, 86400) : Promise.resolve(null),
     ]);
-    return [book.id, {fileUrl, coverUrl}] as const;
+    return [book.id, {fileUrl, coverUrl, hasFile: Boolean(paths?.file_path)}] as const;
   })));
 
   return <main className="admin-console">
@@ -166,7 +170,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           {tab === "books" && <section className="admin-panel" id="book-review">
             <div className="admin-panel-heading"><div><span className="admin-gold-kicker">UKAGUZI WA MAUDHUI</span><h2>Vitabu vinavyosubiri</h2></div><span className="admin-count">{bookRows.length} vinasubiri</span></div>
             {bookRows.length === 0 ? <div className="admin-empty">Hakuna kitabu kinachosubiri ukaguzi kwa sasa.</div> : <div className="admin-review-list">{bookRows.map(book => { const profile = profileMap.get(book.seller_id); return <article className="admin-review-card" key={book.id}>
-              <div className="admin-review-top"><div><h3>{book.title}</h3><p>{book.author_name || "Mwandishi hajatajwa"} · {book.format.toUpperCase()} · {book.language.toUpperCase()}</p><p>Muuzaji: {profile?.full_name || profile?.email || book.seller_id}</p><p className="price">{book.price_tzs > 0 ? "TSh " + money(book.price_tzs) : "BURE"}</p>{book.description && <p className="admin-description">{book.description}</p>}<div className="admin-file-links">{bookLinks.get(book.id)?.coverUrl && <a href={bookLinks.get(book.id)?.coverUrl ?? "#"} target="_blank" rel="noreferrer">Fungua jalada</a>}{bookLinks.get(book.id)?.fileUrl && <a href={bookLinks.get(book.id)?.fileUrl ?? "#"} target="_blank" rel="noreferrer">Kagua faili la kitabu</a>}{!book.file_path && <span>Faili halijapakiwa</span>}</div><small>Ametuma: {new Date(book.created_at).toLocaleDateString("sw-TZ")}</small></div><span className="admin-pending">Inasubiri</span></div>
+              <div className="admin-review-top"><div><h3>{book.title}</h3><p>{book.author_name || "Mwandishi hajatajwa"} · {book.format.toUpperCase()} · {book.language.toUpperCase()}</p><p>Muuzaji: {profile?.full_name || profile?.email || book.seller_id}</p><p className="price">{book.price_tzs > 0 ? "TSh " + money(book.price_tzs) : "BURE"}</p>{book.description && <p className="admin-description">{book.description}</p>}<div className="admin-file-links">{bookLinks.get(book.id)?.coverUrl && <a href={bookLinks.get(book.id)?.coverUrl ?? "#"} target="_blank" rel="noreferrer">Fungua jalada</a>}{bookLinks.get(book.id)?.fileUrl && <a href={bookLinks.get(book.id)?.fileUrl ?? "#"} target="_blank" rel="noreferrer">Kagua faili la kitabu</a>}{!bookLinks.get(book.id)?.hasFile && <span>Faili halijapakiwa</span>}</div><small>Ametuma: {new Date(book.created_at).toLocaleDateString("sw-TZ")}</small></div><span className="admin-pending">Inasubiri</span></div>
               <form action={reviewBook} className="admin-review-form"><input type="hidden" name="book_id" value={book.id}/><input name="rejection_note" placeholder="Sababu ya kukataa (hiari)" aria-label="Sababu ya kukataa"/><button className="btn" name="decision" value="approved">Idhinisha kitabu</button><button className="btn btn-danger" name="decision" value="rejected">Kataa</button></form>
             </article>; })}</div>}
           </section>}
