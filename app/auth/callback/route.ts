@@ -87,16 +87,15 @@ export async function GET(request: NextRequest) {
     if (!user || !session || user.user_metadata?.sms_welcome_consent !== true) return;
     if (!user.email_confirmed_at && !user.phone_confirmed_at) return;
     const endpoint = process.env.NEON_FUNCTION_MAARIFA_WELCOME_SMS_URL;
-    const hookSecret = process.env.WELCOME_HOOK_SECRET;
     const phone = user.phone ?? user.user_metadata?.phone;
-    if (!endpoint || !hookSecret || typeof phone !== "string" || !phone.trim()) {
+    if (!endpoint || typeof phone !== "string" || !phone.trim()) {
       console.error("Welcome SMS skipped: server configuration or verified phone is missing.");
       return;
     }
     try {
       const result = await fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-welcome-hook-secret": hookSecret },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({ user_id: user.id, phone }),
         cache: "no-store",
         signal: AbortSignal.timeout(10000),
