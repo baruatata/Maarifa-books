@@ -242,7 +242,7 @@ export async function reviewSeller(formData: FormData) {
     if (notificationError) redirect("/admin?error=" + encodeURIComponent("Muuzaji ameidhinishwa lakini taarifa ya Dashboard haikutumwa: " + notificationError.message));
 
     const { data: smsResult, error: smsError } = await invokeNeonFunction(supabase, "notifySellerApproval", {
-      body: { user_id: userId },
+      user_id: userId,
     });
     if (smsError || !smsResult?.success) {
       const reason = smsResult?.error || smsError?.message || "Sababu haijajulikana";
