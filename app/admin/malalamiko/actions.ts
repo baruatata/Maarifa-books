@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { invokeNeonFunction } from "@/lib/neon-functions";
 
 async function requireAdmin() {
   const supabase = await createClient();
@@ -49,7 +50,7 @@ export async function updateCustomerTicket(formData: FormData) {
     const message = body
       ? `MaarifaBooks: Kuna jibu jipya kwenye ombi ${ticket.reference_code}: ${body}`
       : `MaarifaBooks: Hali ya ombi ${ticket.reference_code} imebadilika: ${statusMessages[status]}.`;
-    const { data: smsResult, error: smsInvokeError } = await supabase.functions.invoke("notify-customer-ticket-response", {
+    const { data: smsResult, error: smsInvokeError } = await invokeNeonFunction(supabase, "notifyCustomerTicketResponse", {
       body: { ticket_id: ticketId, message },
     });
     if (smsInvokeError || smsResult?.error) {
