@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { sendEhubSms } from "@/lib/ehub-sms";
 import { invokeNeonFunction } from "@/lib/neon-functions";
 
 async function requireBuyer() {
@@ -68,17 +67,17 @@ export async function createCustomerTicket(formData: FormData) {
   ]);
 
   if (smsConsent) {
-    const { data: profile } = await supabase.from("profiles").select("phone").eq("id", user.id).single();
-    const customerNotice = sendEhubSms(
-      profile?.phone,
-      `MaarifaBooks: Ombi lako ${ticket.reference_code} limepokelewa. Fuatilia maendeleo kupitia Jihudumie.`,
-    ).catch((error) => {
-      console.error("Customer complaint SMS failed:", error instanceof Error ? error.message : "Unknown error");
+    const customerNotice = invokeNeonFunction(supabase, "notifyCustomerTicketResponse", {
+      ticket_id: ticket.id,
+      notification_type: "receipt",
+    }).then(({ error, data }) => {
+      if (error || data?.error) {
+        console.error("Customer complaint receipt SMS failed:", error?.message ?? data?.error);
+      }
+    }).catch((error) => {
+      console.error("Customer complaint receipt SMS failed:", error instanceof Error ? error.message : "Unknown error");
     });
-    await Promise.race([
-      customerNotice,
-      new Promise<void>((resolve) => setTimeout(resolve, 2500)),
-    ]);
+    await Promise.race([customerNotice,new Promise<void>((resolve) => setTimeout(resolve, 2500))]);
   }
 
   revalidatePath("/dashboard/jihudumie");
