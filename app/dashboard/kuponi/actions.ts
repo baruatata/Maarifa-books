@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { createHash, randomInt } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
+import { invokeNeonFunction } from "@/lib/neon-functions";
 
 export type CouponActionState = { code?: string; error?: string; smsMessage?: string };
 
@@ -68,7 +69,7 @@ export async function createBookAccessCoupon(_previous: CouponActionState, formD
     if (!notificationError) smsMessage = "Taarifa imehifadhiwa kwenye kengele ya mteja.";
   }
 
-  const { data: smsResult, error: smsError } = await supabase.functions.invoke("notify-customer-coupon", {
+  const { data: smsResult, error: smsError } = await invokeNeonFunction(supabase, "notifyCustomerCoupon", {
     body: { request_id: request.id, code },
   });
   if (!smsError && smsResult?.success) {
