@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { invokeNeonFunction } from "@/lib/neon-functions";
 import { removeNeonObjects } from "@/lib/neon-storage";
 import { getBookStoragePathsForSeller } from "@/lib/neon-catalog";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
@@ -240,7 +241,7 @@ export async function reviewSeller(formData: FormData) {
     });
     if (notificationError) redirect("/admin?error=" + encodeURIComponent("Muuzaji ameidhinishwa lakini taarifa ya Dashboard haikutumwa: " + notificationError.message));
 
-    const { data: smsResult, error: smsError } = await supabase.functions.invoke("notify-seller-approval", {
+    const { data: smsResult, error: smsError } = await invokeNeonFunction(supabase, "notifySellerApproval", {
       body: { user_id: userId },
     });
     if (smsError || !smsResult?.success) {
