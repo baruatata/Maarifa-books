@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { invokeNeonSmsClient } from "@/lib/neon-functions-client";
 import { useLanguage } from "@/components/language-provider";
-
-type ApiResult = { success?: boolean; verified?: boolean; phone?: string; message?: string; error?: string };
 
 export function SellerPhoneOtp({ phone, verified }: { phone: string; verified: boolean }) {
   const { en } = useLanguage();
@@ -21,17 +20,12 @@ export function SellerPhoneOtp({ phone, verified }: { phone: string; verified: b
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.access_token) throw new Error((en ? "Your session has expired. Please sign in again." : "Kikao kimeisha. Ingia tena kwenye akaunti yako."));
 
-      const response = await fetch(process.env.NEXT_PUBLIC_SUPABASE_URL + "/functions/v1/seller-phone-otp", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "",
-          Authorization: "Bearer " + session.access_token,
-        },
-        body: JSON.stringify({ action, phone, code }),
-      });
-      const data = await response.json() as ApiResult;
-      if (!response.ok || !data.success) throw new Error(data.error || (en ? "The request failed." : "Ombi halijafanikiwa."));
+      const { data, error } = await invokeNeonSmsClient(
+        supabase,
+        process.env.NEXT_PUBLIC_NEON_FUNCTION_SELLER_PHONE_OTP_URL,
+        { action, phone, code },
+      );
+      if (error || !data?.success) throw new Error(data?.error || error?.message || (en ? "The request failed." : "Ombi halijafanikiwa."));
       if (action === "verify" && data.verified) {
         setIsVerified(true);
         setCode("");
