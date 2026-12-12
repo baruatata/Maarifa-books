@@ -8,6 +8,10 @@ function normalizeTanzanianPhone(value: string) {
 }
 
 export async function sendEhubSms(phone: string | null | undefined, message: string) {
+  if (process.env.EHUB_SMS_ENABLED !== "true") {
+    return { sent: false, reason: "disabled" as const };
+  }
+
   const apiKey = process.env.EHUB_API_KEY;
   const apiSecret = process.env.EHUB_API_SECRET;
   const senderId = process.env.EHUB_SENDER_ID; // eHub expects the approved sender UUID, not its display name.
