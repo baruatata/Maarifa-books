@@ -60,6 +60,7 @@ export function AuthForms({
         <div className="field"><label htmlFor="phone">{en ? "Phone number (required)" : "Namba ya simu (lazima)"}</label><input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required aria-required="true" /></div>
         <div className="field"><label htmlFor="signup-email">{en ? "Email address" : "Barua pepe"}</label><input id="signup-email" name="email" type="email" autoComplete="email" required /></div>
         <PasswordField name="password" label={en ? "Password (at least 8 characters)" : "Nenosiri (angalau herufi 8)"} minLength={8} />
+        <div className="field"><label><input type="checkbox" name="sms_welcome_consent" /> {en ? "I agree to receive one welcome SMS after confirming my account. (Optional)" : "Nakubali kupokea SMS moja ya karibu baada ya kuthibitisha akaunti yangu. (Hiari)"}</label><small className="muted">{en ? "This is optional and does not affect account creation." : "Ridhaa hii ni hiari na haiathiri kufungua akaunti."}</small></div>
         <input type="hidden" name="preferred_language" value={language} />
         <button className="btn" type="submit">{en ? "Create account" : "Fungua akaunti"}</button>
         <p className="muted">{en ? "Marketing consent is optional and will be requested separately." : "Idhini ya matangazo ni hiari na itaombwa kando."}</p>
