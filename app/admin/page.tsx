@@ -25,7 +25,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     supabase.from("books").select("id,seller_id,title,author_name,description,format,language,price_tzs,status,created_at").eq("status", "pending").order("created_at", { ascending: true }),
     supabase.from("books").select("id,seller_id,title,author_name,description,format,language,price_tzs,status,created_at").order("created_at", { ascending: false }),
     supabase.from("seller_applications").select("*", { count: "exact", head: true }).eq("status", "pending"),
-    supabase.from("books").select("*", { count: "exact", head: true }).eq("status", "pending"),
+    supabase.from("books").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("profiles").select("*", { count: "exact", head: true }).neq("role", "buyer"),
     supabase.from("profiles").select("id,full_name,email,phone,role,created_at").neq("role", "buyer").order("created_at", { ascending: false }).limit(500),
     supabase.from("book_coupon_requests").select("id,customer_user_id,customer_name,customer_phone,book_id,created_at,payment_status").order("created_at", { ascending: false }).limit(2000),
