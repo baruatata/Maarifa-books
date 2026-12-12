@@ -105,7 +105,7 @@ export async function requestBookCoupon(bookId: string, formData: FormData) {
   }
 
   const { data: smsResult, error: smsError } = await invokeNeonFunction(supabase, "notifyCouponRequest", {
-    body: { request_id: requestId },
+    request_id: requestId,
   });
   const smsStatus = !smsError && smsResult?.success ? "sent" : "pending";
   redirect("/kitabu/" + bookId + "?requested=1&sms=" + smsStatus);
