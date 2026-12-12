@@ -1,6 +1,6 @@
 # MaarifaBooks Neon Functions — Development only
 
-The source handlers below are staged on the Git branch `migration/neon-development`. They are **not deployed**, not connected to the app, and not configured with credentials.
+The handlers below are maintained on `migration/neon-development`. Eleven functions were successfully deployed to the Neon Development branch `br-mute-mud-bdzr4gnx`. The application now routes its main coupon, complaint-admin, seller-approval, and ticket-response notification calls through a guarded Neon Function client. This is code integration only: runtime calls still require Preview environment configuration and explicit SMS enablement.
 
 ## Neon deployment slug mapping
 
@@ -51,6 +51,24 @@ Handlers that validate Supabase sessions also use:
 - `ehub-sender-lookup` is restricted to admins and queries the eHub sender list. Its current lookup term remains `Youflix`, matching the existing sender configuration.
 - `maarifa-welcome-sms` now validates a dedicated `WELCOME_HOOK_SECRET` and checks that the Neon profile exists before sending. Its calling trigger must be redirected only after a successful development test.
 - `auth-send-email` remains on the existing Supabase Auth hook because it does not query the database; moving it is not required for the database cutover.
+
+## Application integration — Development Preview only
+
+The server-side client in `lib/neon-functions.ts` calls the Neon invocation URLs with the current Supabase Auth access token. Configure these URL variables in the **Vercel Preview environment only**:
+
+| Environment variable | Neon Development function |
+|---|---|
+| `NEON_FUNCTION_NOTIFY_ADMIN_COMPLAINT_URL` | `notifyadmincomplaint` |
+| `NEON_FUNCTION_NOTIFY_CUSTOMER_COUPON_URL` | `notifycustomercoupon` |
+| `NEON_FUNCTION_NOTIFY_COUPON_REQUEST_URL` | `notifycouponreq` |
+| `NEON_FUNCTION_NOTIFY_SELLER_APPROVAL_URL` | `notifysellerapproval` |
+| `NEON_FUNCTION_NOTIFY_CUSTOMER_TICKET_RESPONSE_URL` | `ticketresponsesms` |
+
+Copy each function's exact invocation URL from Neon Development. Do not use a Production branch URL.
+
+**SMS safety switches:** keep `NEON_FUNCTIONS_SMS_ENABLED=false` and `EHUB_SMS_ENABLED=false` (or leave them unset) until a real test is explicitly approved. The app client refuses to call Neon SMS functions unless the first switch is exactly `true`; the legacy direct eHub helper also refuses to send unless the second switch is exactly `true`. No credentials belong in Git.
+
+Current scope: complaint-admin alerts, coupon request notifications, coupon delivery, seller-approval notification, and admin ticket-response notification use Neon Functions. Customer complaint-received SMS still uses the legacy eHub helper and is disabled by default. Seller application acknowledgement and welcome SMS callers are not yet switched. Supabase Auth remains the identity provider and its SMS hook has not been redirected.
 
 ## Build verification
 
