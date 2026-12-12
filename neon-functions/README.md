@@ -63,12 +63,14 @@ The server-side client in `lib/neon-functions.ts` calls the Neon invocation URLs
 | `NEON_FUNCTION_NOTIFY_COUPON_REQUEST_URL` | `notifycouponreq` |
 | `NEON_FUNCTION_NOTIFY_SELLER_APPROVAL_URL` | `notifysellerapproval` |
 | `NEON_FUNCTION_NOTIFY_CUSTOMER_TICKET_RESPONSE_URL` | `ticketresponsesms` |
+| `NEXT_PUBLIC_NEON_FUNCTION_SELLER_PHONE_OTP_URL` | `sellerphoneotp` |
+| `NEXT_PUBLIC_NEON_FUNCTION_ADMIN_SEND_SELLER_SMS_URL` | `adminsellersms` |
 
 Copy each function's exact invocation URL from Neon Development. Do not use a Production branch URL.
 
-**SMS safety switches:** keep `NEON_FUNCTIONS_SMS_ENABLED=false` and `EHUB_SMS_ENABLED=false` (or leave them unset) until a real test is explicitly approved. The app client refuses to call Neon SMS functions unless the first switch is exactly `true`; the legacy direct eHub helper also refuses to send unless the second switch is exactly `true`. No credentials belong in Git.
+**SMS safety switches:** keep `NEON_FUNCTIONS_SMS_ENABLED=false`, `NEXT_PUBLIC_NEON_FUNCTIONS_SMS_ENABLED=false`, and `EHUB_SMS_ENABLED=false` (or leave them unset) until a real test is explicitly approved. The app client refuses to call Neon SMS functions unless the first switch is exactly `true`; the legacy direct eHub helper also refuses to send unless the second switch is exactly `true`. No credentials belong in Git.
 
-Current scope: complaint-admin alerts, coupon request notifications, coupon delivery, seller-approval notification, and admin ticket-response notification use Neon Functions. Customer complaint-received SMS still uses the legacy eHub helper and is disabled by default. Seller application acknowledgement and welcome SMS callers are not yet switched. Supabase Auth remains the identity provider and its SMS hook has not been redirected.
+Current scope: complaint-admin alerts, coupon request notifications, coupon delivery, seller-approval notification, admin ticket-response notification, seller phone OTP, and admin bulk seller SMS use Neon Functions. Customer complaint-received SMS still uses the legacy eHub helper and is disabled by default. Seller application acknowledgement and welcome SMS callers are not yet switched. Supabase Auth remains the identity provider and its SMS hook has not been redirected.
 
 ## Build verification
 
