@@ -44,10 +44,17 @@ export default {
       const input = await request.json();
       userId = String(input.user_id ?? "");
       const phone = normalizePhone(input.phone);
-      const suppliedSecret = request.headers.get("x-welcome-hook-secret") ?? "";
-      const expectedSecret = process.env.WELCOME_HOOK_SECRET;
-      if (!/^[0-9a-f-]{36}$/i.test(userId) || !expectedSecret || !constantTimeEqual(suppliedSecret, expectedSecret)) {
-        return json({ error: "Unauthorized" }, 401);
+      const token = (request.headers.get("authorization") ?? "").replace(/^Bearer\\s+/i, "");
+      if (!/^[0-9a-f-]{36}$/i.test(userId) || !token) return json({ error: "Unauthorized" }, 401);
+      const authResponse = await fetch(process.env.SUPABASE_URL.replace(/\\/$/, "") + "/auth/v1/user", {
+        headers: { apikey: process.env.SUPABASE_ANON_KEY, Authorization: "Bearer " + token },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!authResponse.ok) return json({ error: "Session si sahihi." }, 401);
+      const authUser = await authResponse.json();
+      if (authUser?.id !== userId || authUser?.user_metadata?.sms_welcome_consent !== true ||
+          (!authUser?.email_confirmed_at && !authUser?.phone_confirmed_at)) {
+        return json({ error: "Ridhaa au uthibitisho wa akaunti haujapatikana." }, 403);
       }
       const profile = await pool.query("SELECT id FROM public.profiles WHERE id = $1 LIMIT 1", [userId]);
       if (!profile.rows[0]) return json({ error: "Account profile not found" }, 404);
