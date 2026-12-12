@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { sendEhubSms } from "@/lib/ehub-sms";
+import { invokeNeonFunction } from "@/lib/neon-functions";
 
 async function requireBuyer() {
   const supabase = await createClient();
@@ -54,7 +55,7 @@ export async function createCustomerTicket(formData: FormData) {
   if (messageError) redirect("/dashboard/jihudumie?error=Ombi+limesajiliwa+lakini+ujumbe+haukuhifadhiwa");
 
   // SMS delivery must never hold the complaint submission open indefinitely.
-  const adminNotice = supabase.functions.invoke("notify-admin-complaint", {
+  const adminNotice = invokeNeonFunction(supabase, "notifyAdminComplaint", {
     body: { ticket_id: ticket.id },
   }).then(({ error }) => {
     if (error) console.error("Admin complaint SMS notification failed:", error.message);
