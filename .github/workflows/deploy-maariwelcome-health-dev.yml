@@ -1,0 +1,72 @@
+name: Deploy maariwelcome Health Check (Neon Development only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_development_deploy:
+        description: 'Type DEPLOY-MAARIWELCOME-ONLY to deploy only this function to Neon Development'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/migration/neon-development' && inputs.confirm_development_deploy == 'DEPLOY-MAARIWELCOME-ONLY'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Development branch only
+        uses: actions/checkout@v4
+        with:
+          ref: migration/neon-development
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build maariwelcome function bundle
+        working-directory: neon-functions/maarifa-welcome-sms
+        run: |
+          npm install --no-audit --no-fund --package-lock=false
+          mkdir -p dist
+          npx --yes esbuild index.mjs --bundle --platform=node --target=node24 --format=esm --banner:js="import{createRequire as ___cr}from'module';import{fileURLToPath as ___f}from'url';import{dirname as ___d}from'path';const require=___cr(import.meta.url);const __filename=___f(import.meta.url);const __dirname=___d(__filename);" --outfile=dist/index.mjs
+          node --check dist/index.mjs
+          (cd dist && zip -q -j ../function.zip index.mjs)
+      - name: Deploy only maariwelcome to Neon Development (preserve existing environment)
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: purple-sunset-61232634
+          NEON_BRANCH_ID: br-mute-mud-bdzr4gnx
+        working-directory: neon-functions/maarifa-welcome-sms
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${NEON_API_KEY:-}" ]]; then
+            echo "Missing NEON_API_KEY GitHub Actions secret."
+            exit 1
+          fi
+          response=$(curl --fail-with-body --silent --show-error -X POST \
+            "https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID/branches/$NEON_BRANCH_ID/functions/maariwelcome/deployments" \
+            -H "Authorization: Bearer $NEON_API_KEY" \
+            -F "zip=@function.zip;type=application/zip" \
+            -F "runtime=nodejs24")
+          echo "$response" | jq '{id:(.id // .data.id // .deployment.id // null),status:(.status // .data.status // .deployment.status // null)}'
+          for attempt in $(seq 1 60); do
+            function_json=$(curl --fail-with-body --silent --show-error \
+              "https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID/branches/$NEON_BRANCH_ID/functions/maariwelcome" \
+              -H "Authorization: Bearer $NEON_API_KEY")
+            status=$(jq -r '.current_deployment.status // .data.current_deployment.status // .function.current_deployment.status // .data.function.current_deployment.status // ([.. | objects | .status? // empty | select(type == "string")] | last) // "unknown"' <<< "$function_json")
+            if [[ "$status" == "completed" ]]; then
+              echo "maariwelcome deployment completed on Neon Development."
+              exit 0
+            fi
+            if [[ "$status" == "failed" ]]; then
+              echo "maariwelcome deployment failed."
+              jq '{current_deployment, data, error}' <<< "$function_json"
+              exit 1
+            fi
+            sleep 2
+          done
+          echo "Timed out waiting for maariwelcome deployment: $status"
+          exit 1
