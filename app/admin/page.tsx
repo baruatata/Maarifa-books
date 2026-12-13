@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { reviewBook, reviewSeller, removeBookFromLibrary, promoteMaarifabooksAdmin, createSellerByAdmin } from "@/app/admin/actions";
 import { signOut } from "@/app/auth/actions";
+import { saveMaariwelcomeContact } from "@/app/admin/maariwelcome-test/actions";
 import { LanguageText } from "@/components/language-provider";
 import { createNeonDownloadUrl } from "@/lib/neon-storage";
 import { getAdminBookStoragePaths } from "@/lib/neon-catalog";
@@ -17,8 +18,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/ingia");
-  const { data: me } = await supabase.from("profiles").select("role,full_name").eq("id", user.id).single();
+  const { data: me } = await supabase.from("profiles").select("role,full_name,phone,phone_verified_at").eq("id", user.id).single();
   if (me?.role !== "admin") redirect("/dashboard?error=Huna+ruhusa+ya+admin");
+  const { data: smsConsent } = await supabase.from("marketing_consents").select("consented,withdrawn_at").eq("user_id", user.id).eq("channel", "sms").order("created_at", { ascending: false }).limit(1).maybeSingle();
+  const smsConsentActive = smsConsent?.consented === true && !smsConsent?.withdrawn_at;
 
   const [{ data: applications }, { data: books }, { data: allBooks }, { count: sellerCount }, { count: bookCount }, { count: memberCount }, { data: members }, { data: allCouponRequests }, { data: redeemedCodes }, { data: paidOrders }, { data: confirmedPayments }] = await Promise.all([
     supabase.from("seller_applications").select("id,user_id,store_name,bio,phone_number,status,created_at").order("created_at", { ascending: true }),
@@ -124,6 +127,16 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <div className="admin-toolbar-right"><span className="admin-status-pill">● Akaunti ya Admin</span><form action={signOut}><button className="admin-logout-mobile">Toka</button></form></div>
       </header>
       {params.error && <p className="message">{params.error}</p>}{params.success && <p className="notice">{params.success}</p>}
+      {tab === "overview" && <section className="admin-panel" style={{ marginBottom: 20 }}>
+        <div className="admin-panel-heading"><div><span className="admin-gold-kicker">TAARIFA ZA MSIMAMIZI</span><h2>Namba ya simu ya Admin</h2></div></div>
+        <p className="admin-description">Weka namba yako ya simu na ridhaa ya kupokea SMS za huduma za MaarifaBooks. Kuhifadhi taarifa hakutumi OTP wala SMS.</p>
+        <form action={saveMaariwelcomeContact} className="admin-review-form" style={{ alignItems: "center" }}>
+          <input name="phone" type="tel" required defaultValue={me.phone || ""} placeholder="+255 7XX XXX XXX" autoComplete="tel" aria-label="Namba ya simu ya Admin" />
+          <label style={{ display: "flex", alignItems: "center", gap: 8, flexBasis: "100%" }}><input type="checkbox" name="sms_consent" value="yes" required defaultChecked={smsConsentActive} /> Nakubali kupokea SMS za huduma kwenye namba hii.</label>
+          <button className="btn" type="submit">Hifadhi namba ya Admin</button>
+          <small>{me.phone_verified_at ? "Namba imethibitishwa kwa OTP." : "Hali: Namba bado haijathibitishwa kwa OTP."}</small>
+        </form>
+      </section>}
       {tab === "overview" && <><section className="admin-welcome">
         <div><p className="admin-gold-kicker"><LanguageText sw="KARIBU TENA" en="WELCOME BACK"/></p><h2>{me.full_name || user.email}</h2><p><LanguageText sw="Dhibiti maombi ya wauzaji na pitia vitabu kabla havijaonekana kwenye maktaba ya MaarifaBooks." en="Manage seller applications and review books before they appear in the MaarifaBooks library."/></p></div>
         <div className="admin-welcome-mark">MB</div>
