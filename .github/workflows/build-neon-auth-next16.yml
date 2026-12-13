@@ -1,0 +1,35 @@
+name: Build MaarifaBooks Neon Auth Next 16 Compatibility
+on:
+  push:
+    branches:
+      - migration/neon-auth-next16-compat
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: maarifabooks-neon-auth-next16-build
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_ANON_KEY }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.NEON_STORAGE_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.NEON_STORAGE_SECRET_ACCESS_KEY }}
+      AWS_ENDPOINT_URL_S3: https://br-mute-mud-bdzr4gnx.storage.c-8.us-east-2.aws.neon.tech
+      AWS_REGION: us-east-2
+    steps:
+      - name: Checkout compatibility branch only
+        uses: actions/checkout@v4
+        with:
+          ref: migration/neon-auth-next16-compat
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build Next.js app
+        run: npm run build
