@@ -1,15 +1,22 @@
 import { Pool } from "pg";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
-const allowedOrigin = process.env.APP_ORIGIN ?? "https://maarifabooks.vercel.app";
-const headers = {
-  "Access-Control-Allow-Origin": allowedOrigin,
-  "Access-Control-Allow-Headers": "authorization, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Content-Type": "application/json"
-};
-const json = (body, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers });
+const allowedOrigins = new Set([
+  process.env.APP_ORIGIN ?? "https://maarifabooks.vercel.app",
+  "https://maarifabooks-git-migration-neon-50a570-baruatata-7134s-projects.vercel.app",
+  "https://maarifabooks-htl22de23-baruatata-7134s-projects.vercel.app"
+]);
+function corsHeaders(req) {
+  const origin = req.headers.get("origin") ?? "";
+  return {
+    ...(allowedOrigins.has(origin) ? { "Access-Control-Allow-Origin": origin, "Vary": "Origin" } : {}),
+    "Access-Control-Allow-Headers": "authorization, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Content-Type": "application/json"
+  };
+}
+const json = (req, body, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: corsHeaders(req) });
 
 function normalizePhone(value) {
   const digits = String(value ?? "").replace(/[^0-9]/g, "");
@@ -59,23 +66,23 @@ async function sendSms(phone, message) {
 
 export default {
   async fetch(req) {
-    if (req.method === "OPTIONS") return new Response("ok", { headers });
-    if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+    if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(req) });
+    if (req.method !== "POST") return json(req, { error: "Method not allowed" }, 405);
     try {
       const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-      if (!token) return json({ error: "Tafadhali ingia kwenye akaunti yako tena." }, 401);
+      if (!token) return json(req, { error: "Tafadhali ingia kwenye akaunti yako tena." }, 401);
       const supabaseUrl = process.env.SUPABASE_URL;
       const anonKey = process.env.SUPABASE_ANON_KEY;
       const salt = process.env.OTP_HASH_SECRET;
-      if (!supabaseUrl || !anonKey || !salt) return json({ error: "Mipangilio ya uthibitisho haijakamilika." }, 503);
+      if (!supabaseUrl || !anonKey || !salt) return json(req, { error: "Mipangilio ya uthibitisho haijakamilika." }, 503);
 
       const authResponse = await fetch(supabaseUrl.replace(/\/$/, "") + "/auth/v1/user", {
         headers: { apikey: anonKey, Authorization: "Bearer " + token },
         signal: AbortSignal.timeout(8000)
       });
-      if (!authResponse.ok) return json({ error: "Kikao chako kimeisha. Ingia tena." }, 401);
+      if (!authResponse.ok) return json(req, { error: "Kikao chako kimeisha. Ingia tena." }, 401);
       const user = await authResponse.json();
-      if (!user?.id) return json({ error: "Kikao chako kimeisha. Ingia tena." }, 401);
+      if (!user?.id) return json(req, { error: "Kikao chako kimeisha. Ingia tena." }, 401);
 
       const applicationResult = await pool.query(
         "SELECT id, phone_number, phone_verified_at FROM public.seller_applications WHERE user_id = $1 LIMIT 1",
@@ -85,18 +92,18 @@ export default {
         "SELECT phone, phone_verified_at, role FROM public.profiles WHERE id = $1 LIMIT 1", [user.id]);
       const profile = profileResult.rows[0] ?? null;
       const isAdmin = profile?.role === "admin";
-      if (!application && !isAdmin) return json({ error: "Uthibitisho huu unapatikana kwa akaunti za wauzaji na wasimamizi pekee." }, 403);
-      if (isAdmin && !profile?.phone) return json({ error: "Hifadhi kwanza namba ya simu kwenye Dashboard ya Admin." }, 400);
+      if (!application && !isAdmin) return json(req, { error: "Uthibitisho huu unapatikana kwa akaunti za wauzaji na wasimamizi pekee." }, 403);
+      if (isAdmin && !profile?.phone) return json(req, { error: "Hifadhi kwanza namba ya simu kwenye Dashboard ya Admin." }, 400);
 
       const savedPhone = normalizePhone(isAdmin ? profile.phone : (application.phone_number ?? profile?.phone ?? ""));
       const profilePhone = profile?.phone ? normalizePhone(profile.phone) : null;
       const input = await req.json();
       const phone = normalizePhone(input.phone ?? "");
       if (phone !== savedPhone || (profilePhone && phone !== profilePhone && phone !== savedPhone)) {
-        return json({ error: "Namba hii haiendani na namba iliyosajiliwa kwenye akaunti yako." }, 403);
+        return json(req, { error: "Namba hii haiendani na namba iliyosajiliwa kwenye akaunti yako." }, 403);
       }
       if ((application?.phone_verified_at && !isAdmin) || (profile?.phone_verified_at && profilePhone === phone)) {
-        return json({ success: true, verified: true, phone, message: "Namba hii tayari imethibitishwa." });
+        return json(req, { success: true, verified: true, phone, message: "Namba hii tayari imethibitishwa." });
       }
 
       if (input.action === "send") {
@@ -106,7 +113,7 @@ export default {
            ORDER BY created_at DESC LIMIT 1`, [user.id, phone]);
         const recent = recentResult.rows[0];
         if (recent && Date.now() - new Date(recent.last_sent_at).getTime() < 60_000) {
-          return json({ error: "Subiri sekunde 60 kabla ya kuomba OTP nyingine." }, 429);
+          return json(req, { error: "Subiri sekunde 60 kabla ya kuomba OTP nyingine." }, 429);
         }
         const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, "0");
         const codeHash = await hashOtp(user.id, phone, code, salt);
@@ -124,14 +131,14 @@ export default {
           await pool.query(
             "DELETE FROM public.seller_phone_otps WHERE user_id=$1 AND phone_e164=$2 AND code_hash=$3",
             [user.id, phone, codeHash]);
-          return json({ error: error instanceof Error ? error.message : "SMS haikutumwa." }, 503);
+          return json(req, { error: error instanceof Error ? error.message : "SMS haikutumwa." }, 503);
         }
-        return json({ success: true, message: "OTP imetumwa kwenye namba yako iliyosajiliwa. Itumie ndani ya dakika 5." });
+        return json(req, { success: true, message: "OTP imetumwa kwenye namba yako iliyosajiliwa. Itumie ndani ya dakika 5." });
       }
 
       if (input.action === "verify") {
         const code = String(input.code ?? "").trim();
-        if (!/^\d{6}$/.test(code)) return json({ error: "Ingiza OTP ya tarakimu 6." }, 400);
+        if (!/^\d{6}$/.test(code)) return json(req, { error: "Ingiza OTP ya tarakimu 6." }, 400);
         const client = await pool.connect();
         try {
           await client.query("BEGIN");
@@ -142,17 +149,17 @@ export default {
           const otp = otpResult.rows[0];
           if (!otp || new Date(otp.expires_at).getTime() < Date.now()) {
             await client.query("ROLLBACK");
-            return json({ error: "OTP imeisha muda. Omba nyingine." }, 400);
+            return json(req, { error: "OTP imeisha muda. Omba nyingine." }, 400);
           }
           if (otp.attempts >= 5) {
             await client.query("ROLLBACK");
-            return json({ error: "Umefikia kikomo cha majaribio. Omba OTP mpya." }, 429);
+            return json(req, { error: "Umefikia kikomo cha majaribio. Omba OTP mpya." }, 429);
           }
           const submittedHash = await hashOtp(user.id, phone, code, salt);
           if (!constantTimeEqual(submittedHash, otp.code_hash)) {
             await client.query("UPDATE public.seller_phone_otps SET attempts=attempts+1 WHERE id=$1", [otp.id]);
             await client.query("COMMIT");
-            return json({ error: "OTP si sahihi." }, 400);
+            return json(req, { error: "OTP si sahihi." }, 400);
           }
           const verifiedAt = new Date().toISOString();
           if (!isAdmin && application) {
@@ -168,10 +175,10 @@ export default {
             [verifiedAt, otp.id, user.id]);
           if (!consumed.rowCount) {
             await client.query("ROLLBACK");
-            return json({ error: "OTP hii tayari imetumika. Angalia hali ya namba yako au omba nyingine." }, 409);
+            return json(req, { error: "OTP hii tayari imetumika. Angalia hali ya namba yako au omba nyingine." }, 409);
           }
           await client.query("COMMIT");
-          return json({ success: true, verified: true, phone, message: "Hongera! Namba yako imethibitishwa." });
+          return json(req, { success: true, verified: true, phone, message: "Hongera! Namba yako imethibitishwa." });
         } catch (error) {
           await client.query("ROLLBACK");
           throw error;
@@ -179,9 +186,9 @@ export default {
           client.release();
         }
       }
-      return json({ error: "Ombi halitambuliki." }, 400);
+      return json(req, { error: "Ombi halitambuliki." }, 400);
     } catch (error) {
-      return json({ error: error instanceof Error ? error.message : "Hitilafu imetokea." }, 400);
+      return json(req, { error: error instanceof Error ? error.message : "Hitilafu imetokea." }, 400);
     }
   }
 };
