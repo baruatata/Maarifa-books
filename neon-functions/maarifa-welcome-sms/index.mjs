@@ -9,12 +9,6 @@ function normalizePhone(value) {
   if (!/^255[67]\d{8}$/.test(normalized)) throw new Error("Namba ya simu si sahihi.");
   return normalized;
 }
-function constantTimeEqual(a, b) {
-  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
 async function hmac(secret, payload) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
@@ -37,8 +31,7 @@ async function sendSms(to, message) {
 }
 export default {
   async fetch(request) {
-    // Safe GET health check: verifies the configured database connection and
-    // required tables without authenticating a user, writing rows, or sending SMS.
+    // Safe GET health check: verifies database connection and required tables only.
     if (request.method === "GET") {
       try {
         const check = await pool.query(`
@@ -69,9 +62,17 @@ export default {
       if (authUser?.id !== userId || authUser?.user_metadata?.sms_welcome_consent !== true || !authUser?.phone_confirmed_at || !authUser?.phone) {
         return json({ error: "Ridhaa au uthibitisho wa namba ya simu haujapatikana." }, 403);
       }
-      const phone = normalizePhone(authUser.phone);
+      normalizePhone(authUser.phone);
       const profile = await pool.query("SELECT id FROM public.profiles WHERE id = $1 LIMIT 1", [userId]);
       if (!profile.rows[0]) return json({ error: "Account profile not found" }, 404);
+
+      // Explicit test mode validates auth, consent, phone and profile only.
+      // It performs no database writes and cannot call the SMS provider.
+      if (input.test_mode === true) {
+        return json({ ok: true, test_mode: true, validated: true, sms_sent: false, database_write: false });
+      }
+
+      const phone = normalizePhone(authUser.phone);
       const claim = await pool.query(
         "INSERT INTO public.welcome_sms_deliveries(user_id, phone_number, status) VALUES($1, $2, 'pending') ON CONFLICT(user_id) DO NOTHING RETURNING user_id",
         [userId, phone],
