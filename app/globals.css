@@ -1424,3 +1424,32 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;}
   .admin-content-grid{display:block}
   .admin-panel-heading{align-items:flex-start}
 }
+
+
+/* MaarifaBooks EPUB reading experience */
+.epub-reader{max-width:920px;margin:22px auto 40px;border:1px solid #e6e8ee;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 12px 38px #101d3610}
+.epub-toolbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:13px 18px;background:#101d36;color:#fff}
+.epub-close{flex:0 0 auto;color:#f0d69f;font-size:13px}
+.epub-toolbar-title{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.epub-tools{display:flex;gap:6px}
+.epub-tools button,.epub-navigation button,.epub-toc button{border:1px solid #d9deea;border-radius:8px;background:#fff;color:#172033;padding:9px 12px;font-weight:700;cursor:pointer}
+.epub-tools button{border-color:#53617d;background:#1c2c4b;color:#fff;padding:8px 10px}
+.epub-toc{display:grid;gap:5px;padding:12px 18px;background:#f7f8fb;border-bottom:1px solid #e6e8ee;max-height:260px;overflow:auto}
+.epub-toc button{text-align:left}
+.epub-toc button.active{background:#101d36;color:#fff;border-color:#101d36}
+.epub-progress{height:4px;background:#edf0f5}
+.epub-progress span{display:block;height:100%;background:#c99d43;transition:width .2s ease}
+.epub-content{max-width:720px;min-height:52vh;margin:0 auto;padding:clamp(24px,6vw,64px) clamp(20px,6vw,55px);font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.85;color:#252b36;overflow-wrap:anywhere}
+.epub-content h1,.epub-content h2,.epub-content h3,.epub-content h4{font-family:var(--font-ubuntu),Arial,sans-serif;line-height:1.35;color:#101d36;margin:1.7em 0 .7em}
+.epub-content p{margin:0 0 1.1em}
+.epub-content img{display:block;max-width:100%;height:auto;margin:18px auto;border-radius:5px}
+.epub-content blockquote{margin:1.5em 0;padding:10px 18px;border-left:3px solid #c99d43;color:#586174}
+.epub-content table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}
+.epub-content th,.epub-content td{border:1px solid #dfe3ea;padding:8px;text-align:left}
+.epub-content a{color:#9a6c1e;text-decoration:underline}
+.epub-navigation{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 18px;border-top:1px solid #e6e8ee;background:#fafbfc}
+.epub-navigation span{color:#667085;font-size:13px;font-weight:700;white-space:nowrap}
+.epub-navigation button:disabled{opacity:.4;cursor:not-allowed}
+.epub-state{padding:60px 20px;text-align:center;color:#536078}
+.epub-error{color:#9a3030}
+@media(max-width:600px){.epub-reader{margin:12px 0 25px;border-radius:12px}.epub-toolbar{gap:8px;padding:11px 10px}.epub-toolbar-title{font-size:12px}.epub-close{font-size:12px}.epub-tools{gap:4px}.epub-tools button{padding:7px 8px;font-size:12px}.epub-content{min-height:58vh;padding:28px 19px;line-height:1.75}.epub-navigation{padding:12px 10px}.epub-navigation button{padding:9px 8px;font-size:11px}}
