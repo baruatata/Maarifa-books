@@ -21,9 +21,9 @@ function dirname(path: string) {
   return index < 0 ? "" : path.slice(0, index);
 }
 
-function safeChapterHtml(source: string, chapterPath: string, zip: JSZip, objectUrls: string[]) {
+function safeChapterHtml(source: string, chapterPath: string, zip: JSZip) {
   const doc = new DOMParser().parseFromString(source, "text/html");
-  doc.querySelectorAll("script,iframe,object,embed,form,input,button,textarea,select,video,audio,source,link,base,meta").forEach(node => node.remove());
+  doc.querySelectorAll("script,iframe,object,embed,form,input,button,textarea,select,video,audio,source,link,base,meta,style").forEach(node => node.remove());
   for (const element of Array.from(doc.body.querySelectorAll("*"))) {
     for (const attr of Array.from(element.attributes)) {
       const name = attr.name.toLowerCase();
@@ -71,18 +71,18 @@ export default function EpubReader({ url, title, closeHref }: Props) {
         const container = zip.file("META-INF/container.xml");
         if (!container) throw new Error("EPUB hii haina taarifa za msingi zinazohitajika.");
         const containerXml = new DOMParser().parseFromString(await container.async("text"), "application/xml");
-        const opfPath = containerXml.querySelector("rootfile")?.getAttribute("full-path");
+        const opfPath = containerXml.getElementsByTagNameNS("*", "rootfile")[0]?.getAttribute("full-path");
         if (!opfPath) throw new Error("Faili la EPUB OPF halijapatikana.");
         const opfFile = zip.file(opfPath);
         if (!opfFile) throw new Error("Metadata ya EPUB haijapatikana.");
         const opf = new DOMParser().parseFromString(await opfFile.async("text"), "application/xml");
         const manifest = new Map<string, string>();
-        opf.querySelectorAll("manifest item").forEach(item => {
+        Array.from(opf.getElementsByTagNameNS("*", "item")).forEach(item => {
           const id = item.getAttribute("id");
           const href = item.getAttribute("href");
           if (id && href) manifest.set(id, normalizePath(dirname(opfPath) + "/" + decodeURIComponent(href.split("#")[0])));
         });
-        const spine = Array.from(opf.querySelectorAll("spine itemref"))
+        const spine = Array.from(opf.getElementsByTagNameNS("*", "itemref"))
           .map(item => manifest.get(item.getAttribute("idref") || ""))
           .filter((path): path is string => Boolean(path));
         if (!spine.length) throw new Error("EPUB hii haina sura zinazosomeka.");
@@ -91,7 +91,7 @@ export default function EpubReader({ url, title, closeHref }: Props) {
           const file = zip.file(path);
           if (!file) continue;
           const source = await file.async("text");
-          const html = safeChapterHtml(source, path, zip, objectUrls);
+          const html = safeChapterHtml(source, path, zip);
           const doc = new DOMParser().parseFromString(source, "text/html");
           const chapterTitle = doc.querySelector("h1,h2,title")?.textContent?.trim() || `Sura ${loaded.length + 1}`;
           const sanitized = new DOMParser().parseFromString(html, "text/html");
