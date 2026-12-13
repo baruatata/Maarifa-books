@@ -1,7 +1,7 @@
 # Neon Auth read-only profile bridge
 
-Status: implementation prepared on `migration/neon-auth-next16-compat`  
-Scope: Development / Preview only. No deployment has been performed.
+Status: implemented on `migration/neon-auth-next16-compat`  
+Scope: Neon Development and Vercel Preview for this branch only. No deployment has been performed.
 
 ## Why this bridge exists
 
@@ -9,22 +9,35 @@ The Neon Development Data API currently verifies Supabase Auth JWTs. Neon Data A
 
 This bridge tests a separate, server-side path without changing the Data API provider:
 
-1. The browser signs in to Neon Managed Auth on the isolated migration branch.
-2. The Next.js route calls the Managed Auth server SDK to validate the server session.
-3. The route takes the Neon user ID only from that validated session.
-4. A server-only helper performs one parameterized, read-only lookup joining `auth_migration_map` to `profiles`.
-5. The response contains only the mapped profile ID, display name, role, and migration status. It does not return email, phone, password data, tokens, or arbitrary database rows.
+1. The Next.js route validates the server-managed Neon Auth session.
+2. The route takes the Neon user ID only from that validated session.
+3. A server-only helper calls one parameterized function in the dedicated `auth_bridge` schema.
+4. That function returns only the mapped profile ID, display name, role, and migration status.
+5. The database login used by the application cannot SELECT from `public.profiles` or other public tables.
 
-## Required environment variable
+## Database security setup
 
-Set `NEON_AUTH_READONLY_DATABASE_URL` only in the migration Preview environment after creating a dedicated database credential with SELECT-only access to:
+On Neon Development branch `maarifabooks-development`:
 
-- `public.auth_migration_map`
-- `public.profiles`
+- Created schema `auth_bridge`.
+- Created SECURITY DEFINER function `auth_bridge.get_profile_for_neon_auth(text)` with a fixed safe search path and a single mapped-user lookup.
+- Revoked function execution from PUBLIC.
+- Created role `neon_auth_profile_reader` with read-only access scoped to `auth_bridge`.
+- Granted only schema usage and execution of that one function to the role.
+- Verified the role can call the profile function.
+- Verified direct SELECT from `public.profiles` is denied.
 
-Do not use a browser-exposed `NEXT_PUBLIC_*` variable. Do not reuse a superuser credential if a restricted role can be created. The route has no caller-controlled SQL, table name, or user ID.
+The generated role password is stored only in Vercel's encrypted environment-variable store; it is not placed in source control or browser code.
 
-The credential must be able to read the mapped profile row. If row-level security prevents the restricted role from reading these rows, do not bypass RLS casually; stop and design a narrowly scoped database function or policy with a security review.
+## Vercel environment variable
+
+`NEON_AUTH_READONLY_DATABASE_URL` is configured as a sensitive secret for:
+
+- Target: Preview only
+- Git branch: `migration/neon-auth-next16-compat`
+- Production: excluded
+
+Do not copy this value into chat, source code, client-side variables, or logs.
 
 ## Endpoint
 
@@ -34,8 +47,8 @@ Expected outcomes:
 
 - `200`: a valid Neon Auth session has a matching legacy profile.
 - `401`: no valid Neon Auth session.
-- `403`: the signed-in Neon user has no verified legacy mapping.
-- `503`: the read-only database connection is not configured or unavailable.
+- `403`: the signed-in Neon user has no matching legacy profile.
+- `503`: the database connection is not configured or unavailable.
 
 All responses use `Cache-Control: no-store`. Database errors are not exposed to the browser.
 
@@ -48,15 +61,15 @@ All responses use `Cache-Control: no-store`. Database errors are not exposed to 
 - It does not change Supabase or Neon Production.
 - It does not deploy Preview or Production.
 
-## Verification required before wider use
+## Verification still required
 
-1. Configure the restricted read-only credential in Preview only.
-2. Deploy Preview only after the owner explicitly approves it.
-3. Sign in as one of the five migrated email identities and call the endpoint.
+1. Build the latest branch successfully.
+2. Obtain explicit owner approval before deploying Preview.
+3. Sign in as one of the migrated email identities and call the endpoint.
 4. Confirm the returned legacy profile ID and role match the expected account.
 5. Confirm a signed-out request returns 401.
 6. Confirm a Neon account without a mapping returns 403.
 7. Confirm the endpoint cannot be used to query another user's profile.
 8. Test the existing Supabase login and phone OTP separately to ensure they remain unaffected.
 
-Only after these tests should this pattern be extended to additional server-side data operations. It is not a full auth cutover.
+This is a safe profile bridge, not a full auth cutover.
