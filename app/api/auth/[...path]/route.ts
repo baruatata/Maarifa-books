@@ -17,27 +17,29 @@ function getHandlers() {
   }
 }
 
-export async function GET(request: Request) {
+type AuthRouteContext = { params: Promise<{ path: string[] }> };
+
+export async function GET(request: Request, context: AuthRouteContext) {
   const handlers = getHandlers();
-  return handlers ? handlers.GET(request) : unavailable();
+  return handlers ? handlers.GET(request, context) : unavailable();
 }
 
-export async function POST(request: Request) {
+export async function POST(request: Request, context: AuthRouteContext) {
   const handlers = getHandlers();
-  return handlers ? handlers.POST(request) : unavailable();
+  return handlers ? handlers.POST(request, context) : unavailable();
 }
 
-export async function PUT(request: Request) {
+export async function PUT(request: Request, context: AuthRouteContext) {
   const handlers = getHandlers();
-  return handlers ? handlers.PUT(request) : unavailable();
+  return handlers ? handlers.PUT(request, context) : unavailable();
 }
 
-export async function DELETE(request: Request) {
+export async function DELETE(request: Request, context: AuthRouteContext) {
   const handlers = getHandlers();
-  return handlers ? handlers.DELETE(request) : unavailable();
+  return handlers ? handlers.DELETE(request, context) : unavailable();
 }
 
-export async function PATCH(request: Request) {
+export async function PATCH(request: Request, context: AuthRouteContext) {
   const handlers = getHandlers();
-  return handlers ? handlers.PATCH(request) : unavailable();
+  return handlers ? handlers.PATCH(request, context) : unavailable();
 }
