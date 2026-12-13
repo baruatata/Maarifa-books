@@ -5,6 +5,7 @@ import { reviewBook, reviewSeller, removeBookFromLibrary, promoteMaarifabooksAdm
 import { signOut } from "@/app/auth/actions";
 import { saveMaariwelcomeContact } from "@/app/admin/maariwelcome-test/actions";
 import { LanguageText } from "@/components/language-provider";
+import { SellerPhoneOtp } from "@/components/seller-phone-otp";
 import { createNeonDownloadUrl } from "@/lib/neon-storage";
 import { getAdminBookStoragePaths } from "@/lib/neon-catalog";
 
@@ -134,7 +135,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <input name="phone" type="tel" required defaultValue={me.phone || ""} placeholder="+255 7XX XXX XXX" autoComplete="tel" aria-label="Namba ya simu ya Admin" />
           <label style={{ display: "flex", alignItems: "center", gap: 8, flexBasis: "100%" }}><input type="checkbox" name="sms_consent" value="yes" required defaultChecked={smsConsentActive} /> Nakubali kupokea SMS za huduma kwenye namba hii.</label>
           <button className="btn" type="submit">Hifadhi namba ya Admin</button>
-          <small>{me.phone_verified_at ? "Namba imethibitishwa kwa OTP." : "Hali: Namba bado haijathibitishwa kwa OTP."}</small>
+          <SellerPhoneOtp phone={me.phone || ""} verified={Boolean(me.phone_verified_at)} />
         </form>
       </section>}
       {tab === "overview" && <><section className="admin-welcome">
