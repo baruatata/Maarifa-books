@@ -83,3 +83,16 @@ Only after all cohorts have working recovery and every test passes:
 ## Non-goals
 
 This preparation does not migrate or delete the Supabase Auth source users, does not send customer communications, does not change Production, and does not deploy a Preview.
+
+
+## Compatibility branch work (2026-12-14)
+
+A separate branch `migration/neon-auth-next16-compat` has been created from the Development migration branch. The following isolated compatibility preparation is committed there:
+
+- Updated the framework packages to Next.js `16.5.1` and `eslint-config-next` `16.5.1`.
+- Updated React and React DOM to `19.3.1`, with matching React type packages.
+- Added `@neon/auth` `0.8.2` as a dependency for the next implementation phase.
+- Replaced the Next.js 15 `middleware.ts` convention with Next.js 16 `proxy.ts`, preserving the existing Supabase cookie/session refresh behavior. This does not change the identity provider.
+- Added a branch-specific GitHub Actions build workflow, `.github/workflows/build-neon-auth-next16.yml`, which checks out only this compatibility branch and runs install/build on Node 22.
+
+**Verification status:** source changes are committed. The GitHub Actions workflow has not yet reported a run for the latest commit, so the Next.js 16 build is not yet verified. No Neon Auth handler, sign-in screen, or auth cutover has been added at this stage. The existing Supabase sign-in, OTP, password recovery, and database identity bridge remain unchanged.
