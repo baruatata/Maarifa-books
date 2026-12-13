@@ -107,3 +107,8 @@ A separate branch `migration/neon-auth-next16-compat` has been created from the 
 - Neon Development Auth configuration was inspected: email/password signup is enabled, email verification is currently not required, trusted origins include the MaarifaBooks production and migration Preview origins, and the phone-number plugin and webhook are disabled.
 - Critical limitation remains: the Managed phone-number plugin is not configured and does not support phone-first signup. The current customer OTP flow must remain on Supabase.
 - Next checks: verify Neon Data API accepts a real Neon Auth JWT with the legacy UUID mapping, then build an email-only sign-in test UI behind a feature flag. No Preview deployment is authorized or performed.
+
+
+## Data API identity-provider finding (2026-12-14)
+
+Read-only inspection of Neon Development Data API confirms it currently trusts the Supabase Auth JWKS (`https://qsbyvztxrlnpujjakrfh.supabase.co/auth/v1/.well-known/jwks.json`) with audience `authenticated`. This is intentional for the migration Preview database client, which still sends Supabase sessions. Switching this single Data API configuration to Neon Auth now would reject the existing Supabase sessions and could break the current Preview app's database access. Therefore the Data API provider was not changed. A real dual-provider strategy is required before Neon Auth UI can access Neon-backed tables (for example, a separately authorized server-side data path or a coordinated Preview-only identity cutover with rollback). The `auth.uid()` legacy mapping SQL test remains simulated; a real Neon JWT/RLS test is still outstanding.
