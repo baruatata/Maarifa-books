@@ -13,8 +13,8 @@ export type NeonAuthProfile = {
  * user. The caller must obtain neonUserId from a verified Neon Auth session;
  * never pass a browser-supplied user ID into this helper.
  *
- * Configure NEON_AUTH_READONLY_DATABASE_URL with a server-only, read-only
- * database credential. This helper exposes no arbitrary SQL or user lookup.
+ * The database credential is restricted to the auth_bridge schema and can
+ * execute one SECURITY DEFINER function. It cannot read public tables.
  */
 export async function getNeonAuthProfileForSession(
   neonUserId: string,
@@ -30,15 +30,8 @@ export async function getNeonAuthProfileForSession(
 
   const sql = neon(databaseUrl);
   const rows = await sql`
-    SELECT
-      p.id::text AS id,
-      p.full_name,
-      p.role::text AS role,
-      m.migration_status
-    FROM public.auth_migration_map AS m
-    INNER JOIN public.profiles AS p
-      ON p.id = m.legacy_user_id
-    WHERE m.neon_auth_user_id = ${neonUserId}
+    SELECT id, full_name, role, migration_status
+    FROM auth_bridge.get_profile_for_neon_auth(${neonUserId})
     LIMIT 1
   `;
 
