@@ -1,4 +1,5 @@
 import { Pool } from "pg";
+import { createPublicKey, verify as verifySignature } from "node:crypto";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
 const allowedOrigins = new Set([
@@ -15,6 +16,74 @@ function corsHeaders(req) {
     "Content-Type": "application/json"
   };
 }
+
+async function verifyNeonAuthWebhook(req, rawBody) {
+  const signature = req.headers.get("neon-better-auth-signature");
+  const kid = req.headers.get("neon-better-auth-signature-kid");
+  const timestamp = req.headers.get("neon-better-auth-timestamp");
+  if (!signature || !kid || !timestamp) throw new Error("Missing signed webhook headers");
+  const timestampMs = Number(timestamp);
+  if (!Number.isFinite(timestampMs) || Math.abs(Date.now() - timestampMs) > 5 * 60_000) {
+    throw new Error("Webhook timestamp is stale");
+  }
+  const authBaseUrl = process.env.NEON_AUTH_BASE_URL;
+  if (!authBaseUrl) throw new Error("Neon Auth base URL is unavailable");
+  const jwksResponse = await fetch(authBaseUrl.replace(/\/$/, "") + "/.well-known/jwks.json", {
+    signal: AbortSignal.timeout(5000)
+  });
+  if (!jwksResponse.ok) throw new Error("Unable to load Neon Auth signing keys");
+  const jwks = await jwksResponse.json();
+  const jwk = jwks.keys?.find((key) => key.kid === kid);
+  if (!jwk) throw new Error("Unknown Neon Auth signing key");
+  const [headerB64, emptyPayload, signatureB64] = signature.split(".");
+  if (!headerB64 || emptyPayload !== "" || !signatureB64) throw new Error("Invalid detached JWS");
+  const payloadB64 = Buffer.from(rawBody, "utf8").toString("base64url");
+  const signaturePayloadB64 = Buffer.from(timestamp + "." + payloadB64, "utf8").toString("base64url");
+  const signingInput = headerB64 + "." + signaturePayloadB64;
+  const publicKey = createPublicKey({ key: jwk, format: "jwk" });
+  if (!verifySignature(null, Buffer.from(signingInput), publicKey, Buffer.from(signatureB64, "base64url"))) {
+    throw new Error("Invalid Neon Auth webhook signature");
+  }
+  const event = JSON.parse(rawBody);
+  if (event.event_id !== req.headers.get("neon-better-auth-event-id") ||
+      event.event_type !== req.headers.get("neon-better-auth-event-type")) {
+    throw new Error("Webhook event headers do not match payload");
+  }
+  return event;
+}
+
+async function handleNeonAuthWebhook(req) {
+  if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
+  try {
+    const rawBody = await req.text();
+    const event = await verifyNeonAuthWebhook(req, rawBody);
+    if (event.event_type !== "send.otp" || event.event_data?.delivery_preference !== "sms") {
+      return new Response(null, { status: 204 });
+    }
+    const eventId = String(event.event_id ?? "");
+    const phone = String(event.user?.phone_number ?? "");
+    const code = String(event.event_data?.otp_code ?? "");
+    if (!/^[0-9a-f-]{36}$/i.test(eventId) || !/^\+[1-9]\d{7,14}$/.test(phone) || !/^\d{6}$/.test(code)) {
+      return new Response("Invalid OTP event payload", { status: 400 });
+    }
+    const reservation = await pool.query(
+      "INSERT INTO public.neon_auth_webhook_deliveries (event_id,event_type) VALUES ($1,$2) ON CONFLICT (event_id) DO NOTHING RETURNING event_id",
+      [eventId, event.event_type]
+    );
+    if (!reservation.rowCount) return new Response(null, { status: 204 });
+    try {
+      await sendSms(phone.replace(/^\+/, ""), "Msimbo wako wa kuingia MaarifaBooks ni " + code +
+        ". Utatumika ndani ya dakika 5. Usimpe mtu yeyote.");
+    } catch (error) {
+      await pool.query("DELETE FROM public.neon_auth_webhook_deliveries WHERE event_id=$1", [eventId]);
+      throw error;
+    }
+    return new Response(null, { status: 204 });
+  } catch (error) {
+    return new Response(error instanceof Error ? error.message : "Webhook delivery failed", { status: 401 });
+  }
+}
+
 const json = (req, body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: corsHeaders(req) });
 
@@ -66,6 +135,7 @@ async function sendSms(phone, message) {
 
 export default {
   async fetch(req) {
+    if (req.headers.has("neon-better-auth-signature")) return handleNeonAuthWebhook(req);
     if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(req) });
     if (req.method !== "POST") return json(req, { error: "Method not allowed" }, 405);
     try {
