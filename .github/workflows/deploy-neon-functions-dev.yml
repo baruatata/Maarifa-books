@@ -58,10 +58,10 @@ jobs:
             pushd "$dir" >/dev/null
             npm install --no-audit --no-fund
             mkdir -p dist
-            npx esbuild index.mjs --bundle --platform=node --target=node24 --format=esm --banner:js="import{createRequire as ___cr}from'module';import{fileURLToPath as ___f}from'url';import{dirname as ___d}from'path';const require=___cr(import.meta.url);const __filename=___f(import.meta.url);const __dirname=___d(__filename);" --outfile=dist/index.mjs
+            npx esbuild index.mjs --bundle --platform=node --target=node24 --format=esm --banner:js="import{createRequire as ___cr}from'module';import{fileURLToPath as ___f}from'url';import{dirname as ___d}from'path';const require=___cr(import.meta.url);const __filename=___f(import.meta.url);const __dirname=___d(__filename);" --outfile=index.mjs
             # Include installed runtime dependencies as well as the bundle. Some Node packages
             # (including pg and its optional runtime dependencies) retain package imports.
-            zip -q -r function.zip dist/index.mjs node_modules
+            zip -q -r function.zip index.mjs node_modules
             response=$(curl --fail-with-body --silent --show-error -X POST \
               "https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID/branches/$NEON_BRANCH_ID/functions/$slug/deployments" \
               -H "Authorization: Bearer $NEON_API_KEY" \
@@ -78,7 +78,6 @@ jobs:
                 .data.current_deployment.status //
                 .function.current_deployment.status //
                 .data.function.current_deployment.status //
-                ([.. | objects | .status? // empty | select(type == "string")] | last) //
                 "unknown"
               ' <<< "$function_json")
               if [[ "$status" == "completed" ]]; then echo "$slug deployed"; break; fi
