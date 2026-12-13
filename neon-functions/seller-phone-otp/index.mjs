@@ -60,6 +60,7 @@ async function handleNeonAuthWebhook(req) {
     if (event.event_type !== "send.otp" || event.event_data?.delivery_preference !== "sms") {
       return new Response(null, { status: 204 });
     }
+    if (process.env.NEON_AUTH_SMS_ENABLED !== "true") return new Response("SMS delivery is disabled", { status: 503 });
     const eventId = String(event.event_id ?? "");
     const phone = String(event.user?.phone_number ?? "");
     const code = String(event.event_data?.otp_code ?? "");
