@@ -80,20 +80,22 @@ export default {
       const applicationResult = await pool.query(
         "SELECT id, phone_number, phone_verified_at FROM public.seller_applications WHERE user_id = $1 LIMIT 1",
         [user.id]);
-      const application = applicationResult.rows[0];
-      if (!application) return json({ error: "Uthibitisho huu unapatikana kwa akaunti za wauzaji pekee." }, 403);
+      const application = applicationResult.rows[0] ?? null;
       const profileResult = await pool.query(
-        "SELECT phone, phone_verified_at FROM public.profiles WHERE id = $1 LIMIT 1", [user.id]);
+        "SELECT phone, phone_verified_at, role FROM public.profiles WHERE id = $1 LIMIT 1", [user.id]);
       const profile = profileResult.rows[0] ?? null;
+      const isAdmin = profile?.role === "admin";
+      if (!application && !isAdmin) return json({ error: "Uthibitisho huu unapatikana kwa akaunti za wauzaji na wasimamizi pekee." }, 403);
+      if (isAdmin && !profile?.phone) return json({ error: "Hifadhi kwanza namba ya simu kwenye Dashboard ya Admin." }, 400);
 
-      const savedPhone = normalizePhone(application.phone_number ?? profile?.phone ?? "");
+      const savedPhone = normalizePhone(isAdmin ? profile.phone : (application.phone_number ?? profile?.phone ?? ""));
       const profilePhone = profile?.phone ? normalizePhone(profile.phone) : null;
       const input = await req.json();
       const phone = normalizePhone(input.phone ?? "");
       if (phone !== savedPhone || (profilePhone && phone !== profilePhone && phone !== savedPhone)) {
         return json({ error: "Namba hii haiendani na namba iliyosajiliwa kwenye akaunti yako." }, 403);
       }
-      if (application.phone_verified_at || (profile?.phone_verified_at && profilePhone === phone)) {
+      if ((application?.phone_verified_at && !isAdmin) || (profile?.phone_verified_at && profilePhone === phone)) {
         return json({ success: true, verified: true, phone, message: "Namba hii tayari imethibitishwa." });
       }
 
@@ -153,9 +155,11 @@ export default {
             return json({ error: "OTP si sahihi." }, 400);
           }
           const verifiedAt = new Date().toISOString();
-          await client.query(
-            "UPDATE public.seller_applications SET phone_verified_at=$1 WHERE id=$2 AND user_id=$3",
-            [verifiedAt, application.id, user.id]);
+          if (!isAdmin && application) {
+            await client.query(
+              "UPDATE public.seller_applications SET phone_verified_at=$1 WHERE id=$2 AND user_id=$3",
+              [verifiedAt, application.id, user.id]);
+          }
           await client.query(
             "UPDATE public.profiles SET phone=$1, phone_verified_at=$2 WHERE id=$3",
             [phone, verifiedAt, user.id]);
