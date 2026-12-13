@@ -23,14 +23,16 @@ export async function saveMaariwelcomeContact(formData: FormData) {
   const { error: phoneError } = await supabase.from("profiles").update({ phone }).eq("id", user.id);
   if (phoneError) redirect("/admin/maariwelcome-test?result=error&details=" + encodeURIComponent("Namba haijahifadhiwa. " + phoneError.message));
 
-  const { error: consentError } = await supabase.from("marketing_consents").insert({
+  // The database has a unique constraint on (user_id, channel).
+  // Upsert refreshes the existing SMS consent instead of inserting a duplicate row.
+  const { error: consentError } = await supabase.from("marketing_consents").upsert({
     user_id: user.id,
     channel: "sms",
     consented: true,
     consent_text_version: "maariwelcome-admin-v1",
     consented_at: new Date().toISOString(),
     withdrawn_at: null,
-  });
+  }, { onConflict: "user_id,channel" });
   if (consentError) redirect("/admin/maariwelcome-test?result=error&details=" + encodeURIComponent("Namba imehifadhiwa lakini ridhaa haijahifadhiwa. " + consentError.message));
 
   redirect("/admin/maariwelcome-test?result=saved");
