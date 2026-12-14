@@ -12,6 +12,19 @@ const ALLOWED_IMAGE_TYPES = new Set([
   "image/gif",
 ]);
 
+function imageTypeFromKey(key: string): string | null {
+  const extension = key.split(".").pop()?.toLowerCase();
+  const types: Record<string, string> = {
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    png: "image/png",
+    webp: "image/webp",
+    avif: "image/avif",
+    gif: "image/gif",
+  };
+  return extension ? types[extension] ?? null : null;
+}
+
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -28,9 +41,20 @@ export async function GET(
     }
 
     const object = await getNeonObject(book.cover_path);
-    const contentType = (object.ContentType ?? "").split(";")[0].trim().toLowerCase();
-    if (!object.Body || !ALLOWED_IMAGE_TYPES.has(contentType)) {
+    if (!object.Body) {
       return new NextResponse("Cover image unavailable", { status: 404 });
+    }
+
+    // Some migrated Neon Storage objects have no image Content-Type metadata
+    // (or are tagged application/octet-stream). Their trusted catalog key
+    // still carries the original image extension, so use it as a safe fallback.
+    const storedType = (object.ContentType ?? "").split(";")[0].trim().toLowerCase();
+    const contentType = ALLOWED_IMAGE_TYPES.has(storedType)
+      ? storedType
+      : imageTypeFromKey(book.cover_path);
+
+    if (!contentType || !ALLOWED_IMAGE_TYPES.has(contentType)) {
+      return new NextResponse("Cover image unavailable", { status: 415 });
     }
 
     const headers = new Headers({
@@ -45,7 +69,8 @@ export async function GET(
     if (object.ETag) headers.set("ETag", object.ETag);
 
     return new Response(object.Body.transformToWebStream(), { status: 200, headers });
-  } catch {
-    return new NextResponse("Cover image unavailable", { status: 404 });
+  } catch (error) {
+    console.error("[book-cover] Failed to load approved cover", error);
+    return new NextResponse("Cover image unavailable", { status: 502 });
   }
 }
