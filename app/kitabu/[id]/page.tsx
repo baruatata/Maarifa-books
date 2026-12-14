@@ -4,7 +4,6 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getApprovedBookById } from "@/lib/neon-catalog";
-import { createNeonDownloadUrl } from "@/lib/neon-storage";
 import { BookCouponOptions } from "@/components/book-coupon-options";
 import { LanguageText } from "@/components/language-provider";
 
@@ -80,10 +79,7 @@ export default async function BookDetailsPage({ params, searchParams }: { params
   // action instead of buyer checkout/coupon prompts on the book detail page.
   const isSellerOwner = Boolean(user && user.id === book.seller_id);
 
-  let coverUrl: string | null = null;
-  if (book.cover_path) {
-    coverUrl = await createNeonDownloadUrl(book.cover_path, 86400);
-  }
+  const coverUrl = book.cover_path ? `/api/book-cover/${book.id}` : null;
 
   let whatsappHref: string | null = null;
   if (book.price_tzs > 0 && !isSellerOwner) {
