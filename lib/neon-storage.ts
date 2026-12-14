@@ -15,6 +15,9 @@ function client() {
     credentials: { accessKeyId: AWS_ACCESS_KEY_ID, secretAccessKey: AWS_SECRET_ACCESS_KEY },
   });
 }
+export async function getNeonObject(key: string) {
+  return client().send(new GetObjectCommand({ Bucket: BUCKET, Key: key }));
+}
 export async function createNeonUploadUrl(key: string, contentType: string, size?: number) {
   const command = new PutObjectCommand({ Bucket: BUCKET, Key: key, ContentType: contentType, ...(size ? { ContentLength: size } : {}) });
   return getSignedUrl(client(), command, { expiresIn: 900 });
