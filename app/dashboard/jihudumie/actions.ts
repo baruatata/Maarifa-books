@@ -18,7 +18,7 @@ async function requireBuyer() {
 }
 
 export async function updateCustomerProfile(formData: FormData) {
-  const { supabase, user, profile } = await requireBuyer();
+  const { supabase, user } = await requireBuyer();
   const fullName = String(formData.get("full_name") ?? "").trim().slice(0, 120);
   const phone = String(formData.get("phone") ?? "").trim().slice(0, 24);
   if (fullName.length < 2) redirect("/dashboard/jihudumie?error=Jina+liwe+na+herufi+angalau+2");
@@ -30,7 +30,7 @@ export async function updateCustomerProfile(formData: FormData) {
 }
 
 export async function createCustomerTicket(formData: FormData) {
-  const { supabase, user } = await requireBuyer();
+  const { supabase, user, profile } = await requireBuyer();
   const category = String(formData.get("category") ?? "");
   const subject = String(formData.get("subject") ?? "").trim().slice(0, 120);
   const body = String(formData.get("body") ?? "").trim().slice(0, 5000);
