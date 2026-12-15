@@ -13,7 +13,10 @@ create table if not exists better_auth."user" (
   "createdAt" timestamptz not null,
   "updatedAt" timestamptz not null,
   "phoneNumber" text unique,
-  "phoneNumberVerified" boolean not null default false
+  "phoneNumberVerified" boolean not null default false,
+  "phone" text,
+  "preferredLanguage" text,
+  "smsWelcomeConsent" boolean not null default false
 );
 
 create table if not exists better_auth."session" (
@@ -133,3 +136,26 @@ create table if not exists better_auth.otp_delivery (
 );
 create index if not exists better_auth_otp_delivery_phone_created_idx
   on better_auth.otp_delivery (phone_number, created_at desc);
+
+create or replace function auth_bridge.mark_profile_phone_verified(
+  p_user_id uuid,
+  p_phone text
+) returns void
+language plpgsql
+security definer
+set search_path = pg_catalog, public, auth_bridge
+as $function$
+begin
+  if p_user_id is null or p_phone is null or length(btrim(p_phone)) < 8 or length(btrim(p_phone)) > 32 then
+    raise exception 'Verified phone details are invalid';
+  end if;
+  update public.profiles
+     set phone = btrim(p_phone), phone_verified_at = now()
+   where id = p_user_id;
+  if not found then
+    raise exception 'Profile not found for verified phone';
+  end if;
+end;
+$function$;
+revoke all on function auth_bridge.mark_profile_phone_verified(uuid,text) from public;
+grant execute on function auth_bridge.mark_profile_phone_verified(uuid,text) to mb_auth_app;
