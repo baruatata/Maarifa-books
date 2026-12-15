@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/better-auth/current-user";
 import { invokeNeonFunction } from "@/lib/neon-functions";
 import { removeNeonObjects } from "@/lib/neon-storage";
 import { getBookStoragePathsForSeller } from "@/lib/neon-catalog";
@@ -10,8 +11,8 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 
 async function requireAdmin() {
   const supabase = await createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) redirect("/ingia");
+  const user = await getCurrentUser();
+  if (!user) redirect("/ingia");
   const { data: profile, error } = await supabase.from("profiles").select("role").eq("id", user.id).single();
   if (error || profile?.role !== "admin") redirect("/dashboard?error=Huna+ruhusa+ya+admin");
   return { supabase, user };
