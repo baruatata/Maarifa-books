@@ -16,7 +16,8 @@ create table if not exists better_auth."user" (
   "phoneNumberVerified" boolean not null default false,
   "phone" text,
   "preferredLanguage" text,
-  "smsWelcomeConsent" boolean not null default false
+  "smsWelcomeConsent" boolean not null default false,
+  "isAnonymous" boolean not null default false
 );
 
 create table if not exists better_auth."session" (
