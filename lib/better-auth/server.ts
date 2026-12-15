@@ -138,14 +138,13 @@ export function getBetterAuth() {
           if (!databasePool) throw new Error("Better Auth database is unavailable.");
           await databasePool.query(
             "select auth_bridge.link_anonymous_user($1::uuid, $2::uuid)",
-            [anonymousUser.id, newUser.id],
+            [anonymousUser.user.id, newUser.user.id],
           );
         },
       }),
       phoneNumber({
         otpLength: 6,
         expiresIn: 300,
-        storeOTP: "encrypted",
         allowedAttempts: 3,
         signUpOnVerification: {
           getTempEmail: (phone) =>
