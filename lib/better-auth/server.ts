@@ -4,7 +4,7 @@ import { betterAuth } from "better-auth";
 import { phoneNumber, jwt } from "better-auth/plugins";
 import { Pool } from "pg";
 
-let authInstance: ReturnType<typeof betterAuth> | undefined;
+let authInstance: any;
 let databasePool: Pool | undefined;
 
 function getBaseUrl() {
@@ -65,7 +65,6 @@ export function getBetterAuth() {
         otpLength: 6,
         expiresIn: 300,
         allowedAttempts: 3,
-        storeOTP: "encrypted",
         signUpOnVerification: {
           getTempEmail: (phone) =>
             `${phone.replace(/[^0-9]/g, "")}@phone.maarifabooks.invalid`,
