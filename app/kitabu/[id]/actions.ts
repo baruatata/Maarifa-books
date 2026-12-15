@@ -2,11 +2,12 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/better-auth/current-user";
 import { invokeNeonFunction } from "@/lib/neon-functions";
 
 export async function submitManualPayment(bookId: string, formData: FormData) {
   const supabase = await createClient();
-  const { data: { user: currentUser } } = await supabase.auth.getUser();
+  const currentUser = await getCurrentUser();
 
   if (!currentUser) {
     const { data: guest, error: guestError } = await supabase.auth.signInAnonymously({
@@ -52,7 +53,7 @@ export async function submitManualPayment(bookId: string, formData: FormData) {
 
 export async function reviewManualPayment(formData: FormData) {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) redirect("/ingia");
   const submissionId = String(formData.get("submission_id") || "");
   const orderId = String(formData.get("order_id") || "");
