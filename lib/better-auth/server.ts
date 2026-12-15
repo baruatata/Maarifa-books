@@ -111,7 +111,7 @@ export function getBetterAuth() {
     },
     emailAndPassword: {
       enabled: true,
-      // Preview-only while the Resend verification/reset delivery is wired.
+      // Email verification and password-reset delivery use the private Make webhook.
       requireEmailVerification: true,
       sendResetPassword: async ({ user, url }) => {
         await deliverAuthEmail({ email: user.email, name: user.name, url, kind: "recovery" });
@@ -145,6 +145,7 @@ export function getBetterAuth() {
       phoneNumber({
         otpLength: 6,
         expiresIn: 300,
+        storeOTP: "encrypted",
         allowedAttempts: 3,
         signUpOnVerification: {
           getTempEmail: (phone) =>
@@ -180,7 +181,7 @@ export function getBetterAuth() {
             [user.id, phoneNumber],
           );
         },
-      }),
+      } as Parameters<typeof phoneNumber>[0] & { storeOTP: "encrypted" }),
       jwt({
         jwt: {
           issuer: baseURL,
