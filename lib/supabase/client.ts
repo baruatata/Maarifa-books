@@ -20,8 +20,10 @@ export function createClient() {
           const headers = new Headers(init?.headers);
           let accessToken: string | null = null;
           try {
-            const result = await betterAuthClient.token();
-            accessToken = result.data?.token ?? null;
+            if (process.env.NEXT_PUBLIC_NEON_BETTER_AUTH_DATA_API_ENABLED === "true") {
+              const result = await betterAuthClient.token();
+              accessToken = result.data?.token ?? null;
+            }
           } catch {
             // Existing Supabase sessions remain available during staged migration.
           }
