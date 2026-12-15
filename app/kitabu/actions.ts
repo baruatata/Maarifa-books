@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/better-auth/current-user";
 import { redirect } from "next/navigation";
 
 export type RedeemCouponState = { error?: string };
@@ -11,7 +12,7 @@ export async function redeemBookCoupon(_previous: RedeemCouponState, formData: F
   if (!/^[0-9a-f-]{36}$/i.test(bookId) || !code) return { error: "Weka coupon sahihi." };
 
   const supabase = await createClient();
-  let { data: { user } } = await supabase.auth.getUser();
+  let user = await getCurrentUser();
 
   // Buyers can redeem coupons without creating an account. An anonymous
   // Supabase session gives the entitlement a stable owner for this browser.
