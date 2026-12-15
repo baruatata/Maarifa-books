@@ -213,3 +213,14 @@ export function getBetterAuth() {
 
   return authInstance;
 }
+
+export async function findBetterAuthUserIdByEmail(email: string): Promise<string | null> {
+  getBetterAuth();
+  if (!databasePool) return null;
+  const result = await databasePool.query(
+    'select "id" from better_auth."user" where lower("email") = lower($1) limit 1',
+    [email.trim()],
+  );
+  const id = result.rows[0]?.id;
+  return typeof id === "string" ? id : null;
+}
