@@ -143,6 +143,9 @@ async function handleBetterAuthOtp(req) {
     if (!expected || !provided || !constantTimeEqual(provided, expected)) {
       return json(req, { error: "Unauthorized" }, 401);
     }
+    if (process.env.NEON_BETTER_AUTH_SMS_ENABLED !== "true") {
+      return json(req, { error: "SMS delivery is disabled for this migration Preview." }, 503);
+    }
     const input = await req.json();
     const eventId = String(input.eventId ?? "");
     const phone = String(input.phoneNumber ?? "");
