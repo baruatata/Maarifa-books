@@ -36,9 +36,11 @@ export async function createClient() {
           const requestHeaders = new Headers(init?.headers);
           let accessToken: string | null = null;
           try {
-            const sessionHeaders = await headers();
-            const result = await getBetterAuth().api.getToken({ headers: sessionHeaders });
-            accessToken = result?.token ?? null;
+            if (process.env.NEON_BETTER_AUTH_DATA_API_ENABLED === "true") {
+              const sessionHeaders = await headers();
+              const result = await getBetterAuth().api.getToken({ headers: sessionHeaders });
+              accessToken = result?.token ?? null;
+            }
           } catch {
             // Existing Supabase sessions remain available during staged migration.
           }
