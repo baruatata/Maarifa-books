@@ -261,7 +261,7 @@ create or replace function public.admin_create_seller(
   p_admin_id uuid
 ) returns void
 language sql
-security invoker
+security definer
 set search_path = pg_catalog, public, auth_bridge
 as $function$
   select auth_bridge.admin_create_seller(p_user_id, p_store_name, p_phone, p_full_name, p_admin_id);
