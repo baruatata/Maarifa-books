@@ -18,7 +18,7 @@ MaarifaBooks customer self-service requires phone-first registration using eHub 
 - Phone Number plugin configured for 6-digit, encrypted, five-minute OTPs and phone-first sign-up.
 - JWT plugin configured to issue the Postgres Data API role claim `authenticated`; user identity remains the UUID subject.
 - A database hook creates a buyer profile after a new Better Auth user is created.
-- OTP delivery is deliberately disabled until a dedicated, authenticated Neon Function is deployed. No SMS is sent by this configuration.
+- A dedicated candidate Neon Function now accepts authenticated Better Auth OTP delivery requests; eHub delivery remains disabled by an explicit server and Preview environment lock. No real SMS has been sent.
 
 ## Legacy identity import status
 
@@ -33,12 +33,12 @@ MaarifaBooks customer self-service requires phone-first registration using eHub 
 1. Deploy and test the isolated Better Auth schema and API in Preview.
 2. Implement an eHub OTP delivery function with replay protection, request authentication, rate limits, and idempotency. Test without sending real SMS first; real OTP test requires explicit approval.
 3. Reconcile the imported legacy identities against source records. The 5 bcrypt hashes must pass sign-in verification tests before being marked complete; the 3 phone accounts must complete OTP linking where required; duplicate/blocked identities require manual verification.
-4. Add email verification and password-reset delivery through the approved Resend integration.
-5. Update the app's server/client auth adapter and every auth-dependent route/action/component. Verify login, logout, customer OTP, seller OTP, account linking, profile, admin role checks, coupon requests, notifications, and reader access.
-6. Register Better Auth's JWKS with the candidate Neon Data API and test all RLS policies as anonymous, buyer, seller, and admin. Preserve the legacy UUID mapping for existing rows.
-7. Verify book files and covers, all 11 Neon Functions, SMS delivery, and storage upload/download/delete flows.
-8. Run the complete Preview acceptance suite, then prepare a rollback plan and reconcile data written during the migration window.
-9. Only after the owner authorizes the final cutover, update Production secrets and deployment configuration. Never disable Supabase until Production acceptance and rollback readiness are confirmed.
+4. Verify the Better Auth verification and password-reset email templates through the existing Make/Gmail delivery route. No email has been sent as part of migration testing.
+5. Continue migrating all remaining Supabase Auth dependencies. This branch now routes email login/signup/reset, customer OTP, seller OTP, storage API session checks, core dashboard identity checks, book purchase/coupon redemption identity, and admin seller creation through Better Auth. The Data API still uses the legacy JWT provider and Better Auth Data API tokens are intentionally gated off until the JWKS provider is switched.
+6. Deploy an authorized Preview so Better Auth can initialize its JWKS, then register that JWKS with the candidate Neon Data API and test actual JWT requests. SQL-level RLS checks have been run for buyer, seller, and admin identities; anonymous table access remains restricted as expected.
+7. Database row counts were compared across all 19 shared public tables: counts match, except the Neon candidate has one additional consent record. All 31 source book-files objects are present in the candidate storage bucket, with one additional candidate avatar. Candidate storage read/write credentials are configured. Continue endpoint-level upload/download/delete tests. The candidate has 11 Neon Functions; several notification functions still validate Supabase Auth and must be migrated before cutover.
+8. Run the complete Preview acceptance suite after explicit Preview authorization, then prepare a rollback plan and reconcile data written during the migration window.
+9. Vercel Preview-only environment variables for the candidate Neon database, catalog reader, storage, Better Auth, email webhook, and function URLs are configured. Production secrets and deployment configuration remain untouched. Only after the owner authorizes the final cutover may Production be updated. Never disable Supabase until Production acceptance and rollback readiness are confirmed.
 
 ## Important account cohorts
 
