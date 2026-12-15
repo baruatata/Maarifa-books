@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { redeemBookCoupon, type RedeemCouponState } from "@/app/kitabu/actions";
 import { useLanguage } from "@/components/language-provider";
@@ -13,8 +13,9 @@ export function RedeemBookCoupon({ bookId }: { bookId: string }) {
   const [state, action, pending] = useActionState(redeemBookCoupon, initialState);
   const [authPending, setAuthPending] = useState(false);
   const [authError, setAuthError] = useState("");
-  async function submitWithGuestSession(event: React.FormEvent<HTMLFormElement>) {
+  async function submitWithGuestSession(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
     setAuthError("");
     setAuthPending(true);
     try {
@@ -25,7 +26,7 @@ export function RedeemBookCoupon({ bookId }: { bookId: string }) {
           throw new Error(guest.error?.message || (en ? "Unable to start a guest reading session." : "Imeshindikana kuanzisha kikao cha kusoma."));
         }
       }
-      action(new FormData(event.currentTarget));
+      action(new FormData(form));
     } catch (error) {
       setAuthError(error instanceof Error ? error.message : (en ? "Unable to start a guest session." : "Imeshindikana kuanzisha kikao cha muda."));
     } finally {
