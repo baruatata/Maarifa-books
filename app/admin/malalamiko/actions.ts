@@ -3,11 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { invokeNeonFunction } from "@/lib/neon-functions";
+import { getCurrentUser } from "@/lib/better-auth/current-user";
+import { sendNeonInternalSms } from "@/lib/neon-functions";
 
 async function requireAdmin() {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) redirect("/ingia");
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
   if (profile?.role !== "admin") redirect("/dashboard");
@@ -50,11 +51,12 @@ export async function updateCustomerTicket(formData: FormData) {
     const message = body
       ? `MaarifaBooks: Kuna jibu jipya kwenye ombi ${ticket.reference_code}: ${body}`
       : `MaarifaBooks: Hali ya ombi ${ticket.reference_code} imebadilika: ${statusMessages[status]}.`;
-    const { data: smsResult, error: smsInvokeError } = await invokeNeonFunction(supabase, "notifyCustomerTicketResponse", {
-      ticket_id: ticketId, message,
-    });
-    if (smsInvokeError || smsResult?.error) {
-      console.error("Customer ticket SMS failed:", smsInvokeError?.message ?? smsResult?.error);
+    const { data: customerProfile } = await supabase.from("profiles").select("phone").eq("id", ticket.user_id).maybeSingle();
+    const smsResult = customerProfile?.phone
+      ? await sendNeonInternalSms(customerProfile.phone, message)
+      : { success: false, error: "Namba ya simu haipo." };
+    if (!smsResult.success) {
+      console.error("Customer ticket SMS failed:", smsResult.error);
       revalidatePath("/admin/malalamiko");
       revalidatePath("/dashboard/jihudumie");
       redirect("/admin/malalamiko?saved=1&sms_error=1");
