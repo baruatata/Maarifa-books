@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/better-auth/current-user";
 import { reviewBook, reviewSeller, removeBookFromLibrary, promoteMaarifabooksAdmin, createSellerByAdmin } from "@/app/admin/actions";
 import { signOut } from "@/app/auth/actions";
 import { saveMaariwelcomeContact } from "@/app/admin/maariwelcome-test/actions";
@@ -17,7 +18,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const params = await searchParams;
   const tab = ["overview", "buyers", "members", "sellers", "books", "library"].includes(params.tab ?? "") ? (params.tab ?? "overview") : "overview";
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) redirect("/ingia");
   const { data: me } = await supabase.from("profiles").select("role,full_name,phone,phone_verified_at").eq("id", user.id).single();
   if (me?.role !== "admin") redirect("/dashboard?error=Huna+ruhusa+ya+admin");
