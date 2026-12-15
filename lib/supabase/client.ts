@@ -1,5 +1,6 @@
 import { createBrowserClient } from "@supabase/ssr";
 import { NeonPostgrestClient } from "@neon/postgrest-js";
+import { betterAuthClient } from "@/lib/better-auth/client";
 
 export function createClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -16,13 +17,20 @@ export function createClient() {
       db: { schema: "public" },
       global: {
         fetch: async (input, init) => {
-          const { data: { session } } = await authClient.auth.getSession();
           const headers = new Headers(init?.headers);
-          if (session?.access_token) {
-            headers.set("Authorization", `Bearer ${session.access_token}`);
-          } else {
-            headers.delete("Authorization");
+          let accessToken: string | null = null;
+          try {
+            const result = await betterAuthClient.token();
+            accessToken = result.data?.token ?? null;
+          } catch {
+            // Existing Supabase sessions remain available during staged migration.
           }
+          if (!accessToken) {
+            const { data: { session } } = await authClient.auth.getSession();
+            accessToken = session?.access_token ?? null;
+          }
+          if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
+          else headers.delete("Authorization");
           return fetch(input, { ...init, headers, cache: "no-store" });
         },
       },
