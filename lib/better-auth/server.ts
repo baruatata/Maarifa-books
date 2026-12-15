@@ -134,6 +134,13 @@ export function getBetterAuth() {
         emailDomainName: "anonymous.maarifabooks.invalid",
         generateName: () => "Mteja wa muda",
         disableDeleteAnonymousUser: true,
+        onLinkAccount: async ({ anonymousUser, newUser }) => {
+          if (!databasePool) throw new Error("Better Auth database is unavailable.");
+          await databasePool.query(
+            "select auth_bridge.link_anonymous_user($1::uuid, $2::uuid)",
+            [anonymousUser.id, newUser.id],
+          );
+        },
       }),
       phoneNumber({
         otpLength: 6,
