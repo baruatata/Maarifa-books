@@ -102,6 +102,13 @@ export function getBetterAuth() {
       database: { generateId: "uuid" },
       useSecureCookies: process.env.NODE_ENV === "production",
     },
+    user: {
+      additionalFields: {
+        phone: { type: "string", required: false, input: true },
+        preferredLanguage: { type: "string", required: false, input: true },
+        smsWelcomeConsent: { type: "boolean", required: false, input: true },
+      },
+    },
     emailAndPassword: {
       enabled: true,
       // Preview-only while the Resend verification/reset delivery is wired.
@@ -153,6 +160,14 @@ export function getBetterAuth() {
             throw new Error("Imeshindikana kutuma OTP. Jaribu tena baadaye.");
           }
         },
+        callbackOnVerification: async ({ phoneNumber, user }) => {
+          if (!databasePool) throw new Error("Better Auth database is unavailable.");
+          if (!/^[0-9a-f-]{36}$/i.test(user.id)) throw new Error("Utambulisho wa akaunti si sahihi.");
+          await databasePool.query(
+            "select auth_bridge.mark_profile_phone_verified($1::uuid, $2)",
+            [user.id, phoneNumber],
+          );
+        },
       }),
       jwt({
         jwt: {
@@ -173,7 +188,7 @@ export function getBetterAuth() {
             if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(user.id)) {
               throw new Error("Akaunti haijapata kitambulisho salama cha UUID.");
             }
-            const phone = typeof user.phoneNumber === "string" ? user.phoneNumber : null;
+            const phone = typeof user.phoneNumber === "string" ? user.phoneNumber : typeof user.phone === "string" ? user.phone : null;
             const email =
               typeof user.email === "string" &&
               !user.email.endsWith("@phone.maarifabooks.invalid")
