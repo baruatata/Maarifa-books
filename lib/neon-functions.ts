@@ -1,4 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { headers } from "next/headers";
+import { getBetterAuth } from "@/lib/better-auth/server";
 
 type NeonFunctionName =
   | "notifyAdminComplaint"
@@ -38,16 +40,24 @@ export async function invokeNeonFunction(
     return { data: null, error: { message: "URL ya Neon Function haijawekwa kwenye mazingira ya Preview." } };
   }
 
-  const { data: { session }, error: sessionError } = await client.auth.getSession();
-  if (sessionError || !session?.access_token) {
-    return { data: null, error: { message: "Session haipo. Ingia tena." } };
+  let accessToken: string | null = null;
+  try {
+    const result = await getBetterAuth().api.getToken({ headers: await headers() });
+    accessToken = result?.token ?? null;
+  } catch {
+    // Legacy Supabase sessions remain supported until the last route is migrated.
   }
+  if (!accessToken) {
+    const { data: { session }, error: sessionError } = await client.auth.getSession();
+    if (!sessionError) accessToken = session?.access_token ?? null;
+  }
+  if (!accessToken) return { data: null, error: { message: "Session haipo. Ingia tena." } };
 
   try {
     const response = await fetch(url, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${session.access_token}`,
+        Authorization: `Bearer ${accessToken}`,
         "Content-Type": "application/json",
         Accept: "application/json",
       },
