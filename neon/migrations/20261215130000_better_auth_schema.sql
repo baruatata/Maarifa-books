@@ -269,3 +269,20 @@ as $function$
 $function$;
 revoke all on function public.admin_create_seller(uuid,text,text,text,uuid) from public;
 grant execute on function public.admin_create_seller(uuid,text,text,text,uuid) to authenticated;
+
+-- Remove the remaining Supabase Auth foreign-key dependency. Profiles are
+-- keyed by the same UUID as Better Auth users; creation is enforced by the
+-- Better Auth database hook and the auth_bridge profile function.
+alter table public.profiles drop constraint if exists profiles_id_fkey;
+alter table public.payment_submissions drop constraint if exists payment_submissions_buyer_id_fkey;
+alter table public.payment_submissions drop constraint if exists payment_submissions_seller_id_fkey;
+alter table public.seller_payout_methods drop constraint if exists seller_payout_methods_seller_id_fkey;
+alter table public.seller_phone_otps drop constraint if exists seller_phone_otps_user_id_fkey;
+
+alter table public.payment_submissions
+  add constraint payment_submissions_buyer_id_fkey foreign key (buyer_id) references public.profiles(id),
+  add constraint payment_submissions_seller_id_fkey foreign key (seller_id) references public.profiles(id);
+alter table public.seller_payout_methods
+  add constraint seller_payout_methods_seller_id_fkey foreign key (seller_id) references public.profiles(id);
+alter table public.seller_phone_otps
+  add constraint seller_phone_otps_user_id_fkey foreign key (user_id) references public.profiles(id);
