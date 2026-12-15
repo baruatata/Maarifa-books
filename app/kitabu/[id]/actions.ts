@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/better-auth/current-user";
-import { invokeNeonFunction } from "@/lib/neon-functions";
+import { sendNeonInternalSms } from "@/lib/neon-functions";
+import { getApprovedBookById } from "@/lib/neon-catalog";
 
 export async function submitManualPayment(bookId: string, formData: FormData) {
   const supabase = await createClient();
@@ -105,9 +106,15 @@ export async function requestBookCoupon(bookId: string, formData: FormData) {
     ));
   }
 
-  const { data: smsResult, error: smsError } = await invokeNeonFunction(supabase, "notifyCouponRequest", {
-    request_id: requestId,
-  });
-  const smsStatus = !smsError && smsResult?.success ? "sent" : "pending";
+  const book = await getApprovedBookById(bookId);
+  const sellerMessage = book
+    ? "MaarifaBooks: Ombi jipya la coupon ya " + book.title + " kutoka " +
+      (customerName || "Mteja") + ". Namba ya mteja: " + customerPhone +
+      ". Hakiki malipo kisha mtumie coupon kupitia dashibodi."
+    : "";
+  const smsResult = book?.seller_phone
+    ? await sendNeonInternalSms(book.seller_phone, sellerMessage)
+    : { success: false, error: "Namba ya muuzaji haipatikani." };
+  const smsStatus = smsResult.success ? "sent" : "pending";
   redirect("/kitabu/" + bookId + "?requested=1&sms=" + smsStatus);
 }
