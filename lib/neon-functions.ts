@@ -42,8 +42,10 @@ export async function invokeNeonFunction(
 
   let accessToken: string | null = null;
   try {
-    const result = await getBetterAuth().api.getToken({ headers: await headers() });
-    accessToken = result?.token ?? null;
+    if (process.env.NEON_BETTER_AUTH_DATA_API_ENABLED === "true") {
+      const result = await getBetterAuth().api.getToken({ headers: await headers() });
+      accessToken = result?.token ?? null;
+    }
   } catch {
     // Legacy Supabase sessions remain supported until the last route is migrated.
   }
