@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/better-auth/current-user";
 import { findBetterAuthUserIdByEmail, getBetterAuth } from "@/lib/better-auth/server";
-import { invokeNeonFunction } from "@/lib/neon-functions";
+import { sendNeonInternalSms } from "@/lib/neon-functions";
 import { removeNeonObjects } from "@/lib/neon-storage";
 import { getBookStoragePathsForSeller } from "@/lib/neon-catalog";
 
@@ -182,7 +182,7 @@ export async function reviewSeller(formData: FormData) {
   }
 
   const { data: application, error: lookupError } = await supabase
-    .from("seller_applications").select("id,user_id,status").eq("id", applicationId).eq("user_id", userId).single();
+    .from("seller_applications").select("id,user_id,status,phone_number").eq("id", applicationId).eq("user_id", userId).single();
   if (lookupError || !application) redirect("/admin?error=Ombi+halijapatikana");
   if (application.status !== "pending") redirect("/admin?error=Ombi+hili+tayari+limeshughulikiwa");
 
@@ -209,14 +209,14 @@ export async function reviewSeller(formData: FormData) {
     });
     if (notificationError) redirect("/admin?error=" + encodeURIComponent("Muuzaji ameidhinishwa lakini taarifa ya Dashboard haikutumwa: " + notificationError.message));
 
-    const { data: smsResult, error: smsError } = await invokeNeonFunction(supabase, "notifySellerApproval", {
-      user_id: userId,
-    });
-    if (smsError || !smsResult?.success) {
-      const reason = smsResult?.error || smsError?.message || "Sababu haijajulikana";
+    const smsResult = await sendNeonInternalSms(
+      application.phone_number,
+      "Hongera! Ombi lako la kuwa muuzaji MaarifaBooks limeidhinishwa. Duka lako limewezeshwa. Ingia kwenye dashibodi kuanza kusimamia vitabu.",
+    );
+    if (!smsResult.success) {
       revalidatePath("/admin");
       revalidatePath("/dashboard");
-      redirect("/admin?success=" + encodeURIComponent("Muuzaji ameidhinishwa na taarifa ya Dashboard imehifadhiwa. SMS haikutumwa: " + reason));
+      redirect("/admin?success=" + encodeURIComponent("Muuzaji ameidhinishwa na taarifa ya Dashboard imehifadhiwa. SMS haikutumwa: " + (smsResult.error || "Sababu haijajulikana")));
     }
   }
 
