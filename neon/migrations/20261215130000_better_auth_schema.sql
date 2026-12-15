@@ -331,3 +331,18 @@ end;
 $function$;
 revoke all on function auth_bridge.link_anonymous_user(uuid,uuid) from public;
 grant execute on function auth_bridge.link_anonymous_user(uuid,uuid) to mb_auth_app;
+
+create or replace function auth_bridge.get_admin_notification_phones()
+returns table(phone text)
+language sql
+security definer
+set search_path = pg_catalog, public, auth_bridge
+as $function$
+  select p.phone
+    from public.profiles p
+   where p.role = 'admin'::public.app_role
+     and p.phone is not null
+     and p.phone_verified_at is not null;
+$function$;
+revoke all on function auth_bridge.get_admin_notification_phones() from public;
+grant execute on function auth_bridge.get_admin_notification_phones() to mb_auth_app;
