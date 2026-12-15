@@ -133,6 +133,7 @@ export function getBetterAuth() {
       phoneNumber({
         otpLength: 6,
         expiresIn: 300,
+        storeOTP: "encrypted",
         allowedAttempts: 3,
         signUpOnVerification: {
           getTempEmail: (phone) =>
