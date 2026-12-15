@@ -109,3 +109,5 @@ $function$;
 revoke all on function auth_bridge.create_profile_for_better_auth(uuid,text,text,text) from public;
 grant usage on schema auth_bridge to mb_auth_app;
 grant execute on function auth_bridge.create_profile_for_better_auth(uuid,text,text,text) to mb_auth_app;
+grant select, insert, update, delete on all tables in schema better_auth to mb_auth_app;
+grant usage, select, update on all sequences in schema better_auth to mb_auth_app;
