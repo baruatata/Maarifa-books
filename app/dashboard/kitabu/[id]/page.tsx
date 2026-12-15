@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound,redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/better-auth/current-user";
 import { updateSellerBook,deleteSellerBook } from "@/app/dashboard/kitabu/actions";
 import { ReplaceBookPdf } from "@/components/replace-book-pdf";
 import { GenerateBookPreview } from "@/components/generate-book-preview";
@@ -9,7 +10,7 @@ import { LanguageText } from "@/components/language-provider";
 
 export default async function EditSellerBookPage({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{error?:string}>}) {
  const {id}=await params; const query=await searchParams;
- const supabase=await createClient(); const {data:{user}}=await supabase.auth.getUser();
+ const supabase=await createClient(); const user=await getCurrentUser();
  if(!user) redirect("/ingia");
  const {data:application}=await supabase.from("seller_applications").select("status").eq("user_id",user.id).maybeSingle();
  if(application?.status!=="approved") redirect("/wauzaji");
