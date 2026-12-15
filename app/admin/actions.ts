@@ -1,13 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/better-auth/current-user";
+import { findBetterAuthUserIdByEmail, getBetterAuth } from "@/lib/better-auth/server";
 import { invokeNeonFunction } from "@/lib/neon-functions";
 import { removeNeonObjects } from "@/lib/neon-storage";
 import { getBookStoragePathsForSeller } from "@/lib/neon-catalog";
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 
 async function requireAdmin() {
   const supabase = await createClient();
@@ -72,7 +74,7 @@ export async function restoreSellerByEmail(formData: FormData) {
 }
 
 export async function createSellerByAdmin(formData: FormData) {
-  const { user: adminUser } = await requireAdmin();
+  const { supabase, user: adminUser } = await requireAdmin();
   const email = String(formData.get("seller_email") ?? "").trim().toLowerCase();
   const fullName = String(formData.get("full_name") ?? "").trim().slice(0, 120);
   const storeName = String(formData.get("store_name") ?? "").trim().slice(0, 120);
@@ -81,18 +83,11 @@ export async function createSellerByAdmin(formData: FormData) {
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     redirect("/admin?tab=members&error=" + encodeURIComponent("Weka email sahihi ya mtu unayetaka kumsajili."));
   }
-
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!supabaseUrl || !serviceRoleKey) {
-    redirect("/admin?tab=members&error=" + encodeURIComponent("Huduma ya usajili wa Admin haijasanidiwa. Weka SUPABASE_SERVICE_ROLE_KEY kwenye Vercel Production Environment."));
+  if (!phone || phone.replace(/\D/g, "").length < 9) {
+    redirect("/admin?tab=members&error=" + encodeURIComponent("Weka namba sahihi ya simu ya muuzaji."));
   }
 
-  const adminClient = createSupabaseClient(supabaseUrl, serviceRoleKey, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
-
-  const { data: existingProfile, error: profileLookupError } = await adminClient
+  const { data: existingProfile, error: profileLookupError } = await supabase
     .from("profiles")
     .select("id,email,role")
     .ilike("email", email)
@@ -105,92 +100,64 @@ export async function createSellerByAdmin(formData: FormData) {
     redirect("/admin?tab=members&error=" + encodeURIComponent("Email hii tayari ni ya Admin; haiwezi kusajiliwa kama Seller."));
   }
 
-  let userId = existingProfile?.id ?? null;
+  let userId = await findBetterAuthUserIdByEmail(email);
+  if (existingProfile && (!userId || userId !== existingProfile.id)) {
+    redirect("/admin?tab=members&error=" + encodeURIComponent("Akaunti hii ya zamani bado haijaunganishwa salama na Neon Auth. Inahitaji ukaguzi wa uhamisho kabla ya kubadilishwa kuwa Seller."));
+  }
+
   let invited = false;
+  if (!userId) {
+    if (existingProfile) {
+      redirect("/admin?tab=members&error=" + encodeURIComponent("Akaunti hii inahitaji kuunganishwa na Neon Auth kwanza."));
+    }
+    const origin = process.env.BETTER_AUTH_URL ||
+      (process.env.VERCEL_URL ? "https://" + process.env.VERCEL_URL : "https://maarifabooks.vercel.app");
+    try {
+      const created = await getBetterAuth().api.signUpEmail({
+        body: {
+          name: fullName || email.split("@")[0] || "Muuzaji MaarifaBooks",
+          email,
+          password: randomBytes(32).toString("base64url"),
+          phone,
+          preferredLanguage: "sw",
+          smsWelcomeConsent: false,
+          callbackURL: new URL("/dashboard", origin).toString(),
+        },
+        headers: await headers(),
+      });
+      userId = (created as any)?.user?.id ?? (created as any)?.id ?? null;
+      invited = Boolean(userId);
+    } catch {
+      // A verification email provider may fail after the identity is created.
+      // Re-read Neon before deciding whether the operation truly failed.
+      userId = await findBetterAuthUserIdByEmail(email);
+      invited = Boolean(userId);
+    }
+  }
 
   if (!userId) {
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://maarifabooks.vercel.app";
-    const redirectTo = new URL("/auth/callback?next=%2Fdashboard", siteUrl).toString();
-    const { data: inviteData, error: inviteError } = await adminClient.auth.admin.inviteUserByEmail(email, {
-      redirectTo,
-      data: {
-        full_name: fullName,
-        phone: phone || null,
-        preferred_language: "sw",
-      },
-    });
-
-    if (inviteError || !inviteData.user) {
-      redirect("/admin?tab=members&error=" + encodeURIComponent("Usajili haujakamilika: " + (inviteError?.message || "Imeshindikana kutengeneza akaunti.")));
-    }
-    userId = inviteData.user.id;
-    invited = true;
+    redirect("/admin?tab=members&error=" + encodeURIComponent("Neon Auth haikuweza kutengeneza akaunti. Hakikisha email delivery imeunganishwa."));
   }
 
-  const { data: application, error: applicationLookupError } = await adminClient
-    .from("seller_applications")
-    .select("id,status,store_name,phone_number")
-    .eq("user_id", userId)
-    .maybeSingle();
-
-  if (applicationLookupError) {
-    if (invited && userId) await adminClient.auth.admin.deleteUser(userId);
-    redirect("/admin?tab=members&error=" + encodeURIComponent("Imeshindikana kukagua taarifa za duka: " + applicationLookupError.message));
-  }
-
-  const effectiveStoreName = storeName || fullName || application?.store_name || email.split("@")[0] || "Duka la MaarifaBooks";
-  const effectivePhone = phone || application?.phone_number || "";
-  if (application) {
-    const { error: applicationError } = await adminClient
-      .from("seller_applications")
-      .update({
-        store_name: effectiveStoreName,
-        phone_number: effectivePhone,
-        status: "approved",
-        reviewed_by: adminUser.id,
-        reviewed_at: new Date().toISOString(),
-        review_note: "Ameongezwa na Admin kupitia usajili wa moja kwa moja.",
-      })
-      .eq("id", application.id);
-    if (applicationError) {
-      if (invited && userId) await adminClient.auth.admin.deleteUser(userId);
-      redirect("/admin?tab=members&error=" + encodeURIComponent("Taarifa za duka hazikuhifadhiwa: " + applicationError.message));
-    }
-  } else {
-    const { error: applicationError } = await adminClient
-      .from("seller_applications")
-      .insert({
-        user_id: userId,
-        store_name: effectiveStoreName,
-        phone_number: phone || "",
-        status: "approved",
-        reviewed_by: adminUser.id,
-        reviewed_at: new Date().toISOString(),
-        review_note: "Ameongezwa na Admin kupitia usajili wa moja kwa moja.",
-      });
-    if (applicationError) {
-      if (invited && userId) await adminClient.auth.admin.deleteUser(userId);
-      redirect("/admin?tab=members&error=" + encodeURIComponent("Ombi la duka halikuweza kuanzishwa: " + applicationError.message));
-    }
-  }
-
-  const profileUpdate: Record<string, string | null> = {
-    role: "seller",
-    seller_status: "approved",
-  };
-  if (fullName) profileUpdate.full_name = fullName;
-  if (phone) profileUpdate.phone = phone;
-
-  const { data: updatedProfile, error: updateError } = await adminClient
+  const { data: profile, error: newProfileError } = await supabase
     .from("profiles")
-    .update(profileUpdate)
-    .eq("id", userId)
     .select("id")
+    .eq("id", userId)
     .maybeSingle();
+  if (newProfileError || !profile) {
+    redirect("/admin?tab=members&error=" + encodeURIComponent("Akaunti ya Neon imeundwa lakini wasifu haujapatikana. Usijaribu kusajili email hiyo tena; kagua uhamisho kwanza."));
+  }
 
-  if (updateError || !updatedProfile) {
-    if (invited && userId) await adminClient.auth.admin.deleteUser(userId);
-    redirect("/admin?tab=members&error=" + encodeURIComponent("Akaunti haikuweza kupewa role ya Seller: " + (updateError?.message || "Wasifu haukupatikana.")));
+  const effectiveStoreName = storeName || fullName || email.split("@")[0] || "Duka la MaarifaBooks";
+  const { error: approvalError } = await supabase.rpc("admin_create_seller", {
+    p_user_id: userId,
+    p_store_name: effectiveStoreName,
+    p_phone: phone,
+    p_full_name: fullName || null,
+    p_admin_id: adminUser.id,
+  });
+  if (approvalError) {
+    redirect("/admin?tab=members&error=" + encodeURIComponent("Akaunti imetengenezwa lakini duka halikuwezeshwa: " + approvalError.message));
   }
 
   revalidatePath("/admin");
@@ -199,8 +166,8 @@ export async function createSellerByAdmin(formData: FormData) {
   revalidatePath("/");
   redirect("/admin?tab=members&success=" + encodeURIComponent(
     invited
-      ? "Akaunti ya Seller imetengenezwa. Mwaliko umetumwa kwenye email; mhusika afungue kiungo kuweka nenosiri."
-      : "Akaunti iliyokuwepo imewezeshwa kama Seller."
+      ? "Akaunti ya Seller imetengenezwa kwenye Neon. Mwaliko wa kuthibitisha email umetumwa; mhusika athibitishe email kisha aingie."
+      : "Akaunti iliyokuwepo kwenye Neon imewezeshwa kama Seller."
   ));
 }
 
