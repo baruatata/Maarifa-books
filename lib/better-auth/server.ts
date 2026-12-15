@@ -1,7 +1,7 @@
 import "server-only";
 
 import { betterAuth } from "better-auth";
-import { phoneNumber, jwt } from "better-auth/plugins";
+import { phoneNumber, jwt, anonymous } from "better-auth/plugins";
 import { Pool } from "pg";
 import { randomUUID } from "node:crypto";
 import bcrypt from "bcryptjs";
@@ -130,6 +130,11 @@ export function getBetterAuth() {
       },
     },
     plugins: [
+      anonymous({
+        emailDomainName: "anonymous.maarifabooks.invalid",
+        generateName: () => "Mteja wa muda",
+        disableDeleteAnonymousUser: true,
+      }),
       phoneNumber({
         otpLength: 6,
         expiresIn: 300,
@@ -192,7 +197,8 @@ export function getBetterAuth() {
             const phone = typeof user.phoneNumber === "string" ? user.phoneNumber : typeof user.phone === "string" ? user.phone : null;
             const email =
               typeof user.email === "string" &&
-              !user.email.endsWith("@phone.maarifabooks.invalid")
+              !user.email.endsWith("@phone.maarifabooks.invalid") &&
+              !user.email.endsWith("@anonymous.maarifabooks.invalid")
                 ? user.email
                 : null;
             await databasePool.query(
