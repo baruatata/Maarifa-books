@@ -116,11 +116,8 @@ export function getBetterAuth() {
                 ? user.email
                 : null;
             await databasePool.query(
-              `insert into public.profiles
-                (id, full_name, email, phone, preferred_language, role)
-               values ($1::uuid, $2, $3, $4, 'sw', 'buyer')
-               on conflict (id) do nothing`,
-              [user.id, user.name || null, email, phone],
+              "select auth_bridge.create_profile_for_better_auth($1::uuid, $2, $3, $4)",
+              [user.id, user.name || null, phone, email],
             );
           },
         },
