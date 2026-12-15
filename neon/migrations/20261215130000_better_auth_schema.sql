@@ -346,3 +346,13 @@ as $function$
 $function$;
 revoke all on function auth_bridge.get_admin_notification_phones() from public;
 grant execute on function auth_bridge.get_admin_notification_phones() to mb_auth_app;
+
+update public.auth_migration_map m
+   set neon_auth_user_id = u.id,
+       migration_status = case
+         when u."phoneNumber" is not null and not u."phoneNumberVerified" then 'phone_link_required'
+         else 'created'
+       end,
+       updated_at = now()
+  from better_auth."user" u
+ where m.legacy_user_id::text = u.id;
