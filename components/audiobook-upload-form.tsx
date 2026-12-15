@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createBrowserClient } from "@supabase/ssr";
+import { betterAuthClient } from "@/lib/better-auth/client";
 import { createBookDraft, finishAudiobookUpload } from "@/app/dashboard/kitabu/actions";
 import { useLanguage } from "@/components/language-provider";
 import { uploadNeonObject, removeNeonObjectsClient } from "@/lib/neon-storage-client";
@@ -34,8 +34,9 @@ export function AudiobookUploadForm(){
       metadata.set("format","audiobook");
       setProgress(en ? "Preparing audiobook details..." : "Inaandaa taarifa za audiobook...");
       const draft=await createBookDraft(metadata);if(!draft.ok)throw new Error(draft.error);
-      const supabase=createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
-      const {data:{user}}=await supabase.auth.getUser();if(!user)throw new Error(en ? "Please sign in again to continue." : "Ingia tena ili kuendelea.");
+      const { data: sessionData } = await betterAuthClient.getSession();
+      const user = sessionData?.user;
+      if(!user?.id)throw new Error(en ? "Please sign in again to continue." : "Ingia tena ili kuendelea.");
       const base=user.id+"/"+draft.bookId+"/";
       const coverExt=cover.name.split(".").pop()?.toLowerCase()||"jpg";
       const coverPath=base+"cover-audiobook."+coverExt;
@@ -54,7 +55,7 @@ export function AudiobookUploadForm(){
       const done=await finishAudiobookUpload(draft.bookId,coverPath,uploadedChapters);if(!done.ok)throw new Error(done.error);
       uploaded.length=0;setMessage(en ? "Audiobook submitted to the administrator for review." : "Audiobook imewasilishwa kwa Admin kwa ukaguzi.");setProgress("");form.reset();setChapters([{title:"Sura ya Kwanza",file:null,isPreview:true}]);
     }catch(error){
-      if(uploaded.length){try{const supabase=createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);await removeNeonObjectsClient(uploaded);}catch{}}
+      if(uploaded.length){try{await removeNeonObjectsClient(uploaded);}catch{}}
       setMessage(error instanceof Error?error.message:(en ? "Could not upload the audiobook." : "Imeshindikana kupakia audiobook."));setProgress("");
     }finally{setBusy(false);}
   }
