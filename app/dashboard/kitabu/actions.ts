@@ -67,7 +67,7 @@ export async function saveSellerPayoutMethod(formData:FormData):Promise<{ok:true
 
 export async function updateSellerBook(bookId:string,formData:FormData):Promise<{ok:true}|{ok:false;error:string}> {
   const supabase=await createClient();
-  const {data:{user}}=await supabase.auth.getUser();
+  const user=await getCurrentUser();
   if(!user) return {ok:false,error:"Ingia kwanza."};
   const {data:application}=await supabase.from("seller_applications").select("status").eq("user_id",user.id).maybeSingle();
   if(application?.status!=="approved") return {ok:false,error:"Akaunti ya muuzaji haijaidhinishwa."};
