@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/better-auth/current-user";
 import { SellerProfilePhoto } from "@/components/seller-profile-photo";
 import { createNeonDownloadUrl } from "@/lib/neon-storage";
 
 export default async function SellerProfilePage() {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) redirect("/muuzaji/ingia");
 
   const { data: application } = await supabase
