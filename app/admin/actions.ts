@@ -276,3 +276,38 @@ export async function removeBookFromLibrary(formData: FormData) {
   revalidatePath("/admin"); revalidatePath("/");
   redirect("/admin?success=Kitabu+kimefutwa+kabisa");
 }
+
+export async function sendBulkSellerSms(userIds: string[], message: string) {
+  const { supabase } = await requireAdmin();
+  const ids = Array.from(new Set((Array.isArray(userIds) ? userIds : []).filter((id) =>
+    /^[0-9a-f-]{36}$/i.test(id),
+  ))).slice(0, 100);
+  const body = String(message ?? "").trim();
+  if (!ids.length || !body || body.length > 300) {
+    return { success: false, error: "Chagua wauzaji na andika ujumbe usiozidi herufi 300." };
+  }
+
+  const { data: sellers, error } = await supabase
+    .from("seller_applications")
+    .select("user_id,phone_number,store_name")
+    .in("user_id", ids)
+    .eq("status", "approved");
+  if (error) return { success: false, error: error.message };
+
+  const { data: profiles } = await supabase
+    .from("profiles")
+    .select("id,full_name")
+    .in("id", ids);
+  const names = new Map((profiles ?? []).map((profile: any) => [profile.id, profile.full_name || "Muuzaji"]));
+  const results = await Promise.all((sellers ?? []).map(async (seller: any) => {
+    const result = await sendNeonInternalSms(seller.phone_number, body);
+    return {
+      name: names.get(seller.user_id) || seller.store_name || "Muuzaji",
+      phone: seller.phone_number,
+      sent: result.success,
+      error: result.success ? undefined : result.error,
+    };
+  }));
+  const sent = results.filter((item) => item.sent).length;
+  return { success: true, sent, failed: results.length - sent, results };
+}
