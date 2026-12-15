@@ -1,14 +1,18 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
 import { updatePassword } from "@/app/auth/actions";
 import { PasswordField } from "@/components/password-field";
 
-export default async function ResetPasswordPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function ResetPasswordPage({ searchParams }: { searchParams: Promise<{ error?: string; token?: string }> }) {
   const params = await searchParams;
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/auth/sahau-nenosiri?error=Fungua%20kiungo%20ulichotumiwa%20kwenye%20barua%20pepe%20kwanza.");
+  const token = params.token ?? "";
+  if (!token || token.length > 512) {
+    return <main className="page" style={{ maxWidth: 620 }}>
+      <p className="eyebrow">MAARIFABOOKS / AKAUNTI</p>
+      <h1>Kiungo hakipo au kimeisha muda</h1>
+      <p className="message" role="alert">{params.error || "Fungua kiungo cha kurejesha nenosiri kutoka kwenye barua pepe yako, au omba kiungo kipya."}</p>
+      <Link href="/auth/sahau-nenosiri">Omba kiungo kipya</Link>
+    </main>;
+  }
 
   return <main className="page" style={{ maxWidth: 620 }}>
     <p className="eyebrow">MAARIFABOOKS / AKAUNTI</p>
@@ -16,6 +20,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
     <p className="lead">Chagua nenosiri jipya lenye angalau herufi 8. Usitumie nenosiri lako la zamani.</p>
     {params.error && <p className="message" role="alert">{params.error}</p>}
     <form className="panel form" action={updatePassword}>
+      <input type="hidden" name="token" value={token} />
       <PasswordField name="password" label="Nenosiri jipya" minLength={8} />
       <PasswordField name="confirm_password" label="Rudia nenosiri jipya" minLength={8} />
       <button className="btn" type="submit">Hifadhi nenosiri jipya</button>
