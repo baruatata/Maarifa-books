@@ -10,6 +10,12 @@ function authRedirect(path: string, message: string, kind: "error" | "success" =
   redirect("/ingia?" + params.toString());
 }
 
+function appOrigin() {
+  if (process.env.BETTER_AUTH_URL) return process.env.BETTER_AUTH_URL;
+  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
+  return "https://maarifabooks.vercel.app";
+}
+
 function safeNext(value: string) {
   return value.startsWith("/") && !value.startsWith("//") ? value : "/dashboard";
 }
@@ -70,7 +76,7 @@ export async function signUp(formData: FormData) {
         name: fullName,
         email,
         password,
-        callbackURL: new URL(next, process.env.BETTER_AUTH_URL || "https://maarifabooks.vercel.app").toString(),
+        callbackURL: new URL(next, appOrigin()).toString(),
       },
       headers: await headers(),
     });
