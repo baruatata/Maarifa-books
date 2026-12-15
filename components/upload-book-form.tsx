@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createBrowserClient } from "@supabase/ssr";
+import { betterAuthClient } from "@/lib/better-auth/client";
 import { createBookDraft, finishBookUpload } from "@/app/dashboard/kitabu/actions";
 import { createFirstChapterPreview } from "@/lib/book-preview";
 import { useLanguage } from "@/components/language-provider";
@@ -51,11 +51,8 @@ export function UploadBookForm() {
       const draft = await createBookDraft(metadata);
       if (!draft.ok) throw new Error(draft.error);
 
-      const supabase = createBrowserClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
-      );
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: sessionData } = await betterAuthClient.getSession();
+      const user = sessionData?.user;
       if (!user) throw new Error((en ? "Please sign in again to continue." : "Ingia tena ili kuendelea."));
       const base = `${user.id}/${draft.bookId}/`;
       const ext = format === "epub" ? "epub" : "pdf";
@@ -88,7 +85,6 @@ export function UploadBookForm() {
     } catch (error) {
       if (uploadedPaths.length) {
         try {
-          const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
           await removeNeonObjectsClient(uploadedPaths);
         } catch { /* cleanup is best effort */ }
       }
