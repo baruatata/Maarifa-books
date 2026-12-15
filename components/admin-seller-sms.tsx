@@ -1,8 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { invokeNeonSmsClient } from "@/lib/neon-functions-client";
+import { sendBulkSellerSms } from "@/app/admin/actions";
 
 type Seller = { user_id: string; name: string; store_name: string; phone_number: string };
 
@@ -31,14 +30,8 @@ export default function AdminSellerSms({ sellers }: { sellers: Seller[] }) {
     setSending(true);
     setResult(null);
     try {
-      const supabase = createClient();
-      const { data, error } = await invokeNeonSmsClient(
-        supabase,
-        process.env.NEXT_PUBLIC_NEON_FUNCTION_ADMIN_SEND_SELLER_SMS_URL,
-        { user_ids: selected, message: message.trim() },
-      );
-      if (error) throw new Error(data?.error || error.message);
-      if (!data?.success && !data?.results) throw new Error(data?.error || "Imeshindikana kutuma SMS.");
+      const data = await sendBulkSellerSms(selected, message.trim());
+      if (!data.success) throw new Error(data.error || "Imeshindikana kutuma SMS.");
       setResult({ sent: data.sent ?? 0, failed: data.failed ?? 0, details: data.results ?? [] });
     } catch (error) {
       setResult({ sent: 0, failed: selected.length, details: [{ name: "Hitilafu", phone: "", sent: false, error: error instanceof Error ? error.message : "SMS haikutumwa." }] });
