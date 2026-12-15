@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { createHash, randomInt } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/better-auth/current-user";
-import { invokeNeonFunction } from "@/lib/neon-functions";
+import { sendNeonInternalSms } from "@/lib/neon-functions";
 
 export type CouponActionState = { code?: string; error?: string; smsMessage?: string };
 
@@ -24,7 +24,7 @@ export async function createBookAccessCoupon(_previous: CouponActionState, formD
   if (application?.status !== "approved") return { error: "Akaunti yako ya muuzaji haijaidhinishwa." };
 
   const { data: book } = await supabase.from("books")
-    .select("id,price_tzs,status").eq("id", bookId).eq("seller_id", user.id).maybeSingle();
+    .select("id,title,price_tzs,status").eq("id", bookId).eq("seller_id", user.id).maybeSingle();
   if (!book || book.status !== "approved" || book.price_tzs <= 0) {
     return { error: "Coupon inaweza kutengenezwa kwa kitabu cha kulipia kilichoidhinishwa pekee." };
   }
@@ -70,17 +70,19 @@ export async function createBookAccessCoupon(_previous: CouponActionState, formD
     if (!notificationError) smsMessage = "Taarifa imehifadhiwa kwenye kengele ya mteja.";
   }
 
-  const { data: smsResult, error: smsError } = await invokeNeonFunction(supabase, "notifyCustomerCoupon", {
-    request_id: request.id, code,
-  });
-  if (!smsError && smsResult?.success) {
+  const smsResult = await sendNeonInternalSms(
+    request.customer_phone,
+    "MaarifaBooks: Coupon ya kitabu " + book.title + " ni " + code +
+      ". Ingiza msimbo huu kwenye MaarifaBooks ili kufungua kitabu. Usimshirikishe mtu mwingine.",
+  );
+  if (smsResult.success) {
     smsMessage = "SMS ya coupon imetumwa kwa mteja.";
     if (request.customer_user_id) {
       await supabase.from("account_notifications").update({ sms_status: "sent", sms_error: null })
         .eq("user_id", request.customer_user_id).eq("request_id", request.id).eq("notification_type", "coupon_received").eq("sms_status", "pending");
     }
   } else {
-    const reason = smsResult?.error || smsError?.message || "Huduma ya SMS haijapatikana.";
+    const reason = smsResult.error || "Huduma ya SMS haijapatikana.";
     smsMessage = "Coupon imetengenezwa lakini SMS haikutumwa: " + reason;
     if (request.customer_user_id) {
       await supabase.from("account_notifications").update({ sms_status: "failed", sms_error: reason })
