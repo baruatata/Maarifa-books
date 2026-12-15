@@ -2,9 +2,14 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Next.js 16 uses proxy.ts instead of middleware.ts.
-// Keep Supabase session refresh active while Neon Auth is introduced behind a feature flag.
+// Better Auth sessions are managed by the Better Auth handler; only refresh legacy Supabase cookies.
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
+  const hasBetterAuthSession = request.cookies.getAll().some(({ name }) =>
+    name.endsWith("better-auth.session_token"),
+  );
+  if (hasBetterAuthSession) return response;
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return response;
