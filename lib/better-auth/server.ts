@@ -74,7 +74,7 @@ export function getBetterAuth() {
         sendOTP: async ({ phoneNumber: phone, code }) => {
           const endpoint = process.env.NEON_BETTER_AUTH_OTP_URL;
           const token = process.env.NEON_BETTER_AUTH_OTP_TOKEN;
-          if (!endpoint || !token) {
+          if (process.env.NEON_BETTER_AUTH_SMS_ENABLED !== "true" || !endpoint || !token) {
             throw new Error("Huduma ya kutuma OTP haijawezeshwa kwenye mazingira ya majaribio.");
           }
           const response = await fetch(endpoint, {
