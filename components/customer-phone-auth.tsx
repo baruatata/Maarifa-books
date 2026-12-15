@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { betterAuthClient } from "@/lib/better-auth/client";
+import { linkGuestHistory } from "@/app/auth/actions";
 import { useLanguage } from "@/components/language-provider";
 
 function toE164(value: string, en: boolean) {
@@ -68,6 +69,8 @@ export function CustomerPhoneAuth({ next, hideModeSelect = false }: { next?: str
     try {
       const phone = toE164(phoneInput, en);
       if (!/^\d{6}$/.test(code.trim())) throw new Error(en ? "Enter the 6-digit OTP." : "Ingiza OTP yenye tarakimu 6.");
+      const beforeVerification = await betterAuthClient.getSession();
+      const guestUserId = beforeVerification.data?.user?.isAnonymous ? beforeVerification.data.user.id : null;
       const { data, error: verifyError } = await betterAuthClient.phoneNumber.verify({
         phoneNumber: phone,
         code: code.trim(),
@@ -75,6 +78,7 @@ export function CustomerPhoneAuth({ next, hideModeSelect = false }: { next?: str
       });
       if (verifyError) throw new Error(verifyError.message || (en ? "Unable to verify the account." : "Imeshindikana kuthibitisha akaunti."));
       if (!data?.user?.id) throw new Error(en ? "Unable to verify the account." : "Imeshindikana kuthibitisha akaunti.");
+      if (guestUserId) await linkGuestHistory(guestUserId);
       if (mode === "signup" && name.trim().length >= 2) {
         const nameResult = await betterAuthClient.updateUser({ name: name.trim() });
         if (nameResult.error) throw new Error(nameResult.error.message);
