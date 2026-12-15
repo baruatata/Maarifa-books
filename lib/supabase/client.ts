@@ -39,7 +39,7 @@ export function createClient() {
     },
   });
 
-  // Keep Supabase Auth active; send table and RPC calls to Neon in Preview.
+  // Use Better Auth JWTs for Neon table/RPC calls when enabled; keep legacy fallback.
   return new Proxy(authClient, {
     get(target, property, receiver) {
       if (property === "from") return neonData.from.bind(neonData);
