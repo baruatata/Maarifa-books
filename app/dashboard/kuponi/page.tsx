@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/better-auth/current-user";
 import { CreateBookCoupon } from "@/components/create-book-coupon";
 import { confirmCouponRequestPayment } from "./actions";
 import { LanguageText } from "@/components/language-provider";
 
 export default async function SellerCouponsPage() {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) redirect("/ingia");
 
   const { data: application } = await supabase.from("seller_applications")
