@@ -134,8 +134,59 @@ async function sendSms(phone, message) {
   }
 }
 
+
+async function handleBetterAuthOtp(req) {
+  if (req.method !== "POST") return json(req, { error: "Method not allowed" }, 405);
+  try {
+    const expected = process.env.NEON_BETTER_AUTH_OTP_TOKEN;
+    const provided = (req.headers.get("authorization") ?? "").replace(/^Bearer\\s+/i, "");
+    if (!expected || !provided || !constantTimeEqual(provided, expected)) {
+      return json(req, { error: "Unauthorized" }, 401);
+    }
+    const input = await req.json();
+    const eventId = String(input.eventId ?? "");
+    const phone = String(input.phoneNumber ?? "");
+    const code = String(input.code ?? "");
+    if (!/^[0-9a-f-]{36}$/i.test(eventId) || !/^\\+[1-9]\\d{7,14}$/.test(phone) || !/^\\d{6}$/.test(code)) {
+      return json(req, { error: "Invalid OTP delivery payload" }, 400);
+    }
+
+    const recent = await pool.query(
+      "select count(*)::int as count from better_auth.otp_delivery where phone_number=$1 and status='sent' and created_at > now() - interval '60 seconds'",
+      [phone]
+    );
+    if ((recent.rows[0]?.count ?? 0) >= 2) {
+      return json(req, { error: "Subiri dakika moja kabla ya kuomba OTP nyingine." }, 429);
+    }
+
+    const reservation = await pool.query(
+      "insert into better_auth.otp_delivery (event_id, phone_number, status) values ($1,$2,'pending') on conflict (event_id) do nothing returning event_id",
+      [eventId, phone]
+    );
+    if (!reservation.rowCount) return new Response(null, { status: 204, headers: corsHeaders(req) });
+
+    try {
+      await sendSms(phone.replace(/^\\+/, ""), "Msimbo wako wa kuingia MaarifaBooks ni " + code +
+        ". Utatumika ndani ya dakika 5. Usimpe mtu yeyote.");
+      await pool.query(
+        "update better_auth.otp_delivery set status='sent', sent_at=now() where event_id=$1",
+        [eventId]
+      );
+    } catch (error) {
+      await pool.query("delete from better_auth.otp_delivery where event_id=$1", [eventId]);
+      console.error("Better Auth OTP delivery failed:", error instanceof Error ? error.message : "unknown");
+      return json(req, { error: "Imeshindikana kutuma OTP kwa sasa." }, 503);
+    }
+    return new Response(null, { status: 204, headers: corsHeaders(req) });
+  } catch (error) {
+    console.error("Better Auth OTP request rejected:", error instanceof Error ? error.message : "unknown");
+    return json(req, { error: "Ombi la OTP halijakubaliwa." }, 400);
+  }
+}
+
 export default {
   async fetch(req) {
+    if (req.headers.get("x-maarifa-better-auth-otp") === "1") return handleBetterAuthOtp(req);
     if (req.headers.has("neon-better-auth-signature")) return handleNeonAuthWebhook(req);
     if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(req) });
     if (req.method !== "POST") return json(req, { error: "Method not allowed" }, 405);
