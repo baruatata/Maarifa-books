@@ -22,10 +22,10 @@ MaarifaBooks customer self-service requires phone-first registration using eHub 
 
 ## Legacy identity import status
 
-- 8 eligible identities have been copied into the isolated Better Auth schema using their existing UUIDs.
+- 8 eligible identities have been copied into the isolated Better Auth schema using their existing UUIDs. The migration map now links all 8 UUIDs to Better Auth: 7 are marked `created`, and 1 unverified phone account remains `phone_link_required`.
 - 5 email identities have their existing bcrypt password hashes copied into Better Auth credential accounts; Better Auth is configured to verify the compatible bcrypt hashes. Passwords themselves were never accessed or exposed.
 - 3 phone identities have been imported. 2 previously verified phone numbers retain their verified status; the remaining number must complete OTP verification.
-- 7 blocked identities were deliberately not imported.
+- 7 blocked identities were deliberately not imported. Their profiles and marketplace records remain preserved in Neon, but login stays blocked until an administrator verifies ownership.
 - Existing profile, book, order and coupon records were not rewritten. Password hashes were transferred directly from the source database to the isolated Neon candidate and were not printed in tool output, logs, or chat. No SMS/email was sent.
 
 ## Required before cutover
