@@ -3,6 +3,7 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { phoneNumber, jwt } from "better-auth/plugins";
 import { Pool } from "pg";
+import { randomUUID } from "node:crypto";
 
 let authInstance: any;
 let databasePool: Pool | undefined;
@@ -81,8 +82,9 @@ export function getBetterAuth() {
             headers: {
               Authorization: `Bearer ${token}`,
               "Content-Type": "application/json",
+              "X-Maarifa-Better-Auth-OTP": "1",
             },
-            body: JSON.stringify({ phoneNumber: phone, code }),
+            body: JSON.stringify({ phoneNumber: phone, code, eventId: randomUUID() }),
             cache: "no-store",
             signal: AbortSignal.timeout(8_000),
           });
