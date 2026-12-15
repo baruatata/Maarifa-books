@@ -286,3 +286,48 @@ alter table public.seller_payout_methods
   add constraint seller_payout_methods_seller_id_fkey foreign key (seller_id) references public.profiles(id);
 alter table public.seller_phone_otps
   add constraint seller_phone_otps_user_id_fkey foreign key (user_id) references public.profiles(id);
+
+create or replace function auth_bridge.link_anonymous_user(
+  p_anonymous_user_id uuid,
+  p_new_user_id uuid
+) returns void
+language plpgsql
+security definer
+set search_path = pg_catalog, public, auth_bridge
+as $function$
+begin
+  if p_anonymous_user_id is null or p_new_user_id is null or p_anonymous_user_id = p_new_user_id then
+    raise exception 'Anonymous account link is invalid';
+  end if;
+  if not exists (select 1 from public.profiles where id = p_anonymous_user_id)
+     or not exists (select 1 from public.profiles where id = p_new_user_id) then
+    raise exception 'Both profiles must exist before linking';
+  end if;
+
+  update public.book_coupon_requests
+     set customer_user_id = p_new_user_id
+   where customer_user_id = p_anonymous_user_id;
+
+  insert into public.book_entitlements (buyer_id, book_id, source_code_id, created_at)
+  select p_new_user_id, book_id, source_code_id, created_at
+    from public.book_entitlements
+   where buyer_id = p_anonymous_user_id
+  on conflict do nothing;
+  delete from public.book_entitlements where buyer_id = p_anonymous_user_id;
+
+  update public.orders set buyer_id = p_new_user_id where buyer_id = p_anonymous_user_id;
+  update public.payment_submissions set buyer_id = p_new_user_id where buyer_id = p_anonymous_user_id;
+  update public.account_notifications set user_id = p_new_user_id where user_id = p_anonymous_user_id;
+  update public.support_tickets set user_id = p_new_user_id where user_id = p_anonymous_user_id;
+
+  insert into public.marketing_consents
+    (user_id, channel, consented, consent_text_version, consented_at, withdrawn_at, created_at)
+  select p_new_user_id, channel, consented, consent_text_version, consented_at, withdrawn_at, created_at
+    from public.marketing_consents
+   where user_id = p_anonymous_user_id
+  on conflict (user_id, channel) do nothing;
+  delete from public.marketing_consents where user_id = p_anonymous_user_id;
+end;
+$function$;
+revoke all on function auth_bridge.link_anonymous_user(uuid,uuid) from public;
+grant execute on function auth_bridge.link_anonymous_user(uuid,uuid) to mb_auth_app;
