@@ -57,18 +57,27 @@ async function handleBetterAuthOtp(req) {
     const input = await req.json();
     const eventId = String(input.eventId ?? "");
     const phone = String(input.phoneNumber ?? "");
+    const type = String(input.type ?? "otp");
     const code = String(input.code ?? "");
-    if (!/^[0-9a-f-]{36}$/i.test(eventId) || !/^\+[1-9]\d{7,14}$/.test(phone) || !/^\d{6}$/.test(code)) {
+    const message = String(input.message ?? "").trim();
+    if (!/^[0-9a-f-]{36}$/i.test(eventId) || !/^\+[1-9]\d{7,14}$/.test(phone)) {
       return json({ error: "Invalid OTP delivery payload" }, 400);
+    }
+    if (type === "notification" ? (!message || message.length > 300) : !/^\d{6}$/.test(code)) {
+      return json({ error: "Invalid SMS message" }, 400);
     }
     if (completedEvents.has(eventId)) return new Response(null, { status: 204 });
     const now = Date.now();
     const previous = recentRequests.get(phone) ?? [];
     const recent = previous.filter((timestamp) => now - timestamp < 60_000);
-    if (recent.length >= 2) return json({ error: "Subiri dakika moja kabla ya kuomba OTP nyingine." }, 429);
+    const limit = type === "notification" ? 5 : 2;
+    if (recent.length >= limit) return json({ error: "Subiri kidogo kabla ya kutuma SMS nyingine." }, 429);
     recent.push(now);
     recentRequests.set(phone, recent);
-    await sendSms(phone.slice(1), "Msimbo wako wa kuingia MaarifaBooks ni " + code + ". Utatumika ndani ya dakika 5. Usimpe mtu yeyote.");
+    const sms = type === "notification"
+      ? message
+      : "Msimbo wako wa kuingia MaarifaBooks ni " + code + ". Utatumika ndani ya dakika 5. Usimpe mtu yeyote.";
+    await sendSms(phone.slice(1), sms);
     completedEvents.add(eventId);
     if (completedEvents.size > 5000) completedEvents.clear();
     return new Response(null, { status: 204 });
