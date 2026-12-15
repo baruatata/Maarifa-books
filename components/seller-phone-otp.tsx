@@ -15,7 +15,17 @@ export function SellerPhoneOtp({ phone, verified }: { phone: string; verified: b
     setBusy(true);
     setMessage("");
     try {
-      const normalizedPhone = phone.startsWith("+") ? phone : "+" + phone.replace(/\D/g, "");
+      const digits = phone.replace(/\D/g, "");
+      const normalizedPhone = digits.startsWith("0") && digits.length === 10
+        ? "+255" + digits.slice(1)
+        : digits.startsWith("255") && digits.length === 12
+          ? "+" + digits
+          : digits.length === 9 && /^[67]/.test(digits)
+            ? "+255" + digits
+            : phone.startsWith("+") ? phone : "";
+      if (!/^\+255[67]\d{8}$/.test(normalizedPhone)) {
+        throw new Error(en ? "The registered phone number is invalid." : "Namba ya simu iliyosajiliwa si sahihi.");
+      }
       const { data: sessionData } = await betterAuthClient.getSession();
       if (!sessionData?.user?.id) throw new Error(en ? "Your session has expired. Please sign in again." : "Kikao kimeisha. Ingia tena kwenye akaunti yako.");
 
