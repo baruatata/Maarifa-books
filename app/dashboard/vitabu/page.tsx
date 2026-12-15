@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/better-auth/current-user";
 import { LanguageText } from "@/components/language-provider";
 import { createNeonDownloadUrl } from "@/lib/neon-storage";
 import { getApprovedBooks } from "@/lib/neon-catalog";
 
 export default async function FreeBooksPage() {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) {
     const { data: guest, error } = await supabase.auth.signInAnonymously({ options: { data: { preferred_language: "sw" } } });
     if (error || !guest.user) redirect("/ingia");
