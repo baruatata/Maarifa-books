@@ -159,3 +159,47 @@ end;
 $function$;
 revoke all on function auth_bridge.mark_profile_phone_verified(uuid,text) from public;
 grant execute on function auth_bridge.mark_profile_phone_verified(uuid,text) to mb_auth_app;
+
+create or replace function auth_bridge.create_profile_for_better_auth(
+  p_user_id uuid,
+  p_full_name text,
+  p_phone text,
+  p_email text,
+  p_preferred_language text,
+  p_sms_welcome_consent boolean
+) returns void
+language plpgsql
+security definer
+set search_path = pg_catalog, public, auth_bridge
+as $function$
+begin
+  if p_user_id is null then raise exception 'User ID is required'; end if;
+  if p_full_name is not null and length(btrim(p_full_name)) > 160 then raise exception 'Full name is too long'; end if;
+  if p_phone is not null and length(btrim(p_phone)) > 32 then raise exception 'Phone number is too long'; end if;
+  if p_email is not null and length(btrim(p_email)) > 320 then raise exception 'Email address is too long'; end if;
+  insert into public.profiles (id, full_name, email, phone, preferred_language, role)
+  values (
+    p_user_id,
+    nullif(btrim(p_full_name), ''),
+    nullif(btrim(p_email), ''),
+    nullif(btrim(p_phone), ''),
+    case when p_preferred_language = 'en' then 'en' else 'sw' end,
+    'buyer'
+  )
+  on conflict (id) do nothing;
+
+  if coalesce(p_sms_welcome_consent, false) then
+    insert into public.marketing_consents
+      (user_id, channel, consented, consent_text_version, consented_at)
+    values
+      (p_user_id, 'sms', true, 'buyer-welcome-sms-v1', now())
+    on conflict (user_id, channel) do update
+      set consented = true,
+          consent_text_version = excluded.consent_text_version,
+          consented_at = excluded.consented_at,
+          withdrawn_at = null;
+  end if;
+end;
+$function$;
+revoke all on function auth_bridge.create_profile_for_better_auth(uuid,text,text,text,text,boolean) from public;
+grant execute on function auth_bridge.create_profile_for_better_auth(uuid,text,text,text,text,boolean) to mb_auth_app;
