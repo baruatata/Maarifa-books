@@ -5,8 +5,8 @@ import { getBetterAuth } from "@/lib/better-auth/server";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * Resolve the authenticated identity from Better Auth first. Supabase is
- * retained only as a temporary rollback path while legacy routes are moved.
+ * Resolve the authenticated identity from Better Auth first. Supabase remains
+ * only as a temporary compatibility and rollback path.
  */
 export async function getCurrentUser(): Promise<any | null> {
   try {
