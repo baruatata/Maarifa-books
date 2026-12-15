@@ -20,6 +20,14 @@ MaarifaBooks customer self-service requires phone-first registration using eHub 
 - A database hook creates a buyer profile after a new Better Auth user is created.
 - OTP delivery is deliberately disabled until a dedicated, authenticated Neon Function is deployed. No SMS is sent by this configuration.
 
+## Legacy identity import status
+
+- 8 eligible identities have been copied into the isolated Better Auth schema using their existing UUIDs.
+- 5 email identities have credential accounts with no imported password hash; each must complete a secure password reset before password sign-in.
+- 3 phone identities have been imported. Only phone numbers already confirmed by the legacy provider were marked verified; the remaining number must complete OTP linking.
+- 7 blocked identities were deliberately not imported.
+- Existing profile, book, order and coupon records were not rewritten. No password hashes were read or copied, and no SMS/email was sent.
+
 ## Required before cutover
 
 1. Deploy and test the isolated Better Auth schema and API in Preview.
