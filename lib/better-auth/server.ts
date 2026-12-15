@@ -249,3 +249,19 @@ export async function getAdminNotificationPhones(): Promise<string[]> {
     .map((row) => row.phone)
     .filter((phone): phone is string => typeof phone === "string" && phone.length > 0);
 }
+
+export async function linkAnonymousUserHistory(anonymousUserId: string, newUserId: string): Promise<void> {
+  if (!databasePool) throw new Error("Better Auth database is unavailable.");
+  if (!/^[0-9a-f-]{36}$/i.test(anonymousUserId) || !/^[0-9a-f-]{36}$/i.test(newUserId) || anonymousUserId === newUserId) {
+    throw new Error("Guest account link is invalid.");
+  }
+  const guest = await databasePool.query(
+    'select "isAnonymous" from better_auth."user" where "id" = $1 limit 1',
+    [anonymousUserId],
+  );
+  if (guest.rows[0]?.isAnonymous !== true) throw new Error("The previous account is not a guest account.");
+  await databasePool.query(
+    "select auth_bridge.link_anonymous_user($1::uuid, $2::uuid)",
+    [anonymousUserId, newUserId],
+  );
+}
