@@ -123,3 +123,13 @@ grant usage, select, update on all sequences in schema better_auth to mb_auth_ap
 -- Keep these grants after all auth tables have been created.
 grant select, insert, update, delete on all tables in schema better_auth to mb_auth_app;
 grant usage, select, update on all sequences in schema better_auth to mb_auth_app;
+
+create table if not exists better_auth.otp_delivery (
+  event_id uuid primary key,
+  phone_number text not null,
+  status text not null default 'pending',
+  created_at timestamptz not null default now(),
+  sent_at timestamptz
+);
+create index if not exists better_auth_otp_delivery_phone_created_idx
+  on better_auth.otp_delivery (phone_number, created_at desc);
