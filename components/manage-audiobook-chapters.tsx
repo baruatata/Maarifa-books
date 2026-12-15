@@ -1,7 +1,7 @@
 "use client";
 
 import {useState} from "react";
-import {createBrowserClient} from "@supabase/ssr";
+import { betterAuthClient } from "@/lib/better-auth/client";
 import {addAudiobookChapter,updateAudiobookChapter} from "@/app/dashboard/kitabu/actions";
 import { useLanguage } from "@/components/language-provider";
 import { uploadNeonObject, removeNeonObjectsClient } from "@/lib/neon-storage-client";
