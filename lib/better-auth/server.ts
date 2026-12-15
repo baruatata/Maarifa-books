@@ -195,8 +195,15 @@ export function getBetterAuth() {
                 ? user.email
                 : null;
             await databasePool.query(
-              "select auth_bridge.create_profile_for_better_auth($1::uuid, $2, $3, $4)",
-              [user.id, user.name || null, phone, email],
+              "select auth_bridge.create_profile_for_better_auth($1::uuid, $2, $3, $4, $5, $6)",
+              [
+                user.id,
+                user.name || null,
+                phone,
+                email,
+                user.preferredLanguage === "en" ? "en" : "sw",
+                user.smsWelcomeConsent === true,
+              ],
             );
           },
         },
