@@ -203,3 +203,52 @@ end;
 $function$;
 revoke all on function auth_bridge.create_profile_for_better_auth(uuid,text,text,text,text,boolean) from public;
 grant execute on function auth_bridge.create_profile_for_better_auth(uuid,text,text,text,text,boolean) to mb_auth_app;
+
+create or replace function auth_bridge.admin_create_seller(
+  p_user_id uuid,
+  p_store_name text,
+  p_phone text,
+  p_full_name text,
+  p_admin_id uuid
+) returns void
+language plpgsql
+security definer
+set search_path = pg_catalog, public, auth_bridge
+as $function$
+begin
+  if auth.uid() is null or auth.uid() <> p_admin_id or not private.is_admin() then
+    raise exception 'Admin permission is required';
+  end if;
+  if p_user_id is null or p_store_name is null or length(btrim(p_store_name)) < 2 or length(btrim(p_store_name)) > 120 then
+    raise exception 'Store name is invalid';
+  end if;
+  if p_phone is null or length(btrim(p_phone)) < 9 or length(btrim(p_phone)) > 32 then
+    raise exception 'Seller phone is invalid';
+  end if;
+  if not exists (select 1 from public.profiles where id = p_user_id) then
+    raise exception 'Seller profile does not exist';
+  end if;
+
+  update public.profiles
+     set role = 'seller',
+         seller_status = 'approved',
+         full_name = coalesce(nullif(btrim(p_full_name), ''), full_name),
+         phone = btrim(p_phone)
+   where id = p_user_id;
+
+  insert into public.seller_applications
+    (user_id, store_name, phone_number, status, reviewed_by, reviewed_at, review_note)
+  values
+    (p_user_id, btrim(p_store_name), btrim(p_phone), 'approved', auth.uid(), now(),
+     'Ameongezwa na Admin kupitia usajili wa moja kwa moja.')
+  on conflict (user_id) do update
+    set store_name = excluded.store_name,
+        phone_number = excluded.phone_number,
+        status = 'approved',
+        reviewed_by = auth.uid(),
+        reviewed_at = now(),
+        review_note = excluded.review_note;
+end;
+$function$;
+revoke all on function auth_bridge.admin_create_seller(uuid,text,text,text,uuid) from public;
+grant execute on function auth_bridge.admin_create_seller(uuid,text,text,text,uuid) to authenticated;
