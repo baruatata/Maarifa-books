@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createBrowserClient } from "@supabase/ssr";
+import { betterAuthClient } from "@/lib/better-auth/client";
 import { createFirstChapterPreview } from "@/lib/book-preview";
 import { saveSellerBookPreview } from "@/app/dashboard/kitabu/actions";
 import { useLanguage } from "@/components/language-provider";
@@ -26,10 +26,6 @@ export function GenerateBookPreview({ bookId, currentFilePath, format, isPaid, h
     if (!currentFilePath || !["pdf", "epub"].includes(format) || !isPaid) return;
     setBusy(true);
     setMessage(en ? "Reading the uploaded book and preparing Chapter One..." : "Inasoma kitabu ulichopakia na kuandaa sampuli ya Sura ya Kwanza...");
-    const supabase = createBrowserClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
-    );
     let uploadedPath: string | null = null;
     try {
       const source = await downloadNeonObject(currentFilePath);
@@ -37,8 +33,9 @@ export function GenerateBookPreview({ bookId, currentFilePath, format, isPaid, h
       const extension = format === "epub" ? "epub" : "pdf";
       const sourceFile = new File([source], "book." + extension, { type: format === "epub" ? "application/epub+zip" : "application/pdf" });
       const preview = await createFirstChapterPreview(sourceFile, format as "pdf" | "epub");
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error(en ? "Please sign in again." : "Tafadhali ingia tena.");
+      const { data: sessionData } = await betterAuthClient.getSession();
+      const user = sessionData?.user;
+      if (!user?.id) throw new Error(en ? "Please sign in again." : "Tafadhali ingia tena.");
       uploadedPath = user.id + "/" + bookId + "/preview-generated-" + Date.now() + "." + extension;
       setMessage(en ? "Saving the free preview..." : "Inahifadhi sampuli ya bure...");
       await uploadNeonObject(uploadedPath, preview, format === "epub" ? "application/epub+zip" : "application/pdf");
