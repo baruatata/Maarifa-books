@@ -4,6 +4,7 @@ import { betterAuth } from "better-auth";
 import { phoneNumber, jwt } from "better-auth/plugins";
 import { Pool } from "pg";
 import { randomUUID } from "node:crypto";
+import bcrypt from "bcryptjs";
 
 let authInstance: any;
 let databasePool: Pool | undefined;
@@ -60,6 +61,10 @@ export function getBetterAuth() {
       enabled: true,
       // Preview-only while the Resend verification/reset delivery is wired.
       requireEmailVerification: false,
+      password: {
+        hash: (password) => bcrypt.hash(password, 12),
+        verify: ({ hash, password }) => bcrypt.compare(password, hash),
+      },
     },
     plugins: [
       phoneNumber({
