@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/better-auth/current-user";
 import { createNeonUploadUrl } from "@/lib/neon-storage";
 
 const ALLOWED = new Set(["application/pdf","application/epub+zip","image/jpeg","image/png","image/webp","audio/mpeg","audio/mp4"]);
 export async function POST(request: Request) {
   try {
     const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await getCurrentUser();
     if (!user) return NextResponse.json({ error: "Ingia kwanza." }, { status: 401 });
     const body = await request.json();
     const path = typeof body.path === "string" ? body.path : "";
