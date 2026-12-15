@@ -9,6 +9,51 @@ import bcrypt from "bcryptjs";
 let authInstance: any;
 let databasePool: Pool | undefined;
 
+function escapeEmailHtml(value: string) {
+  return value.replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[char] ?? char);
+}
+
+async function deliverAuthEmail(input: {
+  email: string;
+  name: string;
+  url: string;
+  kind: "signup" | "recovery";
+}) {
+  const webhook = process.env.MAARIFABOOKS_EMAIL_WEBHOOK_URL;
+  if (!webhook) throw new Error("Huduma ya barua pepe haijasanidiwa.");
+  const target = new URL(input.url);
+  const base = new URL(getBaseUrl());
+  if (target.origin !== base.origin) throw new Error("Kiungo cha uthibitisho hakijaruhusiwa.");
+
+  const isRecovery = input.kind === "recovery";
+  const subject = isRecovery
+    ? "Badilisha nenosiri lako la MaarifaBooks"
+    : "Thibitisha barua pepe yako ya MaarifaBooks";
+  const heading = isRecovery ? "Umeomba kubadilisha nenosiri" : "Karibu MaarifaBooks!";
+  const message = isRecovery
+    ? "Bonyeza kitufe hapa chini kuweka nenosiri jipya. Ikiwa hukuomba mabadiliko haya, puuza ujumbe huu."
+    : "Bonyeza kitufe hapa chini kuthibitisha barua pepe yako na kukamilisha usajili.";
+  const button = isRecovery ? "Badilisha nenosiri" : "Thibitisha barua pepe";
+  const safeName = escapeEmailHtml(input.name || "Mteja wa MaarifaBooks");
+  const safeUrl = escapeEmailHtml(input.url);
+  const html = `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#f5f7fb;padding:24px;font-family:Arial,sans-serif;color:#17243a;line-height:1.6"><div style="max-width:560px;margin:auto;background:#fff;padding:28px;border:1px solid #e5eaf2;border-radius:12px"><h2 style="color:#142b52">MaarifaBooks</h2><h3>${heading}</h3><p>Habari ${safeName},</p><p>${message}</p><p style="margin:28px 0"><a href="${safeUrl}" style="display:inline-block;background:#c91f2c;color:#fff;padding:12px 22px;border-radius:6px;text-decoration:none">${button}</a></p><p style="font-size:13px;color:#596579">Ikiwa kitufe hakifunguki, nakili kiungo hiki kwenye kivinjari chako:<br><a href="${safeUrl}">${safeUrl}</a></p><p style="font-size:13px;color:#596579">Kiungo hiki ni cha matumizi mara moja tu. Usimshirikishe mtu mwingine.</p><p>Timu ya MaarifaBooks</p></div></body></html>`;
+
+  const response = await fetch(webhook, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      user: { email: input.email },
+      email_data: { email_action_type: input.kind },
+      email_content: { subject, html },
+    }),
+    cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) throw new Error("Huduma ya kutuma barua pepe haikupokea ombi.");
+}
+
 function getBaseUrl() {
   if (process.env.BETTER_AUTH_URL) return process.env.BETTER_AUTH_URL;
   if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
@@ -60,10 +105,21 @@ export function getBetterAuth() {
     emailAndPassword: {
       enabled: true,
       // Preview-only while the Resend verification/reset delivery is wired.
-      requireEmailVerification: false,
+      requireEmailVerification: true,
+      sendResetPassword: async ({ user, url }) => {
+        await deliverAuthEmail({ email: user.email, name: user.name, url, kind: "recovery" });
+      },
       password: {
         hash: (password) => bcrypt.hash(password, 12),
         verify: ({ hash, password }) => bcrypt.compare(password, hash),
+      },
+    },
+    emailVerification: {
+      sendOnSignUp: true,
+      autoSignInAfterVerification: true,
+      expiresIn: 3600,
+      sendVerificationEmail: async ({ user, url }) => {
+        await deliverAuthEmail({ email: user.email, name: user.name, url, kind: "signup" });
       },
     },
     plugins: [
