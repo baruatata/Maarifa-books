@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/better-auth/current-user";
 import { SellerPhoneOtp } from "@/components/seller-phone-otp";
 import { LanguageText } from "@/components/language-provider";
 
 export default async function AccountSecurityPage() {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) redirect("/ingia");
 
   const [{ data: profile }, { data: application }] = await Promise.all([
