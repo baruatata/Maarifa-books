@@ -93,6 +93,8 @@ export function getBetterAuth() {
       }),
       jwt({
         jwt: {
+          issuer: baseURL,
+          audience: "authenticated",
           definePayload: ({ user }) => ({
             id: user.id,
             role: "authenticated",
