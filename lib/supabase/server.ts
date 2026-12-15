@@ -22,8 +22,9 @@ export async function createClient() {
     },
   });
 
-  // The Neon URL is only configured for the migration Preview branch.
-  // Supabase Auth remains the identity provider while database queries use Neon.
+  // The Neon URL is configured only for the migration Preview branch.
+  // Better Auth JWTs take priority when the candidate Data API flag is enabled;
+  // legacy Supabase sessions remain a temporary rollback fallback.
   const dataApiUrl = process.env.NEXT_PUBLIC_NEON_DATA_API_URL;
   if (!dataApiUrl) return authClient;
 
@@ -56,8 +57,8 @@ export async function createClient() {
     },
   });
 
-  // Preserve Supabase Auth, Functions and Storage while routing PostgREST
-  // table queries and RPC calls to Neon on the migration Preview only.
+  // Keep legacy Supabase session support during rollback while routing table
+  // queries and RPC calls to the candidate Neon Data API.
   return new Proxy(authClient, {
     get(target, property, receiver) {
       if (property === "from") return neonData.from.bind(neonData);
