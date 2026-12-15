@@ -52,3 +52,11 @@ The current migration map contains 15 legacy identities: 5 email accounts have b
 - The former Neon Managed Auth test route is disabled in the candidate Preview environment.
 - The candidate Better Auth password hashes are preserved, but original-password login has not yet been tested in a running Preview.
 - No Preview deployment has been created for this branch, no real SMS or email has been sent, and Production remains unchanged.
+
+
+## Latest verified checkpoint
+
+- GitHub Actions build for the isolated migration branch passed on commit `a6a36e4f459aa89324cef5168c1dfc7434aa8efe`.
+- All 23 public tables on the candidate have RLS enabled. Internal migration, webhook and SMS ledgers are RLS-protected and not granted to anonymous/authenticated Data API roles.
+- Candidate Data API aggregates are disabled; only the `public` schema is exposed and OpenAPI is disabled.
+- The Data API still trusts the legacy Supabase JWKS. The Better Auth JWT provider switch and end-to-end JWT/RLS tests are pending Preview.
