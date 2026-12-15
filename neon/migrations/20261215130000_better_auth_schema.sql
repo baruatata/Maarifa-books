@@ -252,3 +252,19 @@ end;
 $function$;
 revoke all on function auth_bridge.admin_create_seller(uuid,text,text,text,uuid) from public;
 grant execute on function auth_bridge.admin_create_seller(uuid,text,text,text,uuid) to authenticated;
+
+create or replace function public.admin_create_seller(
+  p_user_id uuid,
+  p_store_name text,
+  p_phone text,
+  p_full_name text,
+  p_admin_id uuid
+) returns void
+language sql
+security invoker
+set search_path = pg_catalog, public, auth_bridge
+as $function$
+  select auth_bridge.admin_create_seller(p_user_id, p_store_name, p_phone, p_full_name, p_admin_id);
+$function$;
+revoke all on function public.admin_create_seller(uuid,text,text,text,uuid) from public;
+grant execute on function public.admin_create_seller(uuid,text,text,text,uuid) to authenticated;
