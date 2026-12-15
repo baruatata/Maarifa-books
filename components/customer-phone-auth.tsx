@@ -68,7 +68,11 @@ export function CustomerPhoneAuth({ next, hideModeSelect = false }: { next?: str
     try {
       const phone = toE164(phoneInput, en);
       if (!/^\d{6}$/.test(code.trim())) throw new Error(en ? "Enter the 6-digit OTP." : "Ingiza OTP yenye tarakimu 6.");
-      const { data, error: verifyError } = await betterAuthClient.phoneNumber.verify({ phoneNumber: phone, code: code.trim() });
+      const { data, error: verifyError } = await betterAuthClient.phoneNumber.verify({
+        phoneNumber: phone,
+        code: code.trim(),
+        preferredLanguage: en ? "en" : "sw",
+      });
       if (verifyError) throw new Error(verifyError.message || (en ? "Unable to verify the account." : "Imeshindikana kuthibitisha akaunti."));
       if (!data?.user?.id) throw new Error(en ? "Unable to verify the account." : "Imeshindikana kuthibitisha akaunti.");
       if (mode === "signup" && name.trim().length >= 2) {
