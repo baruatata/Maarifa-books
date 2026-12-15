@@ -2,7 +2,8 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { getBetterAuth } from "@/lib/better-auth/server";
+import { getBetterAuth, linkAnonymousUserHistory } from "@/lib/better-auth/server";
+import { getCurrentUser } from "@/lib/better-auth/current-user";
 
 function authRedirect(path: string, message: string, kind: "error" | "success" = "error") {
   const params = new URLSearchParams({ [kind]: message });
@@ -152,4 +153,15 @@ export async function signOut() {
     // The user is redirected even if an already-expired session cannot be revoked.
   }
   redirect("/");
+}
+
+export async function linkGuestHistory(anonymousUserId: string) {
+  const user = await getCurrentUser();
+  if (!user?.id || user.isAnonymous === true) return { success: false };
+  try {
+    await linkAnonymousUserHistory(anonymousUserId, user.id);
+    return { success: true };
+  } catch {
+    return { success: false };
+  }
 }
