@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createBrowserClient } from "@supabase/ssr";
+import { betterAuthClient } from "@/lib/better-auth/client";
 import { replaceSellerBookPdf } from "@/app/dashboard/kitabu/actions";
 import { createFirstChapterPreview } from "@/lib/book-preview";
 import { useLanguage } from "@/components/language-provider";
