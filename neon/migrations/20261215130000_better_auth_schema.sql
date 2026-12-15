@@ -356,3 +356,9 @@ update public.auth_migration_map m
        updated_at = now()
   from better_auth."user" u
  where m.legacy_user_id::text = u.id;
+
+-- Internal migration and delivery ledgers are not exposed through the Data API.
+alter table public.auth_migration_map enable row level security;
+alter table public.neon_auth_webhook_deliveries enable row level security;
+alter table public.storage_migration_manifest enable row level security;
+alter table public.welcome_sms_deliveries enable row level security;
