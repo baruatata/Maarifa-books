@@ -238,3 +238,14 @@ export async function findBetterAuthUserIdByEmail(email: string): Promise<string
   const id = result.rows[0]?.id;
   return typeof id === "string" ? id : null;
 }
+
+export async function getAdminNotificationPhones(): Promise<string[]> {
+  getBetterAuth();
+  if (!databasePool) return [];
+  const result = await databasePool.query(
+    "select phone from auth_bridge.get_admin_notification_phones()",
+  );
+  return result.rows
+    .map((row) => row.phone)
+    .filter((phone): phone is string => typeof phone === "string" && phone.length > 0);
+}
