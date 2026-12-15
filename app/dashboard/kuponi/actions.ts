@@ -4,13 +4,14 @@ import { redirect } from "next/navigation";
 
 import { createHash, randomInt } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/better-auth/current-user";
 import { invokeNeonFunction } from "@/lib/neon-functions";
 
 export type CouponActionState = { code?: string; error?: string; smsMessage?: string };
 
 export async function createBookAccessCoupon(_previous: CouponActionState, formData: FormData): Promise<CouponActionState> {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) return { error: "Ingia kwanza kwenye akaunti yako." };
 
   const bookId = String(formData.get("book_id") ?? "");
@@ -91,7 +92,7 @@ export async function createBookAccessCoupon(_previous: CouponActionState, formD
 
 export async function confirmCouponRequestPayment(formData: FormData) {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) redirect("/ingia");
   const requestId = String(formData.get("request_id") || "");
   if (!/^[0-9a-f-]{36}$/i.test(requestId)) redirect("/dashboard/kuponi");
