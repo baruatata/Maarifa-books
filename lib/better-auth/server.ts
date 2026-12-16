@@ -79,6 +79,8 @@ export function getBetterAuth() {
     max: 5,
     idleTimeoutMillis: 10_000,
     connectionTimeoutMillis: 8_000,
+    // Keep Better Auth's built-in adapter inside its isolated schema.
+    options: "-c search_path=better_auth",
   });
 
   const baseURL = getBaseUrl();
@@ -92,12 +94,10 @@ export function getBetterAuth() {
       "https://maarifabooks.vercel.app",
       "https://*.vercel.app",
     ],
-    database: {
-      dialect: "postgres",
-      type: "postgres",
-      schemaName: "better_auth",
-      casing: "camel",
-    },
+    // Pass the actual pg Pool to Better Auth; the pool search_path
+    // isolates its tables in better_auth without relying on an invalid
+    // string-only dialect configuration.
+    database: databasePool,
     advanced: {
       database: { generateId: "uuid" },
       useSecureCookies: process.env.NODE_ENV === "production",
