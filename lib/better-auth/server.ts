@@ -79,8 +79,12 @@ export function getBetterAuth() {
     max: 5,
     idleTimeoutMillis: 10_000,
     connectionTimeoutMillis: 8_000,
-    // Keep Better Auth's built-in adapter inside its isolated schema.
-    options: "-c search_path=better_auth",
+    // Neon poolers reject startup options such as search_path. pg 8.20+
+    // awaits onConnect before a client is made available to Better Auth.
+    // Set the schema on each newly-created pooled session instead.
+    onConnect: async (client) => {
+      await client.query("SET search_path TO better_auth");
+    },
   });
 
   const baseURL = getBaseUrl();
@@ -94,9 +98,8 @@ export function getBetterAuth() {
       "https://maarifabooks.vercel.app",
       "https://*.vercel.app",
     ],
-    // Pass the actual pg Pool to Better Auth; the pool search_path
-    // isolates its tables in better_auth without relying on an invalid
-    // string-only dialect configuration.
+    // Pass the actual pg Pool to Better Auth; each pooled session is
+    // initialized with the isolated better_auth schema.
     database: databasePool,
     advanced: {
       database: { generateId: "uuid" },
