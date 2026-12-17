@@ -231,6 +231,30 @@ export function getBetterAuth() {
   return authInstance;
 }
 
+export async function getBetterAuthProfileRole(userId: string): Promise<string | null> {
+  getBetterAuth();
+  if (!databasePool || !/^[0-9a-f-]{36}$/i.test(userId)) {
+    throw new Error("Wasifu wa mtumiaji haujapatikana.");
+  }
+  const result = await databasePool.query(
+    "select auth_bridge.get_profile_role($1::uuid) as role",
+    [userId],
+  );
+  const role = result.rows[0]?.role;
+  return typeof role === "string" ? role : null;
+}
+
+export async function syncBetterAuthProfileFullName(userId: string, fullName: string): Promise<void> {
+  getBetterAuth();
+  if (!databasePool || !/^[0-9a-f-]{36}$/i.test(userId)) {
+    throw new Error("Wasifu wa mtumiaji haujapatikana.");
+  }
+  await databasePool.query(
+    "select auth_bridge.sync_profile_full_name($1::uuid, $2)",
+    [userId, fullName],
+  );
+}
+
 export async function findBetterAuthUserIdByEmail(email: string): Promise<string | null> {
   getBetterAuth();
   if (!databasePool) return null;
