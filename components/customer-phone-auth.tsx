@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { createClient } from "@/lib/supabase/client";
 import { betterAuthClient } from "@/lib/better-auth/client";
-import { linkGuestHistory } from "@/app/auth/actions";
+import { completeCustomerPhoneAuth, linkGuestHistory } from "@/app/auth/actions";
 import { useLanguage } from "@/components/language-provider";
 
 function toE164(value: string, en: boolean) {
@@ -83,17 +82,12 @@ export function CustomerPhoneAuth({ next, hideModeSelect = false }: { next?: str
         const nameResult = await betterAuthClient.updateUser({ name: name.trim() });
         if (nameResult.error) throw new Error(nameResult.error.message);
       }
-      const supabase = createClient();
-      const { data: profile, error: profileError } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
-      if (profileError) throw profileError;
-      if (profile?.role && profile.role !== "buyer") {
+      try {
+        await completeCustomerPhoneAuth(mode === "signup" ? name.trim() : "");
+      } catch (profileError) {
         await betterAuthClient.signOut();
-        throw new Error(en ? "Self-service is for customers only. Please use the seller page." : "Huduma ya Jihudumie ni kwa wateja pekee. Tumia ukurasa wa muuzaji.");
+        throw profileError;
       }
-      const profileUpdate: Record<string, string> = { phone, phone_verified_at: new Date().toISOString() };
-      if (mode === "signup" && name.trim().length >= 2) profileUpdate.full_name = name.trim();
-      const { error: profileUpdateError } = await supabase.from("profiles").update(profileUpdate).eq("id", data.user.id);
-      if (profileUpdateError) throw profileUpdateError;
       window.location.assign(next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard/jihudumie");
     } catch (err) {
       setError(err instanceof Error ? err.message : (en ? "OTP verification failed." : "OTP haijathibitishwa."));
