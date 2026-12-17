@@ -120,8 +120,8 @@ export async function requestPasswordReset(formData: FormData) {
   if (!email) redirect("/auth/sahau-nenosiri?error=" + encodeURIComponent("Weka barua pepe uliyotumia kujisajili."));
   const origin = appOrigin();
   try {
-    await getBetterAuth().api.requestPasswordReset({
-      body: { email, redirectTo: new URL("/auth/reset-password", origin).toString() },
+    await getBetterAuth().api.requestPasswordResetEmailOTP({
+      body: { email },
       headers: await headers(),
     });
     console.info("[MaarifaBooks password reset] request processed");
