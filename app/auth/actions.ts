@@ -124,8 +124,13 @@ export async function requestPasswordReset(formData: FormData) {
       body: { email, redirectTo: new URL("/auth/reset-password", origin).toString() },
       headers: await headers(),
     });
-  } catch {
+    console.info("[MaarifaBooks password reset] request processed");
+  } catch (error) {
     // Keep the response generic so account existence is not disclosed.
+    // Do not log the email address, reset token, or request headers.
+    console.error("[MaarifaBooks password reset] request failed", {
+      errorName: error instanceof Error ? error.name : "UnknownError",
+    });
   }
   redirect("/auth/sahau-nenosiri?sent=1");
 }
