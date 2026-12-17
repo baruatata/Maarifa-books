@@ -96,3 +96,7 @@ GRANT EXECUTE ON FUNCTION auth_bridge.mark_profile_phone_verified(uuid,text) TO 
 -- Keep public access constrained by the existing anon RLS policies.
 GRANT SELECT ON public.books, public.book_audio_chapters TO anon;
 GRANT INSERT ON public.book_coupon_requests TO anon;
+
+-- Public RLS policies call this SECURITY DEFINER helper; anon must be able
+-- to execute it so the policy can safely evaluate to false for guests.
+GRANT EXECUTE ON FUNCTION private.is_admin() TO anon;
