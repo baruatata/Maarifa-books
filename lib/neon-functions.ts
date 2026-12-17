@@ -82,6 +82,9 @@ export async function invokeNeonFunction(
 }
 
 export async function sendNeonInternalSms(phoneInput: string, messageInput: string) {
+  if (process.env.NEON_FUNCTIONS_SMS_ENABLED !== "true") {
+    return { success: false, error: "SMS za taarifa zimezimwa kwenye Preview kwa sasa." };
+  }
   const endpoint = process.env.NEON_BETTER_AUTH_OTP_URL;
   const token = process.env.NEON_BETTER_AUTH_OTP_TOKEN;
   const digits = String(phoneInput ?? "").replace(/\D/g, "");
