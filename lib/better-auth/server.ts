@@ -231,6 +231,23 @@ export function getBetterAuth() {
   return authInstance;
 }
 
+export async function getBetterAuthPublicJwks(): Promise<{ keys: Record<string, unknown>[] }> {
+  getBetterAuth();
+  if (!databasePool) throw new Error("Better Auth database is unavailable.");
+  const result = await databasePool.query(
+    'select id, "publicKey", alg from better_auth.jwks where "expiresAt" is null or "expiresAt" > now() order by "createdAt" desc',
+  );
+  const keys = result.rows.map((row) => {
+    const publicKey = JSON.parse(String(row.publicKey));
+    if (!publicKey || typeof publicKey !== "object" || typeof publicKey.kty !== "string") {
+      throw new Error("Invalid Better Auth public signing key.");
+    }
+    return { ...publicKey, alg: String(row.alg), kid: String(row.id) };
+  });
+  if (!keys.length) throw new Error("No active Better Auth signing keys.");
+  return { keys };
+}
+
 export async function getBetterAuthProfileRole(userId: string): Promise<string | null> {
   getBetterAuth();
   if (!databasePool || !/^[0-9a-f-]{36}$/i.test(userId)) {
