@@ -118,7 +118,7 @@ export async function signIn(formData: FormData) {
 export async function requestPasswordReset(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   if (!email) redirect("/auth/sahau-nenosiri?error=" + encodeURIComponent("Weka barua pepe uliyotumia kujisajili."));
-  const origin = process.env.BETTER_AUTH_URL || "https://maarifabooks.vercel.app";
+  const origin = appOrigin();
   try {
     await getBetterAuth().api.requestPasswordReset({
       body: { email, redirectTo: new URL("/auth/reset-password", origin).toString() },
