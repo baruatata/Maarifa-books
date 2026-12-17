@@ -159,7 +159,7 @@ export async function linkGuestHistory(anonymousUserId: string) {
   const user = await getCurrentUser();
   if (!user?.id || user.isAnonymous === true) return { success: false };
   try {
-    await linkAnonymousUserHistory(anonymousUserId, user.id);
+    await linkAnonymousUserHistory(anonymousUserId, user.authUserId ?? user.id);
     return { success: true };
   } catch {
     return { success: false };
