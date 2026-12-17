@@ -104,7 +104,7 @@ export async function signIn(formData: FormData) {
     if (!response.ok) {
       const message = await responseError(response);
       authRedirect(next, message.toLowerCase().includes("email not verified") || message.toLowerCase().includes("email_not_verified")
-        ? "Thibitisha barua pepe yako kupitia kiungo tulichokutumia kabla ya kuingia."
+        ? "Thibitisha barua pepe yako kwa msimbo wa tarakimu 6 tuliokutumia kabla ya kuingia."
         : "Barua pepe au nenosiri si sahihi. Akaunti zilizohamishwa kutoka mfumo wa zamani zinahitaji nenosiri jipya; tumia sehemu ya “Umesahau nenosiri?” kisha angalia barua pepe yako.");
     }
     await applyAuthCookies(response);
