@@ -74,8 +74,12 @@ export function getBetterAuth() {
     throw new Error("Neon Better Auth is not configured for this deployment.");
   }
 
+  const secureDatabaseUrl = new URL(databaseUrl);
+  // Preserve strict TLS verification semantics across pg versions.
+  secureDatabaseUrl.searchParams.set("sslmode", "verify-full");
+
   databasePool = new Pool({
-    connectionString: databaseUrl,
+    connectionString: secureDatabaseUrl.toString(),
     max: 5,
     idleTimeoutMillis: 10_000,
     connectionTimeoutMillis: 8_000,
@@ -111,6 +115,11 @@ export function getBetterAuth() {
         preferredLanguage: { type: "string", required: false, input: true },
         smsWelcomeConsent: { type: "boolean", required: false, input: true },
       },
+    },
+    verification: {
+      // Hash identifiers such as phone numbers before persisting verification rows.
+      // The phone-number plugin does not expose a separate OTP-value storage option.
+      storeIdentifier: "hashed",
     },
     emailAndPassword: {
       enabled: true,
@@ -148,7 +157,6 @@ export function getBetterAuth() {
       phoneNumber({
         otpLength: 6,
         expiresIn: 300,
-        storeOTP: "encrypted",
         allowedAttempts: 3,
         signUpOnVerification: {
           getTempEmail: (phone) =>
@@ -184,7 +192,7 @@ export function getBetterAuth() {
             [user.id, phoneNumber],
           );
         },
-      } as Parameters<typeof phoneNumber>[0] & { storeOTP: "encrypted" }),
+      }),
       jwt({
         jwt: {
           issuer: baseURL,
