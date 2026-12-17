@@ -9,7 +9,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       error={params.error}
       success={params.success}
       next={params.next}
-      initialTab={isCustomerSelfService ? "otp" : "signup"}
+      initialTab={isCustomerSelfService ? "otp" : "login"}
     />
   );
 }
