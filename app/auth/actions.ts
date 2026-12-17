@@ -88,7 +88,7 @@ export async function signUp(formData: FormData) {
     const message = error instanceof Error ? error.message : "Imeshindikana kufungua akaunti.";
     authRedirect(next, message);
   }
-  authRedirect(next, "Akaunti imepokelewa. Angalia barua pepe yako kuthibitisha usajili.", "success");
+  redirect("/auth/thibitisha-barua-pepe?email=" + encodeURIComponent(email) + "&next=" + encodeURIComponent(next));
 }
 
 export async function signIn(formData: FormData) {
@@ -132,7 +132,50 @@ export async function requestPasswordReset(formData: FormData) {
       errorName: error instanceof Error ? error.name : "UnknownError",
     });
   }
-  redirect("/auth/sahau-nenosiri?sent=1");
+  redirect("/auth/sahau-nenosiri?sent=1&email=" + encodeURIComponent(email));
+}
+
+export async function verifySignupEmailOtp(formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const otp = String(formData.get("otp") ?? "").trim();
+  const next = safeNext(String(formData.get("next") ?? ""));
+  if (!email || !/^\\d{6}$/.test(otp)) {
+    redirect("/auth/thibitisha-barua-pepe?error=" + encodeURIComponent("Weka msimbo sahihi wa tarakimu 6.") + "&email=" + encodeURIComponent(email) + "&next=" + encodeURIComponent(next));
+  }
+  try {
+    await getBetterAuth().api.verifyEmailOTP({ body: { email, otp }, headers: await headers() });
+  } catch {
+    redirect("/auth/thibitisha-barua-pepe?error=" + encodeURIComponent("Msimbo si sahihi au muda wake umeisha. Omba msimbo mpya.") + "&email=" + encodeURIComponent(email) + "&next=" + encodeURIComponent(next));
+  }
+  redirect("/ingia?success=" + encodeURIComponent("Barua pepe imethibitishwa. Sasa unaweza kuingia.") + "&next=" + encodeURIComponent(next));
+}
+
+export async function resendSignupEmailOtp(formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const next = safeNext(String(formData.get("next") ?? ""));
+  if (!email) redirect("/auth/thibitisha-barua-pepe?error=" + encodeURIComponent("Weka barua pepe yako.") + "&next=" + encodeURIComponent(next));
+  try {
+    await getBetterAuth().api.sendVerificationOTP({ body: { email, type: "email-verification" }, headers: await headers() });
+  } catch {
+    redirect("/auth/thibitisha-barua-pepe?error=" + encodeURIComponent("Imeshindikana kutuma msimbo. Hakikisha barua pepe ni sahihi kisha jaribu tena.") + "&email=" + encodeURIComponent(email) + "&next=" + encodeURIComponent(next));
+  }
+  redirect("/auth/thibitisha-barua-pepe?sent=1&email=" + encodeURIComponent(email) + "&next=" + encodeURIComponent(next));
+}
+
+export async function resetPasswordWithEmailOtp(formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const otp = String(formData.get("otp") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm_password") ?? "");
+  if (password.length < 8 || password !== confirm || !/^\\d{6}$/.test(otp)) {
+    redirect("/auth/sahau-nenosiri?sent=1&email=" + encodeURIComponent(email) + "&error=" + encodeURIComponent("Hakikisha msimbo una tarakimu 6 na nenosiri zote zinafanana, angalau herufi 8."));
+  }
+  try {
+    await getBetterAuth().api.resetPasswordEmailOTP({ body: { email, otp, password }, headers: await headers() });
+  } catch {
+    redirect("/auth/sahau-nenosiri?sent=1&email=" + encodeURIComponent(email) + "&error=" + encodeURIComponent("Msimbo si sahihi au umeisha muda. Omba mwingine kisha jaribu tena."));
+  }
+  redirect("/ingia?success=" + encodeURIComponent("Nenosiri limebadilishwa. Sasa ingia kwa nenosiri jipya."));
 }
 
 export async function updatePassword(formData: FormData) {
