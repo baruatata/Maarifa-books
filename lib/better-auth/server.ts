@@ -40,18 +40,37 @@ async function deliverAuthEmail(input: {
   const safeUrl = escapeEmailHtml(input.url);
   const html = `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#f5f7fb;padding:24px;font-family:Arial,sans-serif;color:#17243a;line-height:1.6"><div style="max-width:560px;margin:auto;background:#fff;padding:28px;border:1px solid #e5eaf2;border-radius:12px"><h2 style="color:#142b52">MaarifaBooks</h2><h3>${heading}</h3><p>Habari ${safeName},</p><p>${message}</p><p style="margin:28px 0"><a href="${safeUrl}" style="display:inline-block;background:#c91f2c;color:#fff;padding:12px 22px;border-radius:6px;text-decoration:none">${button}</a></p><p style="font-size:13px;color:#596579">Ikiwa kitufe hakifunguki, nakili kiungo hiki kwenye kivinjari chako:<br><a href="${safeUrl}">${safeUrl}</a></p><p style="font-size:13px;color:#596579">Kiungo hiki ni cha matumizi mara moja tu. Usimshirikishe mtu mwingine.</p><p>Timu ya MaarifaBooks</p></div></body></html>`;
 
-  const response = await fetch(webhook, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      user: { email: input.email },
-      email_data: { email_action_type: input.kind },
-      email_content: { subject, html },
-    }),
-    cache: "no-store",
-    signal: AbortSignal.timeout(10_000),
-  });
-  if (!response.ok) throw new Error("Huduma ya kutuma barua pepe haikupokea ombi.");
+  try {
+    const response = await fetch(webhook, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        user: { email: input.email },
+        email_data: { email_action_type: input.kind },
+        email_content: { subject, html },
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) {
+      // Never log the address, reset token, message body, or webhook URL.
+      console.error("[MaarifaBooks auth email] webhook rejected delivery", {
+        kind: input.kind,
+        status: response.status,
+      });
+      throw new Error("Huduma ya kutuma barua pepe haikupokea ombi.");
+    }
+    console.info("[MaarifaBooks auth email] webhook accepted delivery", {
+      kind: input.kind,
+      status: response.status,
+    });
+  } catch (error) {
+    console.error("[MaarifaBooks auth email] delivery failed", {
+      kind: input.kind,
+      errorName: error instanceof Error ? error.name : "UnknownError",
+    });
+    throw error;
+  }
 }
 
 function getBaseUrl() {
