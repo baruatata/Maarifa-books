@@ -2,7 +2,7 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { getBetterAuth, linkAnonymousUserHistory } from "@/lib/better-auth/server";
+import { getBetterAuth, getBetterAuthProfileRole, linkAnonymousUserHistory, syncBetterAuthProfileFullName } from "@/lib/better-auth/server";
 import { getCurrentUser } from "@/lib/better-auth/current-user";
 
 function authRedirect(path: string, message: string, kind: "error" | "success" = "error") {
@@ -164,4 +164,28 @@ export async function linkGuestHistory(anonymousUserId: string) {
   } catch {
     return { success: false };
   }
+}
+
+
+/**
+ * Finish customer phone sign-in using the Better Auth session.
+ * Never use the Supabase browser session to read or update this profile:
+ * the staged Neon identity has no Supabase Auth cookie.
+ */
+export async function completeCustomerPhoneAuth(fullName: string) {
+  const session = await getBetterAuth().api.getSession({ headers: await headers() });
+  const userId = session?.user?.id;
+  if (!userId) throw new Error("Kikao hakijapatikana. Ingia tena.");
+
+  const role = await getBetterAuthProfileRole(userId);
+  if (!role) throw new Error("Wasifu haujapatikana. Wasiliana na huduma kwa wateja.");
+  if (role !== "buyer") {
+    throw new Error("Huduma ya Jihudumie ni kwa wateja pekee. Tumia ukurasa wa muuzaji.");
+  }
+
+  const safeName = String(fullName ?? "").trim().slice(0, 160);
+  if (safeName.length >= 2) {
+    await syncBetterAuthProfileFullName(userId, safeName);
+  }
+  return { success: true };
 }
