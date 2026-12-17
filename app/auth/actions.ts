@@ -97,7 +97,7 @@ export async function signIn(formData: FormData) {
   const password = String(formData.get("password") ?? "");
   try {
     const response = await getBetterAuth().api.signInEmail({
-      body: { email, password, callbackURL: new URL(next, process.env.BETTER_AUTH_URL || "https://maarifabooks.vercel.app").toString() },
+      body: { email, password, callbackURL: new URL(next, appOrigin()).toString() },
       headers: await headers(),
       asResponse: true,
     });
