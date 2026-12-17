@@ -118,7 +118,6 @@ export async function signIn(formData: FormData) {
 export async function requestPasswordReset(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   if (!email) redirect("/auth/sahau-nenosiri?error=" + encodeURIComponent("Weka barua pepe uliyotumia kujisajili."));
-  const origin = appOrigin();
   try {
     await getBetterAuth().api.requestPasswordResetEmailOTP({
       body: { email },
@@ -139,7 +138,7 @@ export async function verifySignupEmailOtp(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const otp = String(formData.get("otp") ?? "").trim();
   const next = safeNext(String(formData.get("next") ?? ""));
-  if (!email || !/^\\d{6}$/.test(otp)) {
+  if (!email || !/^\d{6}$/.test(otp)) {
     redirect("/auth/thibitisha-barua-pepe?error=" + encodeURIComponent("Weka msimbo sahihi wa tarakimu 6.") + "&email=" + encodeURIComponent(email) + "&next=" + encodeURIComponent(next));
   }
   try {
@@ -167,7 +166,7 @@ export async function resetPasswordWithEmailOtp(formData: FormData) {
   const otp = String(formData.get("otp") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirm_password") ?? "");
-  if (password.length < 8 || password !== confirm || !/^\\d{6}$/.test(otp)) {
+  if (password.length < 8 || password !== confirm || !/^\d{6}$/.test(otp)) {
     redirect("/auth/sahau-nenosiri?sent=1&email=" + encodeURIComponent(email) + "&error=" + encodeURIComponent("Hakikisha msimbo una tarakimu 6 na nenosiri zote zinafanana, angalau herufi 8."));
   }
   try {
