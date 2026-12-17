@@ -91,3 +91,8 @@ END;
 $function$;
 REVOKE ALL ON FUNCTION auth_bridge.mark_profile_phone_verified(uuid,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION auth_bridge.mark_profile_phone_verified(uuid,text) TO mb_auth_app;
+
+-- The Neon Data API does not grant anonymous table access automatically.
+-- Keep public access constrained by the existing anon RLS policies.
+GRANT SELECT ON public.books, public.book_audio_chapters TO anon;
+GRANT INSERT ON public.book_coupon_requests TO anon;
