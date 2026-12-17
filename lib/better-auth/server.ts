@@ -1,7 +1,7 @@
 import "server-only";
 
 import { betterAuth } from "better-auth";
-import { phoneNumber, jwt, anonymous } from "better-auth/plugins";
+import { phoneNumber, jwt, anonymous, emailOTP } from "better-auth/plugins";
 import { Pool } from "pg";
 import { randomUUID } from "node:crypto";
 import bcrypt from "bcryptjs";
@@ -71,6 +71,40 @@ async function deliverAuthEmail(input: {
     });
     throw error;
   }
+}
+
+async function deliverAuthOtp(input: { email: string; otp: string; type: "email-verification" | "forget-password" | "sign-in" }) {
+  const webhook = process.env.MAARIFABOOKS_EMAIL_WEBHOOK_URL;
+  if (!webhook) throw new Error("Huduma ya barua pepe haijasanidiwa.");
+  const subjects = {
+    "email-verification": "Thibitisha akaunti yako ya MaarifaBooks",
+    "forget-password": "Msimbo wa kubadilisha nenosiri la MaarifaBooks",
+    "sign-in": "Msimbo wa kuingia MaarifaBooks",
+  };
+  const descriptions = {
+    "email-verification": "Tumia msimbo huu kuthibitisha barua pepe yako na kukamilisha usajili.",
+    "forget-password": "Tumia msimbo huu kuweka nenosiri jipya la akaunti yako.",
+    "sign-in": "Tumia msimbo huu kuingia kwenye akaunti yako ya MaarifaBooks.",
+  };
+  const safeOtp = escapeEmailHtml(input.otp);
+  const subject = subjects[input.type];
+  const html = `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#f5f7fb;padding:24px;font-family:Arial,sans-serif;color:#17243a;line-height:1.6"><div style="max-width:560px;margin:auto;background:#fff;padding:28px;border:1px solid #e5eaf2;border-radius:12px"><h2 style="color:#c91f2c">MaarifaBooks</h2><h3>${subject}</h3><p>${descriptions[input.type]}</p><div style="margin:28px 0;padding:18px;text-align:center;background:#f5f7fb;border-radius:8px;font-size:32px;font-weight:700;letter-spacing:9px;color:#142b52">${safeOtp}</div><p>Msimbo huu unaisha muda baada ya dakika 5. Usiushirikishe mtu mwingine.</p><p>Timu ya MaarifaBooks</p></div></body></html>`;
+  const response = await fetch(webhook, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      user: { email: input.email },
+      email_data: { email_action_type: input.type, otp: input.otp },
+      email_content: { subject, html, text: `Msimbo wako wa MaarifaBooks ni ${input.otp}. Unaisha muda baada ya dakika 5.` },
+    }),
+    cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) {
+    console.error("[MaarifaBooks email OTP] webhook rejected delivery", { type: input.type, status: response.status });
+    throw new Error("Imeshindikana kutuma msimbo wa barua pepe. Jaribu tena.");
+  }
+  console.info("[MaarifaBooks email OTP] webhook accepted delivery", { type: input.type, status: response.status });
 }
 
 function getBaseUrl() {
@@ -153,14 +187,22 @@ export function getBetterAuth() {
       },
     },
     emailVerification: {
-      sendOnSignUp: true,
+      sendOnSignUp: false,
       autoSignInAfterVerification: true,
       expiresIn: 3600,
-      sendVerificationEmail: async ({ user, url }) => {
-        await deliverAuthEmail({ email: user.email, name: user.name, url, kind: "signup" });
-      },
     },
     plugins: [
+      emailOTP({
+        overrideDefaultEmailVerification: true,
+        sendVerificationOnSignUp: true,
+        otpLength: 6,
+        expiresIn: 300,
+        allowedAttempts: 3,
+        storeOTP: "hashed",
+        async sendVerificationOTP({ email, otp, type }) {
+          await deliverAuthOtp({ email, otp, type });
+        },
+      }),
       anonymous({
         emailDomainName: "anonymous.maarifabooks.invalid",
         generateName: () => "Mteja wa muda",
