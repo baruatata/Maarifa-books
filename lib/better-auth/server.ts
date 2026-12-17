@@ -94,7 +94,7 @@ async function deliverAuthOtp(input: { email: string; otp: string; type: "email-
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       user: { email: input.email },
-      email_data: { email_action_type: input.type, otp: input.otp },
+      email_data: { email_action_type: input.type === "email-verification" ? "signup" : "recovery", otp_type: input.type, otp: input.otp },
       email_content: { subject, html, text: `Msimbo wako wa MaarifaBooks ni ${input.otp}. Unaisha muda baada ya dakika 5.` },
     }),
     cache: "no-store",
