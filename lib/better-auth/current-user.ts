@@ -1,17 +1,23 @@
 import "server-only";
 
 import { headers } from "next/headers";
-import { getBetterAuth } from "@/lib/better-auth/server";
+import { getBetterAuth, getBetterAuthProfileId } from "@/lib/better-auth/server";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * Resolve the authenticated identity from Better Auth first. Supabase remains
- * only as a temporary compatibility and rollback path.
+ * Resolve Better Auth identity to the profile ID used by existing MaarifaBooks
+ * records. Newly-created users keep the same UUID; migrated users map back to
+ * their original profile UUID so ownership, admin checks and RLS stay aligned.
+ * authUserId preserves the Better Auth identity for auth-only operations.
  */
 export async function getCurrentUser(): Promise<any | null> {
   try {
     const session = await getBetterAuth().api.getSession({ headers: await headers() });
-    if (session?.user?.id) return session.user;
+    if (session?.user?.id) {
+      const authUserId = session.user.id;
+      const profileId = await getBetterAuthProfileId(authUserId);
+      return { ...session.user, id: profileId, authUserId };
+    }
   } catch {
     // Fall through to the legacy session during the staged migration.
   }
