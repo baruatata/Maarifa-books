@@ -248,6 +248,22 @@ export async function getBetterAuthPublicJwks(): Promise<{ keys: Record<string, 
   return { keys };
 }
 
+export async function getBetterAuthProfileId(userId: string): Promise<string> {
+  getBetterAuth();
+  if (!databasePool || !/^[0-9a-f-]{36}$/i.test(userId)) {
+    throw new Error("Utambulisho wa akaunti si sahihi.");
+  }
+  const result = await databasePool.query(
+    "select auth_bridge.get_profile_id_for_better_auth($1::uuid) as id",
+    [userId],
+  );
+  const id = result.rows[0]?.id;
+  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) {
+    throw new Error("Wasifu wa mtumiaji haujapatikana.");
+  }
+  return id;
+}
+
 export async function getBetterAuthProfileRole(userId: string): Promise<string | null> {
   getBetterAuth();
   if (!databasePool || !/^[0-9a-f-]{36}$/i.test(userId)) {
