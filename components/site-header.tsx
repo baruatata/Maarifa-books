@@ -16,9 +16,7 @@ export function SiteHeader({ isLoggedIn, role, sellerApproved }: SiteHeaderProps
     <header className="site-header ref-bar">
       <div className="ref-wrap ref-top">
         <Link className="ref-logo" href="/" aria-label="MaarifaBooks mwanzo">
-          <span className="ref-logo-mark" aria-hidden="true">▱</span>
-          <span className="ref-logo-name">Maarifa<span>Books</span></span>
-          <small>Soma · Jifunze · Endelea</small>
+          <img src="/maarifabooks-brand.svg" alt="MaarifaBooks — Soma, Jifunze, Endelea" />
         </Link>
         <nav className="ref-tabs" aria-label="Menyu kuu">
           <Link className="ref-top-link" href="/vitabu">Maktaba</Link>
