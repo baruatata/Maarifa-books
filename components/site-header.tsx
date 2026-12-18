@@ -1,7 +1,7 @@
 import Link from "next/link";
 import "./site-header.css";
 import { signOut } from "@/app/auth/actions";
-import { LanguageText, LanguageToggle } from "@/components/language-provider";
+import { LanguageText } from "@/components/language-provider";
 
 type SiteHeaderProps = {
   isLoggedIn: boolean;
@@ -22,7 +22,6 @@ export function SiteHeader({ isLoggedIn, role, sellerApproved }: SiteHeaderProps
           <small>Soma · Jifunze · Endelea</small>
         </Link>
         <div className="ref-mobile-actions">
-          <LanguageToggle />
           <details className="ref-menu">
             <summary aria-label="Fungua menyu"><span></span><span></span><span></span></summary>
             <div className="ref-menu-panel">
