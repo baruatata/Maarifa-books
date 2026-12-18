@@ -88,7 +88,7 @@ async function deliverAuthOtp(input: { email: string; otp: string; type: "email-
     [input.email.trim()],
   );
   const rawPhone = result.rows[0]?.phone;
-  const digits = String(rawPhone ?? "").replace(/\\D/g, "");
+  const digits = String(rawPhone ?? "").replace(/\D/g, "");
   const phone = digits.startsWith("0") && digits.length === 10
     ? "+255" + digits.slice(1)
     : digits.startsWith("255") && digits.length === 12
@@ -96,7 +96,7 @@ async function deliverAuthOtp(input: { email: string; otp: string; type: "email-
       : digits.length === 9 && /^[67]/.test(digits)
         ? "+255" + digits
         : "";
-  if (!/^\\+255[67]\\d{8}$/.test(phone)) {
+  if (!/^\+255[67]\d{8}$/.test(phone)) {
     throw new Error("Namba ya simu iliyosajiliwa haipo au si sahihi. Wasiliana na huduma kwa wateja.");
   }
 
