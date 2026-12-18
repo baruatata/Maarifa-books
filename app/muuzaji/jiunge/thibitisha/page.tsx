@@ -14,7 +14,7 @@ export default async function VerifySellerSignupPage({ searchParams }: {
     {params.error && <p className="message" role="alert">{params.error}</p>}
     {params.sent && <p className="notice" role="status">Kiungo kipya kimetumwa. Angalia Inbox na Spam/Junk.</p>}
     <form action={resendSellerSignupEmailLink} className="panel form">
-      <input type="hidden" name="email" value={email}/>
+      <div className="field"><label htmlFor="seller-verify-email">Barua pepe ya akaunti</label><input id="seller-verify-email" name="email" type="email" autoComplete="email" defaultValue={email} required /></div>
       <button className="btn" type="submit">Tuma kiungo kipya</button>
     </form>
     <p style={{ marginTop: 20 }}><Link href="/muuzaji/ingia">Rudi kwenye login ya muuzaji</Link></p>
