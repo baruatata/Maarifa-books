@@ -19,7 +19,7 @@ export default async function AdminLoginPage({ searchParams }: {
         <input id="admin-email" name="email" type="email" autoComplete="username" required />
       </div>
       <PasswordField name="password" label="Nenosiri" />
-      <p className="muted"><Link href="/auth/sahau-nenosiri">Umesahau nenosiri?</Link></p>
+      <p className="muted"><Link href="/auth/sahau-nenosiri">Umesahau nenosiri?</Link> · <Link href="/auth/thibitisha-barua-pepe">Tuma tena kiungo cha uthibitisho</Link></p>
       <button className="btn" type="submit">Ingia kwenye Admin</button>
     </form>
     <p style={{ marginTop: 18 }}><Link href="/muuzaji/ingia">Ingia kama muuzaji</Link></p>
