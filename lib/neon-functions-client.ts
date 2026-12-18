@@ -1,10 +1,10 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { betterAuthClient } from "@/lib/better-auth/client";
 
 type Result = { data: any; error: { message: string } | null };
+type AuthSessionClient = { auth: { getSession: () => Promise<{ data: { session: { access_token: string } | null }; error?: unknown }> } };
 
 export async function invokeNeonSmsClient(
-  client: Pick<SupabaseClient, "auth">,
+  client: AuthSessionClient,
   url: string | undefined,
   body: Record<string, unknown>,
 ): Promise<Result> {
