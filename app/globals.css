@@ -1755,3 +1755,6 @@ body>.site-header.ref-bar .ref-logo img{
 .mb-auth-nav-button{font:inherit;background:transparent;border:0;cursor:pointer}
 .mb-auth-dialog input,.mb-auth-dialog select{max-width:100%}
 @media(max-width:640px){.mb-auth-overlay{align-items:flex-end;padding:0}.mb-auth-dialog{width:100%;max-height:94dvh;border-radius:20px 20px 0 0;padding:24px 18px calc(20px + env(safe-area-inset-bottom));}.mb-auth-dialog h2{font-size:22px}}
+
+.mb-home-self-service-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border:0;border-radius:10px;background:#c8172c;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.mobile-app-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;border:0;background:transparent;color:inherit;font:inherit;font-size:11px;cursor:pointer}
