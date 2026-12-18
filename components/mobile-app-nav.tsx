@@ -4,15 +4,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLanguage } from "@/components/language-provider";
 
-type MobileAppNavProps = { accountHref: string };
+type MobileAppNavProps = {
+  accountHref: string;
+  selfServiceHref: string;
+};
 
-export function MobileAppNav({ accountHref }: MobileAppNavProps) {
+export function MobileAppNav({ accountHref, selfServiceHref }: MobileAppNavProps) {
   const pathname = usePathname();
   const { en } = useLanguage();
   const items = [
     { href: "/", sw: "Nyumbani", en: "Home", icon: "⌂", exact: true },
-    { href: "/vitabu", sw: "Vitabu", en: "Books", icon: "▤" },
-    { href: "/vitabu", sw: "Ombi la Coupon", en: "Coupon", icon: "▣" },
+    { href: "/vitabu", sw: "Maktaba", en: "Books", icon: "▤" },
+    { href: selfServiceHref, sw: "Jihudumie", en: "Support", icon: "◉" },
     { href: accountHref, sw: "Akaunti", en: "Account", icon: "♙" },
     { href: "/mafunzo", sw: "Zaidi", en: "More", icon: "•••" },
   ];
@@ -21,7 +24,13 @@ export function MobileAppNav({ accountHref }: MobileAppNavProps) {
     <nav className="mobile-app-nav ref-mobile-tabs mb-bottom-nav" aria-label={en ? "App navigation" : "Menyu ya app"}>
       {items.map((item, index) => {
         const destination = item.href.split("?")[0].split("#")[0];
-        const active = item.exact ? pathname === "/" : destination === "/vitabu" ? pathname === "/vitabu" : pathname === destination || pathname.startsWith(destination + "/");
+        const active = item.exact
+          ? pathname === "/"
+          : destination === "/ingia"
+            ? pathname === "/ingia"
+            : pathname === "/vitabu"
+              ? pathname === "/vitabu" || pathname.startsWith("/kitabu/")
+              : pathname === destination || pathname.startsWith(destination + "/");
         return (
           <Link className={active ? "on" : ""} href={item.href} key={index} aria-current={active ? "page" : undefined}>
             <span className="mb-nav-icon" aria-hidden="true">{item.icon}</span>
