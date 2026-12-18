@@ -1626,3 +1626,25 @@ body>.site-header.ref-bar .ref-search{grid-area:search!important}
   body>.site-header.ref-bar .ref-search{width:100%!important;max-width:none!important}
   body{padding-bottom:calc(72px + env(safe-area-inset-bottom))!important}
 }
+
+/* Official MaarifaBooks brand mark centered in the red header. */
+body>.site-header.ref-bar .ref-logo{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  text-align:center!important;
+}
+body>.site-header.ref-bar .ref-logo img{
+  display:block!important;
+  width:min(360px,86vw)!important;
+  height:auto!important;
+  max-height:none!important;
+  padding:5px 10px!important;
+  border-radius:12px!important;
+  background:#fff!important;
+  box-shadow:0 3px 12px rgba(75,0,0,.16)!important;
+}
+@media(max-width:700px){
+  body>.site-header.ref-bar .ref-logo img{width:min(330px,88vw)!important;padding:4px 8px!important}
+}
