@@ -81,10 +81,21 @@ async function deliverAuthOtp(input: { email: string; otp: string; type: "email-
     throw new Error("Huduma ya OTP kwa SMS haijawezeshwa kwenye mazingira haya.");
   }
 
-  // OTP is sent to the phone number saved with this account, never to a
-  // number supplied in the reset request. The email remains the account lookup.
+  // Resolve the verified phone from Better Auth first. Phone-number plugin
+  // accounts store it in phoneNumber, while seller/email accounts use phone.
+  // Finally fall back to the linked marketplace profile for migrated accounts.
+  // The reset request's email is only a lookup key; it cannot choose a delivery number.
   const result = await databasePool.query(
-    'select "phone" from better_auth."user" where lower("email") = lower($1) limit 1',
+    `select coalesce(
+       nullif(u."phoneNumber", ''),
+       nullif(u."phone", ''),
+       p.phone
+     ) as phone
+     from better_auth."user" u
+     left join public.profiles p
+       on p.id = auth_bridge.get_profile_id_for_better_auth(u.id::uuid)
+     where lower(u."email") = lower($1)
+     limit 1`,
     [input.email.trim()],
   );
   const rawPhone = result.rows[0]?.phone;
