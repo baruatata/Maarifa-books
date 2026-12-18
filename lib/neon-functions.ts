@@ -1,4 +1,3 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { headers } from "next/headers";
 import { randomUUID } from "node:crypto";
 import { getBetterAuth } from "@/lib/better-auth/server";
@@ -12,12 +11,10 @@ type NeonFunctionName =
   | "notifyCustomerTicketResponse";
 
 type FunctionResult = {
-  data: any;
+  data: unknown;
   error: { message: string } | null;
 };
 
-// Auth OTP and internal business notifications have separate Preview switches.
-// The legacy Supabase-auth notification functions remain independently locked.
 const functionUrls: Record<NeonFunctionName, string | undefined> = {
   notifyAdminComplaint: process.env.NEON_FUNCTION_NOTIFY_ADMIN_COMPLAINT_URL,
   notifyCustomerCoupon: process.env.NEON_FUNCTION_NOTIFY_CUSTOMER_COUPON_URL,
@@ -28,7 +25,7 @@ const functionUrls: Record<NeonFunctionName, string | undefined> = {
 };
 
 export async function invokeNeonFunction(
-  client: Pick<SupabaseClient, "auth">,
+  _client: unknown,
   name: NeonFunctionName,
   body: Record<string, unknown>,
 ): Promise<FunctionResult> {
@@ -43,16 +40,10 @@ export async function invokeNeonFunction(
 
   let accessToken: string | null = null;
   try {
-    if (process.env.NEON_BETTER_AUTH_DATA_API_ENABLED === "true") {
-      const result = await getBetterAuth().api.getToken({ headers: await headers() });
-      accessToken = result?.token ?? null;
-    }
+    const result = await getBetterAuth().api.getToken({ headers: await headers() });
+    accessToken = result?.token ?? null;
   } catch {
-    // Legacy Supabase sessions remain supported until the last route is migrated.
-  }
-  if (!accessToken) {
-    const { data: { session }, error: sessionError } = await client.auth.getSession();
-    if (!sessionError) accessToken = session?.access_token ?? null;
+    // Continue to the explicit no-session response below.
   }
   if (!accessToken) return { data: null, error: { message: "Session haipo. Ingia tena." } };
 
@@ -68,12 +59,13 @@ export async function invokeNeonFunction(
       cache: "no-store",
       signal: AbortSignal.timeout(10000),
     });
-    const data = await response.json().catch(() => null);
+    const data: unknown = await response.json().catch(() => null);
     if (!response.ok) {
-      return {
-        data,
-        error: { message: typeof data?.error === "string" ? data.error : `Neon Function imerudisha HTTP ${response.status}.` },
-      };
+      const message =
+        data && typeof data === "object" && "error" in data && typeof data.error === "string"
+          ? data.error
+          : `Neon Function imerudisha HTTP ${response.status}.`;
+      return { data, error: { message } };
     }
     return { data, error: null };
   } catch {
@@ -118,8 +110,12 @@ export async function sendNeonInternalSms(phoneInput: string, messageInput: stri
       signal: AbortSignal.timeout(8_000),
     });
     if (!response.ok) {
-      const payload = await response.json().catch(() => ({}));
-      return { success: false, error: typeof payload.error === "string" ? payload.error : "SMS haikutumwa." };
+      const payload: unknown = await response.json().catch(() => ({}));
+      const error =
+        payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string"
+          ? payload.error
+          : "SMS haikutumwa.";
+      return { success: false, error };
     }
     return { success: true };
   } catch {
