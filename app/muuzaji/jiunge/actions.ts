@@ -32,6 +32,7 @@ export async function signUpSeller(formData: FormData) {
   }
 
   try {
+    const requestHeaders = await headers();
     await getBetterAuth().api.signUpEmail({
       body: {
         name,
@@ -41,7 +42,14 @@ export async function signUpSeller(formData: FormData) {
         preferredLanguage: "sw",
         callbackURL: new URL("/wauzaji", appOrigin()).toString(),
       },
-      headers: await headers(),
+      headers: requestHeaders,
+    });
+    await getBetterAuth().api.sendVerificationEmail({
+      body: {
+        email,
+        callbackURL: new URL("/wauzaji", appOrigin()).toString(),
+      },
+      headers: requestHeaders,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Imeshindikana kufungua akaunti.";
