@@ -13,7 +13,7 @@ export default async function VerifySignupEmailPage({ searchParams }: { searchPa
     {params.error && <p className="message" role="alert">{params.error}</p>}
     {params.sent && <p className="notice" role="status">Ombi la kutuma kiungo kipya limepokelewa. Angalia Inbox na Spam/Junk.</p>}
     <form action={resendSignupEmailLink} className="panel form">
-      <input type="hidden" name="email" value={email} />
+      <div className="field"><label htmlFor="verify-email">Barua pepe ya akaunti</label><input id="verify-email" name="email" type="email" autoComplete="email" defaultValue={email} required /></div>
       <input type="hidden" name="next" value={next} />
       <button className="btn" type="submit">Tuma kiungo kipya cha uthibitisho</button>
     </form>
