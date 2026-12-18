@@ -87,7 +87,7 @@ export async function sendNeonInternalSms(phoneInput: string, messageInput: stri
       : digits.length === 9 && /^[67]/.test(digits)
         ? "+255" + digits
         : String(phoneInput ?? "");
-  const message = String(messageInput ?? "").replace(/\\s+/g, " ").trim();
+  const message = String(messageInput ?? "").replace(/\s+/g, " ").trim();
   if (!endpoint || !token) return { success: false, error: "Huduma ya SMS haijasanidiwa." };
   if (!/^\+255[67]\d{8}$/.test(normalized) || !message || message.length > 300) {
     return { success: false, error: "Namba au ujumbe wa SMS si sahihi." };
