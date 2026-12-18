@@ -95,6 +95,11 @@ export async function signIn(formData: FormData) {
   const next = safeNext(String(formData.get("next") ?? ""));
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
+  const fail = (message: string): never => {
+    const path = next === "/admin" ? "/admin/ingia" : "/ingia";
+    const params = new URLSearchParams({ error: message, next });
+    redirect(path + "?" + params.toString());
+  };
   try {
     const response = await getBetterAuth().api.signInEmail({
       body: { email, password, callbackURL: new URL(next, appOrigin()).toString() },
@@ -106,12 +111,12 @@ export async function signIn(formData: FormData) {
       if (message.toLowerCase().includes("email not verified") || message.toLowerCase().includes("email_not_verified")) {
         redirect("/auth/thibitisha-barua-pepe?email=" + encodeURIComponent(email) + "&next=" + encodeURIComponent(next));
       }
-      authRedirect(next, "Barua pepe au nenosiri si sahihi. Akaunti zilizohamishwa kutoka mfumo wa zamani zinahitaji nenosiri jipya; tumia sehemu ya “Umesahau nenosiri?” kisha angalia barua pepe yako.");
+      fail("Barua pepe au nenosiri si sahihi. Akaunti zilizohamishwa kutoka mfumo wa zamani zinahitaji kuweka nenosiri jipya kupitia sehemu ya “Umesahau nenosiri?”.");
     }
     await applyAuthCookies(response);
   } catch (error) {
     if (error && typeof error === "object" && "digest" in error) throw error;
-    authRedirect(next, error instanceof Error ? error.message : "Imeshindikana kuingia. Jaribu tena.");
+    fail(error instanceof Error ? error.message : "Imeshindikana kuingia. Jaribu tena.");
   }
   redirect(next);
 }
