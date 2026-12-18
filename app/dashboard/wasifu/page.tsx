@@ -10,15 +10,22 @@ export default async function SellerProfilePage() {
   const user = await getCurrentUser();
   if (!user) redirect("/muuzaji/ingia");
 
-  const { data: application } = await supabase
-    .from("seller_applications")
-    .select("store_name,status")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  const [{ data: application }, { data: profile }] = await Promise.all([
+    supabase
+      .from("seller_applications")
+      .select("store_name,status")
+      .eq("user_id", user.id)
+      .maybeSingle(),
+    supabase
+      .from("profiles")
+      .select("avatar_path")
+      .eq("id", user.id)
+      .maybeSingle(),
+  ]);
 
   if (application?.status !== "approved") redirect("/dashboard");
 
-  const currentPath = typeof user.user_metadata?.avatar_path === "string" ? user.user_metadata.avatar_path : null;
+  const currentPath = typeof profile?.avatar_path === "string" ? profile.avatar_path : null;
   const signedUrl = currentPath ? await createNeonDownloadUrl(currentPath, 3600) : null;
 
   return <main className="page" style={{ maxWidth: 820 }}>
