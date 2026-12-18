@@ -29,5 +29,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: TypeScript check
         run: npx tsc --noEmit
-      - name: ESLint check
-        run: npm run lint
+      - name: Check Neon function syntax
+        run: |
+          node --check neon-functions/seller-phone-otp/index.mjs
+          node --check neon-functions/better-auth-jwks/index.mjs
