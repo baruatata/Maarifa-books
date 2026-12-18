@@ -16,8 +16,8 @@ type FunctionResult = {
   error: { message: string } | null;
 };
 
-// SMS delivery is deliberately disabled unless a developer explicitly enables
-// it in the migration Preview environment after approving a real test.
+// Auth OTP and internal business notifications have separate Preview switches.
+// The legacy Supabase-auth notification functions remain independently locked.
 const functionUrls: Record<NeonFunctionName, string | undefined> = {
   notifyAdminComplaint: process.env.NEON_FUNCTION_NOTIFY_ADMIN_COMPLAINT_URL,
   notifyCustomerCoupon: process.env.NEON_FUNCTION_NOTIFY_CUSTOMER_COUPON_URL,
@@ -82,7 +82,7 @@ export async function invokeNeonFunction(
 }
 
 export async function sendNeonInternalSms(phoneInput: string, messageInput: string) {
-  if (process.env.NEON_FUNCTIONS_SMS_ENABLED !== "true") {
+  if (process.env.NEON_INTERNAL_SMS_ENABLED !== "true") {
     return { success: false, error: "SMS za taarifa zimezimwa kwenye Preview kwa sasa." };
   }
   const endpoint = process.env.NEON_BETTER_AUTH_OTP_URL;
