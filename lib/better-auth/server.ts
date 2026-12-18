@@ -74,37 +74,59 @@ async function deliverAuthEmail(input: {
 }
 
 async function deliverAuthOtp(input: { email: string; otp: string; type: "email-verification" | "forget-password" | "sign-in" }) {
-  const webhook = process.env.MAARIFABOOKS_EMAIL_WEBHOOK_URL;
-  if (!webhook) throw new Error("Huduma ya barua pepe haijasanidiwa.");
-  const subjects = {
-    "email-verification": "Thibitisha akaunti yako ya MaarifaBooks",
-    "forget-password": "Msimbo wa kubadilisha nenosiri la MaarifaBooks",
-    "sign-in": "Msimbo wa kuingia MaarifaBooks",
+  if (!databasePool) throw new Error("Hifadhidata ya uthibitishaji haipatikani.");
+  const endpoint = process.env.NEON_BETTER_AUTH_OTP_URL;
+  const token = process.env.NEON_BETTER_AUTH_OTP_TOKEN;
+  if (process.env.NEON_BETTER_AUTH_SMS_ENABLED !== "true" || !endpoint || !token) {
+    throw new Error("Huduma ya OTP kwa SMS haijawezeshwa kwenye mazingira haya.");
+  }
+
+  // OTP is sent to the phone number saved with this account, never to a
+  // number supplied in the reset request. The email remains the account lookup.
+  const result = await databasePool.query(
+    'select "phone" from better_auth."user" where lower("email") = lower($1) limit 1',
+    [input.email.trim()],
+  );
+  const rawPhone = result.rows[0]?.phone;
+  const digits = String(rawPhone ?? "").replace(/\\D/g, "");
+  const phone = digits.startsWith("0") && digits.length === 10
+    ? "+255" + digits.slice(1)
+    : digits.startsWith("255") && digits.length === 12
+      ? "+" + digits
+      : digits.length === 9 && /^[67]/.test(digits)
+        ? "+255" + digits
+        : "";
+  if (!/^\\+255[67]\\d{8}$/.test(phone)) {
+    throw new Error("Namba ya simu iliyosajiliwa haipo au si sahihi. Wasiliana na huduma kwa wateja.");
+  }
+
+  const labels = {
+    "email-verification": "thibitisha akaunti yako",
+    "forget-password": "weka upya nenosiri lako",
+    "sign-in": "ingia kwenye akaunti yako",
   };
-  const descriptions = {
-    "email-verification": "Tumia msimbo huu kuthibitisha barua pepe yako na kukamilisha usajili.",
-    "forget-password": "Tumia msimbo huu kuweka nenosiri jipya la akaunti yako.",
-    "sign-in": "Tumia msimbo huu kuingia kwenye akaunti yako ya MaarifaBooks.",
-  };
-  const safeOtp = escapeEmailHtml(input.otp);
-  const subject = subjects[input.type];
-  const html = `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#f5f7fb;padding:24px;font-family:Arial,sans-serif;color:#17243a;line-height:1.6"><div style="max-width:560px;margin:auto;background:#fff;padding:28px;border:1px solid #e5eaf2;border-radius:12px"><h2 style="color:#c91f2c">MaarifaBooks</h2><h3>${subject}</h3><p>${descriptions[input.type]}</p><div style="margin:28px 0;padding:18px;text-align:center;background:#f5f7fb;border-radius:8px;font-size:32px;font-weight:700;letter-spacing:9px;color:#142b52">${safeOtp}</div><p>Msimbo huu unaisha muda baada ya dakika 5. Usiushirikishe mtu mwingine.</p><p>Timu ya MaarifaBooks</p></div></body></html>`;
-  const response = await fetch(webhook, {
+  const message = "MaarifaBooks: Msimbo wako wa kuthibitisha akaunti na " +
+    labels[input.type] + " ni " + input.otp +
+    ". Unaisha muda baada ya dakika 5. Usiushirikishe mtu yeyote.";
+  const response = await fetch(endpoint, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      user: { email: input.email },
-      email_data: { email_action_type: input.type === "email-verification" ? "signup" : "recovery", otp_type: input.type, otp: input.otp },
-      email_content: { subject, html, text: `Msimbo wako wa MaarifaBooks ni ${input.otp}. Unaisha muda baada ya dakika 5.` },
-    }),
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      "X-Maarifa-Better-Auth-OTP": "1",
+    },
+    body: JSON.stringify({ phoneNumber: phone, code: input.otp, eventId: randomUUID(), message }),
     cache: "no-store",
-    signal: AbortSignal.timeout(10_000),
+    signal: AbortSignal.timeout(8_000),
   });
   if (!response.ok) {
-    console.error("[MaarifaBooks email OTP] webhook rejected delivery", { type: input.type, status: response.status });
-    throw new Error("Imeshindikana kutuma msimbo wa barua pepe. Jaribu tena.");
+    console.error("[MaarifaBooks SMS OTP] provider rejected delivery", {
+      type: input.type,
+      status: response.status,
+    });
+    throw new Error("Imeshindikana kutuma OTP kwa SMS. Hakikisha namba yako iko sahihi kisha jaribu tena.");
   }
-  console.info("[MaarifaBooks email OTP] webhook accepted delivery", { type: input.type, status: response.status });
+  console.info("[MaarifaBooks SMS OTP] provider accepted delivery", { type: input.type, status: response.status });
 }
 
 function getBaseUrl() {
@@ -176,7 +198,7 @@ export function getBetterAuth() {
     },
     emailAndPassword: {
       enabled: true,
-      // Email verification and password-reset delivery use the private Make webhook.
+      // Account verification and password-reset OTPs are delivered to the account's saved phone through eHub SMS.
       requireEmailVerification: true,
       sendResetPassword: async ({ user, url }) => {
         await deliverAuthEmail({ email: user.email, name: user.name, url, kind: "recovery" });
