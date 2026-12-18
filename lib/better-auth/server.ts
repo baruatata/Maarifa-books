@@ -1,7 +1,7 @@
 import "server-only";
 
 import { betterAuth } from "better-auth";
-import { phoneNumber, jwt, anonymous, emailOTP } from "better-auth/plugins";
+import { phoneNumber, jwt, anonymous } from "better-auth/plugins";
 import { Pool } from "pg";
 import { randomUUID } from "node:crypto";
 import bcrypt from "bcryptjs";
@@ -71,99 +71,6 @@ async function deliverAuthEmail(input: {
     });
     throw error;
   }
-}
-
-async function deliverAuthOtp(input: { email: string; otp: string; type: "email-verification" | "forget-password" | "sign-in" }) {
-  if (!databasePool) throw new Error("Hifadhidata ya uthibitishaji haipatikani.");
-
-  // Read only the Better Auth identity record. The auth DB role must never
-  // query public.profiles directly; profile lookups are handled by SECURITY DEFINER
-  // bridge functions so the OTP path works with least-privilege DB access.
-  const result = await databasePool.query(
-    `select coalesce(nullif(u."phoneNumber", ''), nullif(u."phone", '')) as phone
-       from better_auth."user" u
-      where lower(u."email") = lower($1)
-      limit 1`,
-    [input.email.trim()],
-  );
-  const rawPhone = result.rows[0]?.phone;
-  const digits = String(rawPhone ?? "").replace(/\D/g, "");
-  const phone = digits.startsWith("0") && digits.length === 10
-    ? "+255" + digits.slice(1)
-    : digits.startsWith("255") && digits.length === 12
-      ? "+" + digits
-      : digits.length === 9 && /^[67]/.test(digits)
-        ? "+255" + digits
-        : "";
-
-  const labels = {
-    "email-verification": "thibitisha akaunti yako",
-    "forget-password": "weka upya nenosiri lako",
-    "sign-in": "ingia kwenye akaunti yako",
-  };
-  const message = "MaarifaBooks: Msimbo wako wa kuthibitisha akaunti na " +
-    labels[input.type] + " ni " + input.otp +
-    ". Unaisha muda baada ya dakika 5. Usiushirikishe mtu yeyote.";
-
-  const endpoint = process.env.NEON_BETTER_AUTH_OTP_URL;
-  const token = process.env.NEON_BETTER_AUTH_OTP_TOKEN;
-  const smsEnabled = process.env.NEON_BETTER_AUTH_SMS_ENABLED === "true";
-
-  if (/^\+255[67]\d{8}$/.test(phone) && smsEnabled && endpoint && token) {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-        "X-Maarifa-Better-Auth-OTP": "1",
-      },
-      body: JSON.stringify({ phoneNumber: phone, code: input.otp, eventId: randomUUID() }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(8_000),
-    });
-    if (!response.ok) {
-      console.error("[MaarifaBooks SMS OTP] provider rejected delivery", {
-        type: input.type,
-        status: response.status,
-      });
-      throw new Error("Imeshindikana kutuma OTP kwa SMS. Jaribu tena baadaye.");
-    }
-    console.info("[MaarifaBooks SMS OTP] provider accepted delivery", { type: input.type, status: response.status });
-    return;
-  }
-
-  // Legacy accounts without a verified phone can still recover or verify
-  // through the registered email. This avoids blocking Admin/seller accounts.
-  if (process.env.NEON_BETTER_AUTH_EMAIL_ENABLED !== "true") {
-    throw new Error("Uthibitisho kwa barua pepe umezimwa kwenye mazingira haya. Omba msaada wa huduma kwa wateja.");
-  }
-  const webhook = process.env.MAARIFABOOKS_EMAIL_WEBHOOK_URL;
-  if (!webhook) throw new Error("Hakuna njia ya kutuma OTP iliyosanidiwa kwa akaunti hii.");
-  const safeOtp = escapeEmailHtml(input.otp);
-  const subject = input.type === "forget-password"
-    ? "Msimbo wa kubadilisha nenosiri la MaarifaBooks"
-    : "Msimbo wa uthibitisho wa MaarifaBooks";
-  const heading = input.type === "forget-password" ? "Umeomba kubadilisha nenosiri" : "Thibitisha akaunti yako";
-  const emailHtml = `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#f5f7fb;padding:24px;font-family:Arial,sans-serif;color:#17243a;line-height:1.6"><div style="max-width:560px;margin:auto;background:#fff;padding:28px;border:1px solid #e5eaf2;border-radius:12px"><h2 style="color:#142b52">MaarifaBooks</h2><h3>${heading}</h3><p>Msimbo wako wa uthibitisho ni:</p><p style="font-size:30px;font-weight:700;letter-spacing:8px">${safeOtp}</p><p>Msimbo unaisha muda baada ya dakika 5. Usimshirikishe mtu yeyote.</p><p>Timu ya MaarifaBooks</p></div></body></html>`;
-  const response = await fetch(webhook, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      user: { email: input.email },
-      email_data: { email_action_type: "reauthentication", token: input.otp },
-      email_content: { subject, html: emailHtml },
-    }),
-    cache: "no-store",
-    signal: AbortSignal.timeout(10_000),
-  });
-  if (!response.ok) {
-    console.error("[MaarifaBooks auth OTP email] webhook rejected delivery", {
-      type: input.type,
-      status: response.status,
-    });
-    throw new Error("Imeshindikana kutuma msimbo kwa barua pepe.");
-  }
-  console.info("[MaarifaBooks auth OTP email] webhook accepted delivery", { type: input.type, status: response.status });
 }
 
 function getBaseUrl() {
@@ -246,25 +153,19 @@ export function getBetterAuth() {
       },
     },
     emailVerification: {
-      sendOnSignUp: false,
+      sendOnSignUp: true,
       autoSignInAfterVerification: true,
       expiresIn: 3600,
+      sendVerificationEmail: async ({ user, url }) => {
+        await deliverAuthEmail({
+          email: user.email,
+          name: user.name,
+          url,
+          kind: "signup",
+        });
+      },
     },
     plugins: [
-      emailOTP({
-        overrideDefaultEmailVerification: true,
-        sendVerificationOnSignUp: true,
-        otpLength: 6,
-        expiresIn: 300,
-        allowedAttempts: 3,
-        storeOTP: "hashed",
-        async sendVerificationOTP({ email, otp, type }) {
-          // Better Auth's callback type also includes change-email, while
-          // the emailOTP delivery helper supports the three configured flows.
-          const deliveryType = type === "change-email" ? "email-verification" : type;
-          await deliverAuthOtp({ email, otp, type: deliveryType });
-        },
-      }),
       anonymous({
         emailDomainName: "anonymous.maarifabooks.invalid",
         generateName: () => "Mteja wa muda",
