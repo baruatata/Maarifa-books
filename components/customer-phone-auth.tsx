@@ -13,9 +13,9 @@ function toE164(value: string, en: boolean) {
   throw new Error(en ? "Enter a valid Tanzanian phone number, for example 0652245742." : "Weka namba sahihi ya Tanzania, mfano 0652245742.");
 }
 
-export function CustomerPhoneAuth({ next, hideModeSelect = false }: { next?: string; hideModeSelect?: boolean }) {
+export function CustomerPhoneAuth({ next, hideModeSelect = false, initialMode = "signup" }: { next?: string; hideModeSelect?: boolean; initialMode?: "signup" | "login" }) {
   const { en } = useLanguage();
-  const [mode, setMode] = useState<"signup" | "login">("signup");
+  const [mode, setMode] = useState<"signup" | "login">(initialMode);
   const [name, setName] = useState("");
   const [phoneInput, setPhoneInput] = useState("");
   const [code, setCode] = useState("");
