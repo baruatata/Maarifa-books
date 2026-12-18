@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createBrowserClient } from "@supabase/ssr";
+import { betterAuthClient } from "@/lib/better-auth/client";
 import { replaceSellerBookPdf } from "@/app/dashboard/kitabu/actions";
 import { createFirstChapterPreview } from "@/lib/book-preview";
 import { useLanguage } from "@/components/language-provider";
@@ -25,7 +25,6 @@ export function ReplaceBookPdf({bookId,currentFilePath,format,isPaid}:{bookId:st
     if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")) { setMessage((en ? "Please choose a PDF file." : "Tafadhali chagua faili la PDF.")); return; }
     if(file.size>MAX_FILE_SIZE) { setMessage((en ? "The PDF must not exceed 100 MB." : "PDF isizidi MB 100.")); return; }
     setBusy(true); setMessage(isPaid?(en ? "Analyzing Chapter One and preparing the preview..." : "Inachambua sura ya kwanza na kuandaa sampuli..."):(en ? "Uploading the new PDF..." : "Inapakia PDF mpya..."));
-    const supabase=createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
     const uploadedPaths:string[]=[];
     try {
       let previewBlob:Blob|null=null;
@@ -33,8 +32,9 @@ export function ReplaceBookPdf({bookId,currentFilePath,format,isPaid}:{bookId:st
         previewBlob=await createFirstChapterPreview(file,"pdf");
         if(previewBlob.size>MAX_PREVIEW_SIZE) throw new Error((en ? "The Chapter One preview exceeds 35 MB." : "Sampuli ya Sura ya Kwanza imezidi MB 35."));
       }
-      const {data:{user}}=await supabase.auth.getUser();
-      if(!user) throw new Error((en ? "Please sign in again to continue." : "Ingia tena ili kuendelea."));
+      const { data: sessionData } = await betterAuthClient.getSession();
+      const user = sessionData?.user;
+      if(!user?.id) throw new Error((en ? "Please sign in again to continue." : "Ingia tena ili kuendelea."));
       const suffix=Date.now();
       const path=user.id+"/"+bookId+"/book-replacement-"+suffix+".pdf";
       const previewPath=previewBlob?user.id+"/"+bookId+"/preview-replacement-"+suffix+".pdf":null;

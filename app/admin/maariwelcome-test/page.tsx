@@ -1,11 +1,12 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/better-auth/current-user";
 import { runMaariwelcomeTest, saveMaariwelcomeContact } from "./actions";
 
 export default async function MaariwelcomeTestPage({ searchParams }: { searchParams: Promise<{ result?: string; details?: string }> }) {
   const params = await searchParams;
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) redirect("/ingia");
 
   const { data: profile } = await supabase.from("profiles").select("role,phone,phone_verified_at").eq("id", user.id).single();
@@ -22,6 +23,7 @@ export default async function MaariwelcomeTestPage({ searchParams }: { searchPar
       <h1 style={{ margin: "10px 0", fontSize: 28 }}>Taarifa za SMS za Admin</h1>
       <p style={{ lineHeight: 1.6 }}>Weka namba yako ya simu na ukubali kupokea SMS za huduma za MaarifaBooks. Ridhaa ni ya hiari.</p>
       {params.result === "saved" && <div role="status" style={{ margin: "18px 0", padding: 14, borderRadius: 10, background: "#e8f7ed", color: "#14532d" }}>Taarifa zimehifadhiwa kwenye Development. Namba bado haijathibitishwa kwa OTP.</div>}
+      {params.result === "locked" && <div role="status" style={{ margin: "18px 0", padding: 14, borderRadius: 10, background: "#fff7ed", color: "#9a3412" }}>SMS zimefungwa kwa sasa kwenye mazingira ya uhamisho. Hakuna SMS iliyotumwa.</div>}
       {params.result === "error" && <div role="alert" style={{ margin: "18px 0", padding: 14, borderRadius: 10, background: "#fff1f2", color: "#9f1239" }}>Haikuwezekana kuhifadhi: {params.details || "Tafadhali jaribu tena."}</div>}
       <form action={saveMaariwelcomeContact} style={{ display: "grid", gap: 14, marginTop: 20 }}>
         <label style={{ display: "grid", gap: 8, fontWeight: 700 }}>Namba ya simu
@@ -40,7 +42,7 @@ export default async function MaariwelcomeTestPage({ searchParams }: { searchPar
     </section>
     <section style={{ marginTop: 20, padding: 24, border: "1px solid #d8dee8", borderRadius: 16, background: "var(--card, #fff)" }}>
       <h2 style={{ marginTop: 0, fontSize: 22 }}>Jaribio salama la maariwelcome</h2>
-      <p style={{ lineHeight: 1.6 }}>Jaribio linahitaji session, ridhaa ya SMS na namba iliyothibitishwa kwenye Neon Development.</p>
+      <p style={{ lineHeight: 1.6 }}>Jaribio linahitaji session ya Better Auth, ridhaa ya SMS na namba iliyothibitishwa kwenye Neon candidate.</p>
       <p style={{ lineHeight: 1.6, fontWeight: 700 }}>Halitumi SMS wala kuandika chochote kwenye database.</p>
       {params.result === "success" && <div role="status" style={{ margin: "18px 0", padding: 14, borderRadius: 10, background: "#e8f7ed", color: "#14532d" }}>Jaribio limefanikiwa. SMS haikutumwa; database haikuandikwa.</div>}
       <form action={runMaariwelcomeTest}><button type="submit" style={{ minHeight: 48, width: "100%", border: 0, borderRadius: 10, padding: "12px 18px", background: "#475569", color: "#fff", fontSize: 16, fontWeight: 700 }}>Anza POST TEST MODE</button></form>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/better-auth/current-user";
 import { signOut } from "@/app/auth/actions";
 import { LanguageText } from "@/components/language-provider";
 import { createNeonDownloadUrl } from "@/lib/neon-storage";
@@ -8,7 +9,7 @@ import { createNeonDownloadUrl } from "@/lib/neon-storage";
 export default async function Dashboard({searchParams}:{searchParams:Promise<{error?:string;saved?:string;deleted?:string}>}) {
   const query=await searchParams;
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) redirect("/ingia");
 
   const [{ data: profile }, avatarUrl] = await Promise.all([

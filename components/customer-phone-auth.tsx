@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { betterAuthClient } from "@/lib/better-auth/client";
+import { completeCustomerPhoneAuth, linkGuestHistory } from "@/app/auth/actions";
 import { useLanguage } from "@/components/language-provider";
 
 function toE164(value: string, en: boolean) {
@@ -33,15 +34,8 @@ export function CustomerPhoneAuth({ next, hideModeSelect = false }: { next?: str
   async function sendOtp() {
     const phone = toE164(phoneInput, en);
     if (mode === "signup" && name.trim().length < 2) throw new Error(en ? "Enter your full name." : "Weka jina lako kamili.");
-    const supabase = createClient();
-    const { error: otpError } = await supabase.auth.signInWithOtp({
-      phone,
-      options: {
-        shouldCreateUser: mode === "signup",
-        ...(mode === "signup" ? { data: { full_name: name.trim(), preferred_language: en ? "en" : "sw" } } : {}),
-      },
-    });
-    if (otpError) throw otpError;
+    const { error: otpError } = await betterAuthClient.phoneNumber.sendOtp({ phoneNumber: phone });
+    if (otpError) throw new Error(otpError.message || (en ? "Unable to send OTP." : "Imeshindikana kutuma OTP."));
     setStep("verify");
     setResendCountdown(60);
     setMessage(en ? "Your OTP request has been sent. Enter the code when you receive it; if delayed, you can request another after 60 seconds." : "Ombi la OTP limetumwa. Ingiza msimbo mara tu unapoupokea; ukichelewa unaweza kuomba mwingine baada ya sekunde 60.");
@@ -74,27 +68,26 @@ export function CustomerPhoneAuth({ next, hideModeSelect = false }: { next?: str
     try {
       const phone = toE164(phoneInput, en);
       if (!/^\d{6}$/.test(code.trim())) throw new Error(en ? "Enter the 6-digit OTP." : "Ingiza OTP yenye tarakimu 6.");
-      const supabase = createClient();
-      const { data, error: verifyError } = await supabase.auth.verifyOtp({ phone, token: code.trim(), type: "sms" });
-      if (verifyError) throw verifyError;
-      if (!data.user) throw new Error(en ? "Unable to verify the account." : "Imeshindikana kuthibitisha akaunti.");
-      const { error: syncError } = await supabase.rpc("sync_auth_profile", {
-        p_user_id: data.user.id,
-        p_full_name: name.trim() || (typeof data.user.user_metadata?.full_name === "string" ? data.user.user_metadata.full_name : null),
-        p_phone: phone,
-        p_email: data.user.email ?? null,
-        p_preferred_language: en ? "en" : "sw",
-        p_phone_verified: true,
+      const beforeVerification = await betterAuthClient.getSession();
+      const guestUserId = beforeVerification.data?.user?.isAnonymous ? beforeVerification.data.user.id : null;
+      const { data, error: verifyError } = await betterAuthClient.phoneNumber.verify({
+        phoneNumber: phone,
+        code: code.trim(),
+        preferredLanguage: en ? "en" : "sw",
       });
-      if (syncError) throw syncError;
-      const { data: profile, error: profileError } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
-      if (profileError) throw profileError;
-      if (profile?.role && profile.role !== "buyer") {
-        await supabase.auth.signOut();
-        throw new Error(en ? "Self-service is for customers only. Please use the seller page." : "Huduma ya Jihudumie ni kwa wateja pekee. Tumia ukurasa wa muuzaji.");
+      if (verifyError) throw new Error(verifyError.message || (en ? "Unable to verify the account." : "Imeshindikana kuthibitisha akaunti."));
+      if (!data?.user?.id) throw new Error(en ? "Unable to verify the account." : "Imeshindikana kuthibitisha akaunti.");
+      if (guestUserId) await linkGuestHistory(guestUserId);
+      if (mode === "signup" && name.trim().length >= 2) {
+        const nameResult = await betterAuthClient.updateUser({ name: name.trim() });
+        if (nameResult.error) throw new Error(nameResult.error.message);
       }
-      const { error: profileUpdateError } = await supabase.from("profiles").update({ phone, phone_verified_at: new Date().toISOString() }).eq("id", data.user.id);
-      if (profileUpdateError) throw profileUpdateError;
+      try {
+        await completeCustomerPhoneAuth(mode === "signup" ? name.trim() : "");
+      } catch (profileError) {
+        await betterAuthClient.signOut();
+        throw profileError;
+      }
       window.location.assign(next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard/jihudumie");
     } catch (err) {
       setError(err instanceof Error ? err.message : (en ? "OTP verification failed." : "OTP haijathibitishwa."));

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/better-auth/current-user";
 import { getApprovedBookById } from "@/lib/neon-catalog";
 import { BookCouponOptions } from "@/components/book-coupon-options";
 import { LanguageText } from "@/components/language-provider";
@@ -68,10 +68,9 @@ export async function generateMetadata({
 export default async function BookDetailsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ requested?: string; error?: string }> }) {
   const { id } = await params;
   const query = await searchParams;
-  const supabase = await createClient();
-  const [{ data: { user } }, book] = await Promise.all([
-    supabase.auth.getUser(),
-    getApprovedBookById(id)
+  const [user, book] = await Promise.all([
+    getCurrentUser(),
+    getApprovedBookById(id),
   ]);
   if (!book) notFound();
 

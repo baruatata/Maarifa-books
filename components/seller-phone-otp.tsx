@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { invokeNeonSmsClient } from "@/lib/neon-functions-client";
+import { betterAuthClient } from "@/lib/better-auth/client";
 import { useLanguage } from "@/components/language-provider";
 
 export function SellerPhoneOtp({ phone, verified }: { phone: string; verified: boolean }) {
@@ -11,26 +10,40 @@ export function SellerPhoneOtp({ phone, verified }: { phone: string; verified: b
   const [isVerified, setIsVerified] = useState(verified);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const supabase = createClient();
 
   async function call(action: "send" | "verify") {
     setBusy(true);
     setMessage("");
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.access_token) throw new Error((en ? "Your session has expired. Please sign in again." : "Kikao kimeisha. Ingia tena kwenye akaunti yako."));
+      const digits = phone.replace(/\D/g, "");
+      const normalizedPhone = digits.startsWith("0") && digits.length === 10
+        ? "+255" + digits.slice(1)
+        : digits.startsWith("255") && digits.length === 12
+          ? "+" + digits
+          : digits.length === 9 && /^[67]/.test(digits)
+            ? "+255" + digits
+            : phone.startsWith("+") ? phone : "";
+      if (!/^\+255[67]\d{8}$/.test(normalizedPhone)) {
+        throw new Error(en ? "The registered phone number is invalid." : "Namba ya simu iliyosajiliwa si sahihi.");
+      }
+      const { data: sessionData } = await betterAuthClient.getSession();
+      if (!sessionData?.user?.id) throw new Error(en ? "Your session has expired. Please sign in again." : "Kikao kimeisha. Ingia tena kwenye akaunti yako.");
 
-      const { data, error } = await invokeNeonSmsClient(
-        supabase,
-        process.env.NEXT_PUBLIC_NEON_FUNCTION_SELLER_PHONE_OTP_URL,
-        { action, phone, code },
-      );
-      if (error || !data?.success) throw new Error(data?.error || error?.message || (en ? "The request failed." : "Ombi halijafanikiwa."));
-      if (action === "verify" && data.verified) {
+      if (action === "send") {
+        const { error } = await betterAuthClient.phoneNumber.sendOtp({ phoneNumber: normalizedPhone });
+        if (error) throw new Error(error.message || (en ? "Unable to send OTP." : "Imeshindikana kutuma OTP."));
+        setMessage(en ? "OTP request accepted. Check your phone." : "Ombi la OTP limepokelewa. Angalia simu yako.");
+      } else {
+        const { error } = await betterAuthClient.phoneNumber.verify({
+          phoneNumber: normalizedPhone,
+          code,
+          updatePhoneNumber: true,
+        });
+        if (error) throw new Error(error.message || (en ? "OTP verification failed." : "OTP haijathibitishwa."));
         setIsVerified(true);
         setCode("");
+        setMessage(en ? "Phone number verified." : "Namba imethibitishwa.");
       }
-      setMessage(data.message || (action === "verify" ? (en ? "Phone number verified." : "Namba imethibitishwa.") : (en ? "OTP sent." : "OTP imetumwa.")));
     } catch (error) {
       setMessage(error instanceof Error ? error.message : (en ? "An error occurred." : "Hitilafu imetokea."));
     } finally {

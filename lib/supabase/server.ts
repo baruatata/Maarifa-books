@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NeonPostgrestClient } from "@neon/postgrest-js";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { getBetterAuth } from "@/lib/better-auth/server";
 
 export async function createClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -21,8 +22,9 @@ export async function createClient() {
     },
   });
 
-  // The Neon URL is only configured for the migration Preview branch.
-  // Supabase Auth remains the identity provider while database queries use Neon.
+  // The Neon URL is configured only for the migration Preview branch.
+  // Better Auth JWTs take priority when the candidate Data API flag is enabled;
+  // legacy Supabase sessions remain a temporary rollback fallback.
   const dataApiUrl = process.env.NEXT_PUBLIC_NEON_DATA_API_URL;
   if (!dataApiUrl) return authClient;
 
@@ -32,21 +34,31 @@ export async function createClient() {
       db: { schema: "public" },
       global: {
         fetch: async (input, init) => {
-          const { data: { session } } = await authClient.auth.getSession();
-          const headers = new Headers(init?.headers);
-          if (session?.access_token) {
-            headers.set("Authorization", `Bearer ${session.access_token}`);
-          } else {
-            headers.delete("Authorization");
+          const requestHeaders = new Headers(init?.headers);
+          let accessToken: string | null = null;
+          try {
+            if (process.env.NEON_BETTER_AUTH_DATA_API_ENABLED === "true") {
+              const sessionHeaders = await headers();
+              const result = await getBetterAuth().api.getToken({ headers: sessionHeaders });
+              accessToken = result?.token ?? null;
+            }
+          } catch {
+            // Existing Supabase sessions remain available during staged migration.
           }
-          return fetch(input, { ...init, headers, cache: "no-store" });
+          if (!accessToken) {
+            const { data: { session } } = await authClient.auth.getSession();
+            accessToken = session?.access_token ?? null;
+          }
+          if (accessToken) requestHeaders.set("Authorization", `Bearer ${accessToken}`);
+          else requestHeaders.delete("Authorization");
+          return fetch(input, { ...init, headers: requestHeaders, cache: "no-store" });
         },
       },
     },
   });
 
-  // Preserve Supabase Auth, Functions and Storage while routing PostgREST
-  // table queries and RPC calls to Neon on the migration Preview only.
+  // Keep legacy Supabase session support during rollback while routing table
+  // queries and RPC calls to the candidate Neon Data API.
   return new Proxy(authClient, {
     get(target, property, receiver) {
       if (property === "from") return neonData.from.bind(neonData);

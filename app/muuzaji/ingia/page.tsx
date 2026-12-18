@@ -16,7 +16,7 @@ export default async function SellerLoginPage({ searchParams }: { searchParams: 
       <PasswordField name="password" label="Nenosiri" />
       <p className="muted" style={{ margin: "0 0 12px" }}><Link href="/auth/sahau-nenosiri">Umesahau nenosiri?</Link></p>
       <button className="btn">Ingia kama muuzaji</button>
-      <p className="muted">Bado hujafungua akaunti? <a href="/ingia"><u>Jisajili hapa</u></a>, kisha tuma ombi la kuwa muuzaji.</p>
+      <p className="muted">Bado hujafungua akaunti? <a href="/muuzaji/jiunge"><u>jisajili hapa</u></a>, kisha tuma ombi la kuwa muuzaji.</p>
     </form>
   </main>;
 }

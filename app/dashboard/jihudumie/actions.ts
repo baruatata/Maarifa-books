@@ -1,17 +1,21 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { invokeNeonFunction } from "@/lib/neon-functions";
+import { getCurrentUser } from "@/lib/better-auth/current-user";
+import { sendNeonInternalSms } from "@/lib/neon-functions";
+import { getAdminNotificationPhones, getBetterAuthProfileRole } from "@/lib/better-auth/server";
 
 async function requireBuyer() {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) redirect("/ingia");
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-  if (profile?.role !== "buyer") redirect("/dashboard");
-  return { supabase, user };
+  const { data: profile } = await supabase.from("profiles").select("role,phone").eq("id", user.id).single();
+  const authRole = user.authUserId ? await getBetterAuthProfileRole(user.authUserId).catch(() => null) : null;
+  if (profile?.role !== "buyer" && authRole !== "buyer") redirect("/dashboard");
+  return { supabase, user, profile };
 }
 
 export async function updateCustomerProfile(formData: FormData) {
@@ -27,7 +31,7 @@ export async function updateCustomerProfile(formData: FormData) {
 }
 
 export async function createCustomerTicket(formData: FormData) {
-  const { supabase, user } = await requireBuyer();
+  const { supabase, user, profile } = await requireBuyer();
   const category = String(formData.get("category") ?? "");
   const subject = String(formData.get("subject") ?? "").trim().slice(0, 120);
   const body = String(formData.get("body") ?? "").trim().slice(0, 5000);
@@ -53,32 +57,28 @@ export async function createCustomerTicket(formData: FormData) {
   });
   if (messageError) redirect("/dashboard/jihudumie?error=Ombi+limesajiliwa+lakini+ujumbe+haukuhifadhiwa");
 
-  // SMS delivery must never hold the complaint submission open indefinitely.
-  const adminNotice = invokeNeonFunction(supabase, "notifyAdminComplaint", {
-    ticket_id: ticket.id,
-  }).then(({ error }) => {
-    if (error) console.error("Admin complaint SMS notification failed:", error.message);
-  }).catch((error) => {
-    console.error("Admin complaint SMS notification failed:", error instanceof Error ? error.message : "Unknown error");
-  });
-  await Promise.race([
-    adminNotice,
-    new Promise<void>((resolve) => setTimeout(resolve, 2500)),
-  ]);
-
-  if (smsConsent) {
-    const customerNotice = invokeNeonFunction(supabase, "notifyCustomerTicketResponse", {
-      ticket_id: ticket.id,
-      notification_type: "receipt",
-    }).then(({ error, data }) => {
-      if (error || data?.error) {
-        console.error("Customer complaint receipt SMS failed:", error?.message ?? data?.error);
+  // Send notifications after the response so complaint submission is not delayed.
+  after(async () => {
+    try {
+      const adminPhones = await getAdminNotificationPhones();
+      await Promise.all(adminPhones.map((phone) =>
+        sendNeonInternalSms(
+          phone,
+          "MaarifaBooks: Malalamiko mapya (" + ticket.reference_code + "). Mada: " +
+            subject + ". Fungua dashibodi ya Admin kuyapitia.",
+        ),
+      ));
+      if (smsConsent && profile?.phone) {
+        await sendNeonInternalSms(
+          profile.phone,
+          "MaarifaBooks: Tumepokea malalamiko yako (" + ticket.reference_code +
+            "). Tutakujibu kupitia sehemu ya Jihudumie.",
+        );
       }
-    }).catch((error) => {
-      console.error("Customer complaint receipt SMS failed:", error instanceof Error ? error.message : "Unknown error");
-    });
-    await Promise.race([customerNotice,new Promise<void>((resolve) => setTimeout(resolve, 2500))]);
-  }
+    } catch (error) {
+      console.error("Complaint SMS notification failed:", error instanceof Error ? error.message : "unknown");
+    }
+  });
 
   revalidatePath("/dashboard/jihudumie");
   revalidatePath("/admin/malalamiko");

@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { betterAuthClient } from "@/lib/better-auth/client";
 import { uploadNeonObject, removeNeonObjectsClient, getNeonObjectUrl } from "@/lib/neon-storage-client";
 
 export function SellerProfilePhoto({ initialUrl, currentPath }: { initialUrl: string | null; currentPath: string | null }) {
@@ -26,8 +27,9 @@ export function SellerProfilePhoto({ initialUrl, currentPath }: { initialUrl: st
     setBusy(true);
     setMessage("");
     const supabase = createClient();
-    const { data: { user }, error: userError } = await supabase.auth.getUser();
-    if (userError || !user) {
+    const { data: sessionData } = await betterAuthClient.getSession();
+    const user = sessionData?.user;
+    if (!user?.id) {
       setBusy(false);
       setMessage("Tafadhali ingia tena kwenye akaunti yako.");
       return;
@@ -41,7 +43,7 @@ export function SellerProfilePhoto({ initialUrl, currentPath }: { initialUrl: st
       return;
     }
 
-    const { error: metadataError } = await supabase.auth.updateUser({ data: { avatar_path: path } });
+    const { error: metadataError } = await supabase.from("profiles").update({ avatar_path: path }).eq("id", user.id);
     if (metadataError) {
       await removeNeonObjectsClient([path]);
       setBusy(false);
@@ -62,13 +64,14 @@ export function SellerProfilePhoto({ initialUrl, currentPath }: { initialUrl: st
     setBusy(true);
     setMessage("");
     const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
+    const { data: sessionData } = await betterAuthClient.getSession();
+    const user = sessionData?.user;
+    if (!user?.id) {
       setBusy(false);
       setMessage("Tafadhali ingia tena kwenye akaunti yako.");
       return;
     }
-    const { error } = await supabase.auth.updateUser({ data: { avatar_path: null } });
+    const { error } = await supabase.from("profiles").update({ avatar_path: null }).eq("id", user.id);
     if (error) {
       setBusy(false);
       setMessage("Imeshindikana kuondoa picha. Jaribu tena.");

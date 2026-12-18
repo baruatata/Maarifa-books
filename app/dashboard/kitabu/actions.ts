@@ -1,12 +1,13 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/better-auth/current-user";
 import { getBookStoragePathsForSeller } from "@/lib/neon-catalog";
 import { listNeonFiles, removeNeonObjects } from "@/lib/neon-storage";
 
 export async function createBookDraft(formData: FormData): Promise<{ok:true;bookId:string}|{ok:false;error:string}> {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) return {ok:false,error:"Ingia kwanza ili kupakia kitabu."};
   const { data: application } = await supabase.from("seller_applications").select("status").eq("user_id",user.id).maybeSingle();
   if (application?.status !== "approved") return {ok:false,error:"Akaunti yako bado haijaidhinishwa kuwa muuzaji."};
@@ -27,7 +28,7 @@ export async function createBookDraft(formData: FormData): Promise<{ok:true;book
 
 export async function finishBookUpload(bookId:string,filePath:string,coverPath:string,previewPath:string|null = null): Promise<{ok:true}|{ok:false;error:string}> {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) return {ok:false,error:"Tafadhali ingia tena."};
   const expectedPrefix = `${user.id}/${bookId}/`;
   if (!filePath.startsWith(expectedPrefix) || !coverPath.startsWith(expectedPrefix) || (previewPath && !previewPath.startsWith(expectedPrefix))) return {ok:false,error:"Njia ya faili si sahihi."};
@@ -49,7 +50,7 @@ export async function finishBookUpload(bookId:string,filePath:string,coverPath:s
 
 export async function saveSellerPayoutMethod(formData:FormData):Promise<{ok:true}|{ok:false;error:string}> {
   const supabase=await createClient();
-  const {data:{user}}=await supabase.auth.getUser();
+  const user=await getCurrentUser();
   if(!user) return {ok:false,error:"Ingia kwanza."};
   const {data:application}=await supabase.from("seller_applications").select("status").eq("user_id",user.id).maybeSingle();
   if(application?.status!=="approved") return {ok:false,error:"Akaunti ya muuzaji haijaidhinishwa."};
@@ -66,7 +67,7 @@ export async function saveSellerPayoutMethod(formData:FormData):Promise<{ok:true
 
 export async function updateSellerBook(bookId:string,formData:FormData):Promise<{ok:true}|{ok:false;error:string}> {
   const supabase=await createClient();
-  const {data:{user}}=await supabase.auth.getUser();
+  const user=await getCurrentUser();
   if(!user) return {ok:false,error:"Ingia kwanza."};
   const {data:application}=await supabase.from("seller_applications").select("status").eq("user_id",user.id).maybeSingle();
   if(application?.status!=="approved") return {ok:false,error:"Akaunti ya muuzaji haijaidhinishwa."};
@@ -92,7 +93,7 @@ export async function updateSellerBook(bookId:string,formData:FormData):Promise<
 
 export async function saveSellerBookPreview(bookId:string,previewPath:string):Promise<{ok:true}|{ok:false;error:string}> {
   const supabase=await createClient();
-  const {data:{user}}=await supabase.auth.getUser();
+  const user=await getCurrentUser();
   if(!user) return {ok:false,error:"Ingia kwanza."};
   const {data:application}=await supabase.from("seller_applications").select("status").eq("user_id",user.id).maybeSingle();
   if(application?.status!=="approved") return {ok:false,error:"Akaunti ya muuzaji haijaidhinishwa."};
@@ -117,7 +118,7 @@ export async function saveSellerBookPreview(bookId:string,previewPath:string):Pr
 
 export async function replaceSellerBookPdf(bookId:string,newFilePath:string,newPreviewPath:string|null=null):Promise<{ok:true}|{ok:false;error:string}> {
   const supabase=await createClient();
-  const {data:{user}}=await supabase.auth.getUser();
+  const user=await getCurrentUser();
   if(!user) return {ok:false,error:"Ingia kwanza."};
   const {data:application}=await supabase.from("seller_applications").select("status").eq("user_id",user.id).maybeSingle();
   if(application?.status!=="approved") return {ok:false,error:"Akaunti ya muuzaji haijaidhinishwa."};
@@ -143,7 +144,7 @@ export async function replaceSellerBookPdf(bookId:string,newFilePath:string,newP
 
 export async function deleteSellerBook(bookId:string):Promise<{ok:true}|{ok:false;error:string}> {
   const supabase=await createClient();
-  const {data:{user}}=await supabase.auth.getUser();
+  const user=await getCurrentUser();
   if(!user) return {ok:false,error:"Ingia kwanza."};
   const {data:application}=await supabase.from("seller_applications").select("status").eq("user_id",user.id).maybeSingle();
   if(application?.status!=="approved") return {ok:false,error:"Akaunti ya muuzaji haijaidhinishwa."};
@@ -164,7 +165,7 @@ export async function deleteSellerBook(bookId:string):Promise<{ok:true}|{ok:fals
 
 export async function finishAudiobookUpload(bookId:string,coverPath:string,chapters:{title:string;audioPath:string;isPreview:boolean}[]):Promise<{ok:true}|{ok:false;error:string}> {
   const supabase=await createClient();
-  const {data:{user}}=await supabase.auth.getUser();
+  const user=await getCurrentUser();
   if(!user) return {ok:false,error:"Tafadhali ingia tena."};
   const prefix=user.id+"/"+bookId+"/";
   if(!coverPath.startsWith(prefix)||!chapters.length||chapters.length>100) return {ok:false,error:"Taarifa za audiobook si sahihi."};
@@ -187,7 +188,7 @@ export async function finishAudiobookUpload(bookId:string,coverPath:string,chapt
 
 export async function addAudiobookChapter(bookId:string,title:string,audioPath:string,isPreview:boolean):Promise<{ok:true}|{ok:false;error:string}> {
   const supabase=await createClient();
-  const {data:{user}}=await supabase.auth.getUser();
+  const user=await getCurrentUser();
   if(!user) return {ok:false,error:"Ingia kwanza."};
   const {data:application}=await supabase.from("seller_applications").select("status").eq("user_id",user.id).maybeSingle();
   if(application?.status!=="approved") return {ok:false,error:"Akaunti ya muuzaji haijaidhinishwa."};
@@ -213,7 +214,7 @@ export async function addAudiobookChapter(bookId:string,title:string,audioPath:s
 
 export async function updateAudiobookChapter(bookId:string,chapterId:string,title:string,audioPath:string|null,isPreview:boolean):Promise<{ok:true}|{ok:false;error:string}> {
   const supabase=await createClient();
-  const {data:{user}}=await supabase.auth.getUser();
+  const user=await getCurrentUser();
   if(!user) return {ok:false,error:"Ingia kwanza."};
   const {data:application}=await supabase.from("seller_applications").select("status").eq("user_id",user.id).maybeSingle();
   if(application?.status!=="approved") return {ok:false,error:"Akaunti ya muuzaji haijaidhinishwa."};

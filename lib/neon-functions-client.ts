@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { betterAuthClient } from "@/lib/better-auth/client";
 
 type Result = { data: any; error: { message: string } | null };
 
@@ -12,16 +13,26 @@ export async function invokeNeonSmsClient(
   }
   if (!url) return { data: null, error: { message: "Neon Function URL haijawekwa kwenye Preview." } };
 
-  const { data: { session }, error: sessionError } = await client.auth.getSession();
-  if (sessionError || !session?.access_token) {
-    return { data: null, error: { message: "Session haipo. Ingia tena." } };
+  let accessToken: string | null = null;
+  try {
+    if (process.env.NEXT_PUBLIC_NEON_BETTER_AUTH_DATA_API_ENABLED === "true") {
+      const result = await betterAuthClient.token();
+      accessToken = result.data?.token ?? null;
+    }
+  } catch {
+    // Keep the legacy session available during migration.
   }
+  if (!accessToken) {
+    const { data: { session }, error: sessionError } = await client.auth.getSession();
+    if (!sessionError) accessToken = session?.access_token ?? null;
+  }
+  if (!accessToken) return { data: null, error: { message: "Session haipo. Ingia tena." } };
 
   try {
     const response = await fetch(url, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${session.access_token}`,
+        Authorization: `Bearer ${accessToken}`,
         "Content-Type": "application/json",
         Accept: "application/json",
       },

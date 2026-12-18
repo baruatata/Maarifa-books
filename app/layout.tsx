@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/site-header";
 import { LanguageProvider } from "@/components/language-provider";
 import { MaarifaAiWidget } from "@/components/maarifa-ai-widget";
 import { createClient } from "@/lib/supabase/server";
+import { getBetterAuth } from "@/lib/better-auth/server";
 import { Ubuntu } from "next/font/google";
 
 const siteUrl = "https://maarifabooks.vercel.app";
@@ -30,9 +31,19 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const cookieStore = await cookies();
   const initialLanguage = cookieStore.get("maarifa-language")?.value === "en" ? "en" : "sw";
+  const requestHeaders = await headers();
+  let userId: string | null = null;
+  try {
+    const session = await getBetterAuth().api.getSession({ headers: requestHeaders });
+    userId = session?.user?.id ?? null;
+  } catch {
+    // Continue to the legacy provider only while this migration branch is in transition.
+  }
   const supabase = await createClient();
-  const { data: claimsData } = await supabase.auth.getClaims();
-  const userId = typeof claimsData?.claims?.sub === "string" ? claimsData.claims.sub : null;
+  if (!userId) {
+    const { data: claimsData } = await supabase.auth.getClaims();
+    userId = typeof claimsData?.claims?.sub === "string" ? claimsData.claims.sub : null;
+  }
 
   let role: string | null = null;
   let sellerApproved = false;

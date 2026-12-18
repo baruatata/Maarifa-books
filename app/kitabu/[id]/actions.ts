@@ -2,28 +2,16 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { invokeNeonFunction } from "@/lib/neon-functions";
+import { getCurrentUser } from "@/lib/better-auth/current-user";
+import { sendNeonInternalSms } from "@/lib/neon-functions";
+import { getApprovedBookById } from "@/lib/neon-catalog";
 
 export async function submitManualPayment(bookId: string, formData: FormData) {
   const supabase = await createClient();
-  const { data: { user: currentUser } } = await supabase.auth.getUser();
+  const currentUser = await getCurrentUser();
 
   if (!currentUser) {
-    const { data: guest, error: guestError } = await supabase.auth.signInAnonymously({
-      options: { data: { preferred_language: "sw" } }
-    });
-    if (guestError || !guest.user) {
-      redirect("/kitabu/" + bookId + "?error=" + encodeURIComponent("Hatukuweza kuanzisha ununuzi wa haraka. Jaribu tena."));
-    }
-    const { error: syncError } = await supabase.rpc("sync_auth_profile", {
-      p_user_id: guest.user.id,
-      p_full_name: null,
-      p_phone: null,
-      p_email: guest.user.email ?? null,
-      p_preferred_language: "sw",
-      p_phone_verified: false,
-    });
-    if (syncError) redirect("/kitabu/" + bookId + "?error=" + encodeURIComponent("Hatukuweza kuandaa akaunti ya ununuzi. Jaribu tena."));
+    redirect("/ingia?next=" + encodeURIComponent("/kitabu/" + bookId));
   }
 
   const payerPhone = String(formData.get("payer_phone") || "").trim();
@@ -52,7 +40,7 @@ export async function submitManualPayment(bookId: string, formData: FormData) {
 
 export async function reviewManualPayment(formData: FormData) {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) redirect("/ingia");
   const submissionId = String(formData.get("submission_id") || "");
   const orderId = String(formData.get("order_id") || "");
@@ -104,9 +92,15 @@ export async function requestBookCoupon(bookId: string, formData: FormData) {
     ));
   }
 
-  const { data: smsResult, error: smsError } = await invokeNeonFunction(supabase, "notifyCouponRequest", {
-    request_id: requestId,
-  });
-  const smsStatus = !smsError && smsResult?.success ? "sent" : "pending";
+  const book = await getApprovedBookById(bookId);
+  const sellerMessage = book
+    ? "MaarifaBooks: Ombi jipya la coupon ya " + book.title + " kutoka " +
+      (customerName || "Mteja") + ". Namba ya mteja: " + customerPhone +
+      ". Hakiki malipo kisha mtumie coupon kupitia dashibodi."
+    : "";
+  const smsResult = book?.seller_phone
+    ? await sendNeonInternalSms(book.seller_phone, sellerMessage)
+    : { success: false, error: "Namba ya muuzaji haipatikani." };
+  const smsStatus = smsResult.success ? "sent" : "pending";
   redirect("/kitabu/" + bookId + "?requested=1&sms=" + smsStatus);
 }

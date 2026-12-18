@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/better-auth/current-user";
 import PdfFlipbook from "@/components/pdf-flipbook";
 import EpubReader from "@/components/epub-reader";
 import AudiobookPlayer from "@/components/audiobook-player";
@@ -11,7 +12,7 @@ import { getApprovedBookById, getApprovedAudioChapters } from "@/lib/neon-catalo
 export default async function ReadBookPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   const book = await getApprovedBookById(id);
   if (!book || (book.format !== "audiobook" && !book.file_path)) {
     redirect("/?error=" + encodeURIComponent("Kitabu hakijapatikana au bado hakijaidhinishwa."));
