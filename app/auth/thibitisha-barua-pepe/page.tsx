@@ -7,15 +7,15 @@ export default async function VerifySignupEmailPage({ searchParams }: { searchPa
   const next = params.next ?? "";
   return <main className="page" style={{ maxWidth: 620 }}>
     <p className="eyebrow">MAARIFABOOKS / UTHIBITISHO</p>
-    <h1>Thibitisha barua pepe</h1>
-    <p className="lead">Tumeandaa kutuma msimbo wa tarakimu 6 kwenye barua pepe uliyotumia kujisajili. Ingiza msimbo ili kukamilisha akaunti yako.</p>
+    <h1>Thibitisha akaunti yako</h1>
+    <p className="lead">Tutakutumia msimbo wa tarakimu 6 kwa SMS kwenye namba ya simu uliyoweka wakati wa kujisajili. Ingiza msimbo ili kukamilisha akaunti yako.</p>
     {params.error && <p className="message" role="alert">{params.error}</p>}
-    {params.sent && <p className="notice" role="status">Msimbo mpya umetumwa ikiwa akaunti inasubiri uthibitisho. Angalia Inbox na Spam/Junk.</p>}
+    {params.sent && <p className="notice" role="status">Ikiwa akaunti inasubiri uthibitisho, msimbo mpya umetumwa kwenye simu yako.</p>}
     <form className="panel form" action={verifySignupEmailOtp}>
       <input type="hidden" name="email" value={email} />
       <input type="hidden" name="next" value={next} />
-      <div className="field"><label htmlFor="signup-otp">Msimbo wa tarakimu 6</label><input id="signup-otp" name="otp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required /></div>
-      <button className="btn" type="submit">Thibitisha barua pepe</button>
+      <div className="field"><label htmlFor="signup-otp">Msimbo wa SMS (tarakimu 6)</label><input id="signup-otp" name="otp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required /></div>
+      <button className="btn" type="submit">Thibitisha akaunti</button>
     </form>
     <form action={resendSignupEmailOtp} style={{ marginTop: 14 }}>
       <input type="hidden" name="email" value={email} />
