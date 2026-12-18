@@ -134,6 +134,9 @@ async function deliverAuthOtp(input: { email: string; otp: string; type: "email-
 
   // Legacy accounts without a verified phone can still recover or verify
   // through the registered email. This avoids blocking Admin/seller accounts.
+  if (process.env.NEON_BETTER_AUTH_EMAIL_ENABLED !== "true") {
+    throw new Error("Uthibitisho kwa barua pepe umezimwa kwenye mazingira haya. Omba msaada wa huduma kwa wateja.");
+  }
   const webhook = process.env.MAARIFABOOKS_EMAIL_WEBHOOK_URL;
   if (!webhook) throw new Error("Hakuna njia ya kutuma OTP iliyosanidiwa kwa akaunti hii.");
   const safeOtp = escapeEmailHtml(input.otp);
