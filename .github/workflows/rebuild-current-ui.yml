@@ -1,0 +1,32 @@
+name: MaarifaBooks rebuild checks
+on:
+  push:
+    branches:
+      - rebuild/maarifabooks-current-ui
+  pull_request:
+    branches:
+      - rebuild/maarifabooks-current-ui
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: maarifabooks-rebuild-checks
+  cancel-in-progress: true
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout rebuild branch
+        uses: actions/checkout@v4
+        with:
+          ref: rebuild/maarifabooks-current-ui
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: TypeScript check
+        run: npx tsc --noEmit
