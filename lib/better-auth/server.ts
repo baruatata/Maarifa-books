@@ -87,7 +87,7 @@ async function deliverAuthOtp(input: { email: string; otp: string; type: "email-
     [input.email.trim()],
   );
   const rawPhone = result.rows[0]?.phone;
-  const digits = String(rawPhone ?? "").replace(/\\D/g, "");
+  const digits = String(rawPhone ?? "").replace(/\D/g, "");
   const phone = digits.startsWith("0") && digits.length === 10
     ? "+255" + digits.slice(1)
     : digits.startsWith("255") && digits.length === 12
@@ -109,7 +109,7 @@ async function deliverAuthOtp(input: { email: string; otp: string; type: "email-
   const token = process.env.NEON_BETTER_AUTH_OTP_TOKEN;
   const smsEnabled = process.env.NEON_BETTER_AUTH_SMS_ENABLED === "true";
 
-  if (/^\\+255[67]\\d{8}$/.test(phone) && smsEnabled && endpoint && token) {
+  if (/^\+255[67]\d{8}$/.test(phone) && smsEnabled && endpoint && token) {
     const response = await fetch(endpoint, {
       method: "POST",
       headers: {
