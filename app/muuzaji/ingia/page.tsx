@@ -14,7 +14,7 @@ export default async function SellerLoginPage({ searchParams }: { searchParams: 
       <h2>Login ya muuzaji</h2>
       <div className="field"><label htmlFor="seller-login-email">Barua pepe</label><input id="seller-login-email" name="email" type="email" autoComplete="email" required /></div>
       <PasswordField name="password" label="Nenosiri" />
-      <p className="muted" style={{ margin: "0 0 12px" }}><Link href="/auth/sahau-nenosiri">Umesahau nenosiri?</Link></p>
+      <p className="muted" style={{ margin: "0 0 12px" }}><Link href="/auth/sahau-nenosiri">Umesahau nenosiri?</Link> · <Link href="/auth/thibitisha-barua-pepe">Tuma tena kiungo cha uthibitisho</Link></p>
       <button className="btn">Ingia kama muuzaji</button>
       <p className="muted">Bado hujafungua akaunti? <a href="/muuzaji/jiunge"><u>jisajili hapa</u></a>, kisha tuma ombi la kuwa muuzaji.</p>
     </form>
