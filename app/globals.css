@@ -1587,3 +1587,42 @@ body>.site-header .ref-search button{background:#10234e!important;color:#fff!imp
  .mb-mobile-hero-copy p{font-size:13px!important;line-height:1.5!important}
  .mb-mobile-hero:after{background:linear-gradient(90deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.88) 58%,rgba(255,255,255,.16) 100%)}
 }
+
+
+/* Center the brand in the mobile header; navigation lives in the bottom bar. */
+body>.site-header.ref-bar .ref-top{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-areas:"brand" "tabs" "search"!important;
+  justify-items:center!important;
+  align-items:center!important;
+  gap:12px!important;
+}
+body>.site-header.ref-bar .ref-logo{
+  grid-area:brand!important;
+  justify-self:center!important;
+  text-align:center!important;
+  justify-content:center!important;
+}
+body>.site-header.ref-bar .ref-tabs{grid-area:tabs!important}
+body>.site-header.ref-bar .ref-search{grid-area:search!important}
+@media(max-width:700px){
+  body>.site-header.ref-bar .ref-top{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-areas:"brand" "search"!important;
+    justify-items:center!important;
+    padding:13px 14px 14px!important;
+    gap:10px!important;
+  }
+  body>.site-header.ref-bar .ref-logo{
+    justify-self:center!important;
+    text-align:center!important;
+    grid-template-columns:auto auto!important;
+    grid-template-rows:auto auto!important;
+    justify-content:center!important;
+  }
+  body>.site-header.ref-bar .ref-logo small{grid-column:2!important;text-align:left!important}
+  body>.site-header.ref-bar .ref-tabs{display:none!important}
+  body>.site-header.ref-bar .ref-search{width:100%!important;max-width:none!important}
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))!important}
+}
