@@ -25,7 +25,7 @@ async function applyAsSeller(formData: FormData) {
   const { error } = await supabase.from("seller_applications").insert({ user_id: user.id, store_name, phone_number, bio, status: "pending", terms_accepted_at: new Date().toISOString(), terms_version: "seller-v1" });
   if (error) redirect("/wauzaji?error=" + encodeURIComponent(error.message));
 
-  // Notify admins after the response; SMS remains locked during migration.
+  // Notify admins after the response through the authenticated internal eHub SMS endpoint.
   after(async () => {
     try {
       const adminPhones = await getAdminNotificationPhones();
