@@ -73,20 +73,18 @@ async function deliverAuthEmail(input: {
   }
 }
 
-async function deliverAuthOtp(input: { email: string; otp: string; type: "email-verification" | "forget-password" | "sign-in" | "change-email" }) {
+async function deliverAuthOtp(input: { email: string; otp: string; type: "email-verification" | "forget-password" | "sign-in" }) {
   const webhook = process.env.MAARIFABOOKS_EMAIL_WEBHOOK_URL;
   if (!webhook) throw new Error("Huduma ya barua pepe haijasanidiwa.");
   const subjects = {
     "email-verification": "Thibitisha akaunti yako ya MaarifaBooks",
     "forget-password": "Msimbo wa kubadilisha nenosiri la MaarifaBooks",
     "sign-in": "Msimbo wa kuingia MaarifaBooks",
-    "change-email": "Thibitisha barua pepe mpya ya MaarifaBooks",
   };
   const descriptions = {
     "email-verification": "Tumia msimbo huu kuthibitisha barua pepe yako na kukamilisha usajili.",
     "forget-password": "Tumia msimbo huu kuweka nenosiri jipya la akaunti yako.",
     "sign-in": "Tumia msimbo huu kuingia kwenye akaunti yako ya MaarifaBooks.",
-    "change-email": "Tumia msimbo huu kuthibitisha mabadiliko ya barua pepe yako.",
   };
   const safeOtp = escapeEmailHtml(input.otp);
   const subject = subjects[input.type];
