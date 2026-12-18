@@ -5,7 +5,6 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { LanguageProvider } from "@/components/language-provider";
-import { MaarifaAiWidget } from "@/components/maarifa-ai-widget";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/better-auth/current-user";
 import { getBetterAuthProfileRole } from "@/lib/better-auth/server";
@@ -87,7 +86,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <LanguageProvider initialLanguage={initialLanguage}>
           <SiteHeader isLoggedIn={Boolean(userId)} role={role} sellerApproved={sellerApproved} />
           {children}
-          <MaarifaAiWidget />
         </LanguageProvider>
         <Analytics />
         <SpeedInsights />
