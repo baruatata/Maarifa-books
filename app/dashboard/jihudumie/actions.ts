@@ -68,7 +68,7 @@ export async function createCustomerTicket(formData: FormData) {
             subject + ". Fungua dashibodi ya Admin kuyapitia.",
         ),
       ));
-      if (smsConsent && profile.phone) {
+      if (smsConsent && profile?.phone) {
         await sendNeonInternalSms(
           profile.phone,
           "MaarifaBooks: Tumepokea malalamiko yako (" + ticket.reference_code +
