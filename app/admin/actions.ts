@@ -106,6 +106,7 @@ export async function createSellerByAdmin(formData: FormData) {
   }
 
   let invited = false;
+  let inviteEmailFailed = false;
   if (!userId) {
     if (existingProfile) {
       redirect("/admin?tab=members&error=" + encodeURIComponent("Akaunti hii inahitaji kuunganishwa na Neon Auth kwanza."));
@@ -113,6 +114,7 @@ export async function createSellerByAdmin(formData: FormData) {
     const origin = process.env.BETTER_AUTH_URL ||
       (process.env.VERCEL_URL ? "https://" + process.env.VERCEL_URL : "https://maarifabooks.vercel.app");
     try {
+      const requestHeaders = await headers();
       const created = await getBetterAuth().api.signUpEmail({
         body: {
           name: fullName || email.split("@")[0] || "Muuzaji MaarifaBooks",
@@ -123,15 +125,21 @@ export async function createSellerByAdmin(formData: FormData) {
           smsWelcomeConsent: false,
           callbackURL: new URL("/dashboard", origin).toString(),
         },
-        headers: await headers(),
+        headers: requestHeaders,
       });
       userId = (created as any)?.user?.id ?? (created as any)?.id ?? null;
-      invited = Boolean(userId);
+      if (userId) {
+        await getBetterAuth().api.sendVerificationEmail({
+          body: { email, callbackURL: new URL("/dashboard", origin).toString() },
+          headers: requestHeaders,
+        });
+        invited = true;
+      }
     } catch {
       // A verification email provider may fail after the identity is created.
       // Re-read Neon before deciding whether the operation truly failed.
       userId = await findBetterAuthUserIdByEmail(email);
-      invited = Boolean(userId);
+      inviteEmailFailed = Boolean(userId);
     }
   }
 
@@ -166,8 +174,10 @@ export async function createSellerByAdmin(formData: FormData) {
   revalidatePath("/");
   redirect("/admin?tab=members&success=" + encodeURIComponent(
     invited
-      ? "Akaunti ya Seller imetengenezwa kwenye Neon. Mwaliko wa kuthibitisha email umetumwa; mhusika athibitishe email kisha aingie."
-      : "Akaunti iliyokuwepo kwenye Neon imewezeshwa kama Seller."
+      ? "Akaunti ya Seller imetengenezwa. Kiungo cha kuthibitisha email kimetumwa; mhusika athibitishe email kisha aingie."
+      : inviteEmailFailed
+        ? "Akaunti imetengenezwa na duka limewezeshwa, lakini kiungo cha email hakikutumwa. Tumia ukurasa wa login kutuma kiungo cha uthibitisho tena."
+        : "Akaunti iliyokuwepo kwenye mfumo imewezeshwa kama Seller."
   ));
 }
 
