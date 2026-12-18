@@ -1738,3 +1738,20 @@ body>.site-header.ref-bar .ref-logo img{
 @media (min-width: 701px) {
   body > nav.mobile-app-nav.ref-mobile-tabs.mb-bottom-nav { display: none !important; }
 }
+
+
+/* In-page customer account popups */
+.mb-auth-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(9,17,32,.66);backdrop-filter:blur(5px)}
+.mb-auth-dialog{position:relative;width:min(100%,510px);max-height:min(92dvh,850px);overflow:auto;background:#fff;border-radius:20px;padding:26px 22px 24px;box-shadow:0 24px 80px rgba(0,0,0,.28);color:#172033}
+.mb-auth-close{position:absolute;right:14px;top:10px;width:42px;height:42px;border:0;border-radius:50%;background:#f1f3f6;color:#172033;font-size:30px;line-height:1;cursor:pointer}
+.mb-auth-eyebrow{margin:0 0 6px;color:#c8172c;font-weight:800;font-size:12px;letter-spacing:.14em}
+.mb-auth-dialog h2{margin:0 48px 7px 0;font-size:25px;color:#15213a}
+.mb-auth-description{margin:0 0 16px;color:#667085;font-size:14px}
+.mb-auth-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.mb-auth-switch button{min-height:44px;border:1px solid #d9dee8;border-radius:10px;background:#fff;color:#27344d;font-weight:700;cursor:pointer}
+.mb-auth-switch button.active{background:#c8172c;border-color:#c8172c;color:#fff}
+.mb-auth-dialog .auth-otp{padding:0;border:0;box-shadow:none;background:transparent}
+.mb-auth-dialog .auth-otp h2{display:none}
+.mb-auth-nav-button{font:inherit;background:transparent;border:0;cursor:pointer}
+.mb-auth-dialog input,.mb-auth-dialog select{max-width:100%}
+@media(max-width:640px){.mb-auth-overlay{align-items:flex-end;padding:0}.mb-auth-dialog{width:100%;max-height:94dvh;border-radius:20px 20px 0 0;padding:24px 18px calc(20px + env(safe-area-inset-bottom));}.mb-auth-dialog h2{font-size:22px}}
