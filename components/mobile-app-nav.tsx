@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLanguage } from "@/components/language-provider";
+import { AuthPopupButton } from "@/components/auth-popup-provider";
 
 type MobileAppNavProps = {
   accountHref: string;
