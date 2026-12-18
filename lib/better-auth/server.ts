@@ -21,8 +21,8 @@ async function deliverAuthEmail(input: {
   url: string;
   kind: "signup" | "recovery";
 }) {
-  const webhook = process.env.MAARIFABOOKS_EMAIL_WEBHOOK_URL;
-  if (!webhook) throw new Error("Huduma ya barua pepe haijasanidiwa.");
+  // Reuse the existing MaarifaBooks Make email handoff used by the legacy auth-email function.
+  const webhook = process.env.MAARIFABOOKS_EMAIL_WEBHOOK_URL || "https://hook.eu1.make.com/g1x75qarrc2xo8s9mxl7unql5c90xe2l";
   const target = new URL(input.url);
   const base = new URL(getBaseUrl());
   if (target.origin !== base.origin) throw new Error("Kiungo cha uthibitisho hakijaruhusiwa.");
