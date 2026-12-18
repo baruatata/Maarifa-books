@@ -33,6 +33,8 @@ export function MobileAppNav({ accountHref, selfServiceHref }: MobileAppNavProps
             : destination === "/vitabu"
               ? currentPath === "/vitabu" || currentPath.startsWith("/kitabu/")
               : currentPath === destination || currentPath.startsWith(destination + "/");
+        if (index === 2 && destination === "/ingia") return <AuthPopupButton key={index} className={active ? "on" : ""} mode="signup" title="jihudumie"><span className="mb-nav-icon" aria-hidden="true">{item.icon}</span><span>{en ? item.en : item.sw}</span></AuthPopupButton>;
+        if (index === 3 && destination === "/ingia") return <AuthPopupButton key={index} className={active ? "on" : ""} mode="login" title="login"><span className="mb-nav-icon" aria-hidden="true">{item.icon}</span><span>{en ? item.en : item.sw}</span></AuthPopupButton>;
         return (
           <Link className={active ? "on" : ""} href={item.href} key={index} aria-current={active ? "page" : undefined}>
             <span className="mb-nav-icon" aria-hidden="true">{item.icon}</span>
