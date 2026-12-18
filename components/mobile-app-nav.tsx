@@ -11,6 +11,7 @@ type MobileAppNavProps = {
 
 export function MobileAppNav({ accountHref, selfServiceHref }: MobileAppNavProps) {
   const pathname = usePathname();
+  const currentPath: string = typeof pathname === "string" ? pathname : "/";
   const { en } = useLanguage();
   const items = [
     { href: "/", sw: "Nyumbani", en: "Home", icon: "⌂", exact: true },
@@ -25,12 +26,12 @@ export function MobileAppNav({ accountHref, selfServiceHref }: MobileAppNavProps
       {items.map((item, index) => {
         const destination = item.href.split("?")[0].split("#")[0];
         const active = item.exact
-          ? pathname === "/"
+          ? currentPath === "/"
           : destination === "/ingia"
-            ? pathname === "/ingia"
-            : pathname === "/vitabu"
-              ? pathname === "/vitabu" || pathname.startsWith("/kitabu/")
-              : pathname === destination || pathname.startsWith(destination + "/");
+            ? currentPath === "/ingia"
+            : destination === "/vitabu"
+              ? currentPath === "/vitabu" || currentPath.startsWith("/kitabu/")
+              : currentPath === destination || currentPath.startsWith(destination + "/");
         return (
           <Link className={active ? "on" : ""} href={item.href} key={index} aria-current={active ? "page" : undefined}>
             <span className="mb-nav-icon" aria-hidden="true">{item.icon}</span>
