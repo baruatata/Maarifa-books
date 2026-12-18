@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getApprovedBooks, type ApprovedBook } from "@/lib/neon-catalog";
-import { MobileAppNav } from "@/components/mobile-app-nav";
 
 type Book = Pick<ApprovedBook, "id" | "title" | "author_name" | "format" | "price_tzs" | "cover_path" | "category">;
 type HomeProps = { searchParams: Promise<{ q?: string; category?: string }> };
@@ -87,7 +86,6 @@ export default async function Home({ searchParams }: HomeProps) {
           <Link href="/ingia?next=%2Fdashboard%2Fjihudumie">Jihudumie →</Link>
         </section>
       </div>
-      <MobileAppNav accountHref="/dashboard" />
     </main>
   );
 }
