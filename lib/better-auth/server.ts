@@ -115,7 +115,7 @@ async function deliverAuthOtp(input: { email: string; otp: string; type: "email-
       "Content-Type": "application/json",
       "X-Maarifa-Better-Auth-OTP": "1",
     },
-    body: JSON.stringify({ phoneNumber: phone, code: input.otp, eventId: randomUUID(), message }),
+    body: JSON.stringify({ phoneNumber: phone, code: input.otp, eventId: randomUUID() }),
     cache: "no-store",
     signal: AbortSignal.timeout(8_000),
   });
