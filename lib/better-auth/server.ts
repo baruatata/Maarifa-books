@@ -142,7 +142,7 @@ export function getBetterAuth() {
     },
     emailAndPassword: {
       enabled: true,
-      // Account verification and password-reset OTPs are delivered to the account's saved phone through eHub SMS.
+      // Seller email verification and password recovery use secure links delivered through the configured email webhook.
       requireEmailVerification: true,
       sendResetPassword: async ({ user, url }) => {
         await deliverAuthEmail({ email: user.email, name: user.name, url, kind: "recovery" });
