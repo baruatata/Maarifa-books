@@ -72,6 +72,7 @@ export async function signUp(formData: FormData) {
     authRedirect(next, "Jaza jina, namba ya simu na barua pepe. Nenosiri liwe herufi 8 au zaidi");
   }
   try {
+    const requestHeaders = await headers();
     await getBetterAuth().api.signUpEmail({
       body: {
         name: fullName,
@@ -82,7 +83,11 @@ export async function signUp(formData: FormData) {
         smsWelcomeConsent: formData.get("sms_welcome_consent") === "on",
         callbackURL: new URL(next, appOrigin()).toString(),
       },
-      headers: await headers(),
+      headers: requestHeaders,
+    });
+    await getBetterAuth().api.sendVerificationEmail({
+      body: { email, callbackURL: new URL(next, appOrigin()).toString() },
+      headers: requestHeaders,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Imeshindikana kufungua akaunti.";
