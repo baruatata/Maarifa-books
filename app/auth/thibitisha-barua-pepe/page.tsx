@@ -8,7 +8,7 @@ export default async function VerifySignupEmailPage({ searchParams }: { searchPa
   return <main className="page" style={{ maxWidth: 620 }}>
     <p className="eyebrow">MAARIFABOOKS / UTHIBITISHO</p>
     <h1>Thibitisha akaunti yako</h1>
-    <p className="lead">Tutakutumia msimbo wa tarakimu 6 kwa SMS kwenye namba ya simu uliyoweka wakati wa kujisajili. Ingiza msimbo ili kukamilisha akaunti yako.</p>
+    <p className="lead">Tutakutumia msimbo wa tarakimu 6 kwa SMS kwenye namba uliyoweka wakati wa kujisajili. Ikiwa SMS haiwezi kutumika, msimbo utatumwa kwa barua pepe yako. Ingiza msimbo ili kukamilisha akaunti yako.</p>
     {params.error && <p className="message" role="alert">{params.error}</p>}
     {params.sent && <p className="notice" role="status">Ikiwa akaunti inasubiri uthibitisho, msimbo mpya umetumwa kwenye simu yako.</p>}
     <form className="panel form" action={verifySignupEmailOtp}>
