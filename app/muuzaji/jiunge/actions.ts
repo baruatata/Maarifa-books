@@ -45,30 +45,19 @@ export async function signUpSeller(formData: FormData) {
   redirect("/muuzaji/jiunge/thibitisha?email=" + encodeURIComponent(email));
 }
 
-export async function verifySellerSignupOtp(formData: FormData) {
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const otp = String(formData.get("otp") ?? "").trim();
-  if (!email || !/^\d{6}$/.test(otp)) {
-    redirect("/muuzaji/jiunge/thibitisha?email=" + encodeURIComponent(email) + "&error=" + encodeURIComponent("Weka msimbo wa tarakimu 6."));
-  }
-  try {
-    await getBetterAuth().api.verifyEmailOTP({ body: { email, otp }, headers: await headers() });
-  } catch {
-    redirect("/muuzaji/jiunge/thibitisha?email=" + encodeURIComponent(email) + "&error=" + encodeURIComponent("Msimbo si sahihi au muda wake umeisha. Omba mwingine."));
-  }
-  redirect("/muuzaji/ingia?success=" + encodeURIComponent("Akaunti imethibitishwa. Sasa ingia kwa email na nenosiri lako."));
-}
-
-export async function resendSellerSignupOtp(formData: FormData) {
+export async function resendSellerSignupEmailLink(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   if (!email) redirect("/muuzaji/jiunge?error=" + encodeURIComponent("Weka email yako."));
   try {
-    await getBetterAuth().api.sendVerificationOTP({
-      body: { email, type: "email-verification" },
+    await getBetterAuth().api.sendVerificationEmail({
+      body: {
+        email,
+        callbackURL: new URL("/muuzaji/ingia", process.env.BETTER_AUTH_URL || "https://maarifabooks.vercel.app").toString(),
+      },
       headers: await headers(),
     });
   } catch {
-    redirect("/muuzaji/jiunge/thibitisha?email=" + encodeURIComponent(email) + "&error=" + encodeURIComponent("Imeshindikana kutuma OTP. Kagua namba ya simu uliyosajili."));
+    redirect("/muuzaji/jiunge/thibitisha?email=" + encodeURIComponent(email) + "&error=" + encodeURIComponent("Imeshindikana kutuma kiungo. Kagua email yako kisha jaribu tena."));
   }
   redirect("/muuzaji/jiunge/thibitisha?email=" + encodeURIComponent(email) + "&sent=1");
 }
