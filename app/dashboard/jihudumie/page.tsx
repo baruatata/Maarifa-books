@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/better-auth/current-user";
+import { getBetterAuthProfileRole } from "@/lib/better-auth/server";
 import { signOut } from "@/app/auth/actions";
 import { createCustomerTicket, replyToCustomerTicket, updateCustomerProfile } from "./actions";
 import { LanguageText } from "@/components/language-provider";
@@ -32,7 +33,8 @@ export default async function CustomerSelfServicePage({
 
   const { data: profile } = await supabase.from("profiles")
     .select("full_name,phone,email,role").eq("id", user.id).single();
-  if (profile?.role !== "buyer") redirect("/dashboard");
+  const authRole = user.authUserId ? await getBetterAuthProfileRole(user.authUserId).catch(() => null) : null;
+  if (profile?.role !== "buyer" && authRole !== "buyer") redirect("/dashboard");
 
   const [{ data: orders }, { data: entitlements }, { data: submissions }, { data: tickets }] = await Promise.all([
     supabase.from("orders")
