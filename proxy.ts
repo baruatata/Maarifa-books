@@ -1,34 +1,9 @@
-import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Next.js 16 uses proxy.ts instead of middleware.ts.
-// Better Auth sessions are managed by the Better Auth handler; only refresh legacy Supabase cookies.
-export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request });
-  const hasBetterAuthSession = request.cookies.getAll().some(({ name }) =>
-    name.endsWith("better-auth.session_token"),
-  );
-  if (hasBetterAuthSession) return response;
-
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return response;
-
-  const supabase = createServerClient(url, key, {
-    cookies: {
-      getAll() {
-        return request.cookies.getAll();
-      },
-      setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
-        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
-      },
-    },
-  });
-
-  await supabase.auth.getClaims();
-  return response;
+// Authentication and database sessions are handled by Better Auth and Neon.
+// No legacy Supabase cookie refresh is performed here.
+export function proxy(_request: NextRequest) {
+  return NextResponse.next();
 }
 
 export const config = {
