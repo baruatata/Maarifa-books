@@ -326,7 +326,14 @@ as $function$
       limit 1),
     case
       when (auth.jwt() ->> 'sub') ~*
-        '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12} using their original profile UUIDs.
+        '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+      then (auth.jwt() ->> 'sub')::uuid
+      else null
+    end
+  );
+$function$;
+
+-- Import the five existing email identities using their original profile UUIDs.
 -- Their source password fields are empty, so each user must set a new password.
 -- No source account, profile, seller, book, order, or coupon record is deleted.
 insert into better_auth."user"
