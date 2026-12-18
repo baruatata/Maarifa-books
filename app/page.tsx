@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getApprovedBooks, type ApprovedBook } from "@/lib/neon-catalog";
+import { HomeSelfServiceButton } from "@/components/home-self-service-button";
 
 type Book = Pick<ApprovedBook, "id" | "title" | "author_name" | "format" | "price_tzs" | "cover_path" | "category">;
 type HomeProps = { searchParams: Promise<{ q?: string; category?: string }> };
@@ -83,7 +84,7 @@ export default async function Home({ searchParams }: HomeProps) {
         <section className="mb-self-service">
           <span className="mb-support-icon" aria-hidden="true">◉</span>
           <div><h2>Je, unahitaji msaada?</h2><p>Tumia Jihudumie kwa msaada wa haraka.</p></div>
-          <Link href="/ingia?next=%2Fdashboard%2Fjihudumie">Jihudumie →</Link>
+          <HomeSelfServiceButton />
         </section>
       </div>
     </main>
