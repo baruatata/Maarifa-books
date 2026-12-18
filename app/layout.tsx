@@ -5,6 +5,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { MobileAppNav } from "@/components/mobile-app-nav";
+import { AuthPopupProvider } from "@/components/auth-popup-provider";
 import { LanguageProvider } from "@/components/language-provider";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/better-auth/current-user";
@@ -85,6 +86,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang="sw">
       <body className={ubuntu.variable}>
         <LanguageProvider initialLanguage={initialLanguage}>
+          <AuthPopupProvider>
           <SiteHeader isLoggedIn={Boolean(userId)} role={role} sellerApproved={sellerApproved} />
           {children}
           {(!userId || role === "buyer") && (
@@ -93,6 +95,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               selfServiceHref={userId && role === "buyer" ? "/dashboard/jihudumie" : "/ingia?next=%2Fdashboard%2Fjihudumie"}
             />
           )}
+          </AuthPopupProvider>
         </LanguageProvider>
         <Analytics />
         <SpeedInsights />
