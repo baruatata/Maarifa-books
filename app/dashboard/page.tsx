@@ -12,10 +12,14 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{er
   const user = await getCurrentUser();
   if (!user) redirect("/ingia");
 
-  const [{ data: profile }, avatarUrl] = await Promise.all([
-    supabase.from("profiles").select("full_name,role,seller_status").eq("id", user.id).single(),
-    user.user_metadata?.avatar_path ? createNeonDownloadUrl(String(user.user_metadata.avatar_path), 3600) : Promise.resolve(null),
-  ]);
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("full_name,role,seller_status,avatar_path")
+    .eq("id", user.id)
+    .single();
+  const avatarUrl = typeof profile?.avatar_path === "string"
+    ? await createNeonDownloadUrl(profile.avatar_path, 3600)
+    : null;
   if (profile?.role === "admin") redirect("/admin");
 
   const [{ data: books }, { data: application }, { data: couponRequests, count: couponRequestCount }, { data: sellerNotifications }] = await Promise.all([
