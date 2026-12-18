@@ -29,9 +29,21 @@ export async function generateMetadata({ searchParams }: BooksProps): Promise<Me
 export default async function AllBooks({ searchParams }: BooksProps) {
   const params = await searchParams;
   const q = (params.q ?? "").trim().replace(/[%,()]/g, "").slice(0, 80);
-  const allBooks = await getApprovedBooks();
-  const normalizedQuery = q.toLocaleLowerCase();
-  const books = allBooks.filter((book) => !normalizedQuery || `${book.title} ${book.author_name ?? ""}`.toLocaleLowerCase().includes(normalizedQuery));
+  let books: Book[] = [];
+  let catalogueUnavailable = false;
+  try {
+    const allBooks = await getApprovedBooks();
+    const normalizedQuery = q.toLocaleLowerCase();
+    books = allBooks.filter((book) =>
+      !normalizedQuery ||
+      `${book.title} ${book.author_name ?? ""}`.toLocaleLowerCase().includes(normalizedQuery)
+    );
+  } catch (error) {
+    catalogueUnavailable = true;
+    console.error("[MaarifaBooks books page] Neon catalogue unavailable.", {
+      errorName: error instanceof Error ? error.name : "UnknownError",
+    });
+  }
 
 
   return (
@@ -44,7 +56,10 @@ export default async function AllBooks({ searchParams }: BooksProps) {
             <button type="submit">Tafuta</button>
           </form>
           {books.length === 0 ? (
-            <div className="ref-empty"><h3>{q ? "Hakuna kitabu kilichopatikana" : "Bado hakuna vitabu vilivyoidhinishwa"}</h3><p>{q ? "Jaribu jina jingine la kitabu au mwandishi." : "Vitabu vitaonekana hapa baada ya kuidhinishwa."}</p></div>
+            <div className="ref-empty">
+              <h3>{catalogueUnavailable ? "Maktaba haipatikani kwa sasa" : q ? "Hakuna kitabu kilichopatikana" : "Bado hakuna vitabu vilivyoidhinishwa"}</h3>
+              <p>{catalogueUnavailable ? "Huduma ya maktaba inakaguliwa. Tafadhali jaribu tena baada ya muda mfupi." : q ? "Jaribu jina jingine la kitabu au mwandishi." : "Vitabu vitaonekana hapa baada ya kuidhinishwa."}</p>
+            </div>
           ) : (
             <div className="ref-shelf">
               {books.map((book, index) => (
