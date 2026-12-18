@@ -6,14 +6,15 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/better-auth/current-user";
 import { sendNeonInternalSms } from "@/lib/neon-functions";
-import { getAdminNotificationPhones } from "@/lib/better-auth/server";
+import { getAdminNotificationPhones, getBetterAuthProfileRole } from "@/lib/better-auth/server";
 
 async function requireBuyer() {
   const supabase = await createClient();
   const user = await getCurrentUser();
   if (!user) redirect("/ingia");
   const { data: profile } = await supabase.from("profiles").select("role,phone").eq("id", user.id).single();
-  if (profile?.role !== "buyer") redirect("/dashboard");
+  const authRole = user.authUserId ? await getBetterAuthProfileRole(user.authUserId).catch(() => null) : null;
+  if (profile?.role !== "buyer" && authRole !== "buyer") redirect("/dashboard");
   return { supabase, user, profile };
 }
 
