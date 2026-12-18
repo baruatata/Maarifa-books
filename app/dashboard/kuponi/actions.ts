@@ -97,13 +97,11 @@ export async function confirmCouponRequestPayment(formData: FormData) {
   const requestId = String(formData.get("request_id") || "");
   if (!/^[0-9a-f-]{36}$/i.test(requestId)) redirect("/dashboard/kuponi");
 
-  const { data, error } = await supabase.from("book_coupon_requests").update({
-    payment_status: "received",
-    payment_confirmed_at: new Date().toISOString(),
-    payment_confirmed_by: user.id
-  }).eq("id", requestId).eq("seller_id", user.id).eq("status", "pending").eq("payment_status", "unverified")
-    .select("id").maybeSingle();
+  const { data, error } = await supabase.rpc("set_book_coupon_payment_status", {
+    p_request_id: requestId,
+    p_status: "received",
+  });
 
-  if (error || !data) redirect("/dashboard/kuponi?error=" + encodeURIComponent("Malipo hayakuthibitishwa. Hakikisha fedha zimeingia na ombi bado linasubiri."));
+  if (error || data !== true) redirect("/dashboard/kuponi?error=" + encodeURIComponent("Malipo hayakuthibitishwa. Hakikisha fedha zimeingia na ombi bado linasubiri."));
   redirect("/dashboard/kuponi?generate=" + encodeURIComponent(requestId) + "#request-" + requestId);
 }
