@@ -19,7 +19,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const tab = ["overview", "buyers", "members", "sellers", "books", "library"].includes(params.tab ?? "") ? (params.tab ?? "overview") : "overview";
   const supabase = await createClient();
   const user = await getCurrentUser();
-  if (!user) redirect("/ingia");
+  if (!user) redirect("/admin/ingia");
   const { data: me } = await supabase.from("profiles").select("role,full_name,phone,phone_verified_at").eq("id", user.id).single();
   if (me?.role !== "admin") redirect("/dashboard?error=Huna+ruhusa+ya+admin");
   const { data: smsConsent } = await supabase.from("marketing_consents").select("consented,withdrawn_at").eq("user_id", user.id).eq("channel", "sms").order("created_at", { ascending: false }).limit(1).maybeSingle();
