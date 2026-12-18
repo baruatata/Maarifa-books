@@ -6,7 +6,7 @@ const response = (status) => new Response(null, {
 });
 
 function normalizePhone(value) {
-  const digits = String(value ?? "").replace(/\\D/g, "");
+  const digits = String(value ?? "").replace(/\D/g, "");
   const normalized = digits.startsWith("0") && digits.length === 10
     ? "+255" + digits.slice(1)
     : digits.startsWith("255") && digits.length === 12
@@ -14,7 +14,7 @@ function normalizePhone(value) {
       : digits.length === 9 && /^[67]/.test(digits)
         ? "+255" + digits
         : String(value ?? "");
-  return /^\\+255[67]\\d{8}$/.test(normalized) ? normalized : "";
+  return /^\+255[67]\d{8}$/.test(normalized) ? normalized : "";
 }
 
 async function sendSms(phone, message) {
@@ -26,7 +26,7 @@ async function sendSms(phone, message) {
   });
   const timestamp = String(Math.floor(Date.now() / 1000));
   const signature = createHmac("sha256", process.env.EHUB_SECRET_KEY)
-    .update([timestamp, "POST", path, body].join("\\n"))
+    .update([timestamp, "POST", path, body].join("\n"))
     .digest("hex");
   const result = await fetch("https://sms.ehub.co.tz" + path, {
     method: "POST",
@@ -62,10 +62,10 @@ export default {
       let message = "";
       if (input.type === "notification") {
         message = String(input.message ?? "").trim();
-        if (!message || message.length > 300 || /[\\r\\n]/.test(message)) return response(400);
+        if (!message || message.length > 300 || /[\r\n]/.test(message)) return response(400);
       } else {
         const code = String(input.code ?? "");
-        if (!/^\\d{6}$/.test(code)) return response(400);
+        if (!/^\d{6}$/.test(code)) return response(400);
         message = "Msimbo wako wa MaarifaBooks ni " + code + ". Unaisha ndani ya dakika 5.";
       }
 
