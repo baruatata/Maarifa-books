@@ -2,6 +2,10 @@
 -- The role is provisioned separately by Neon on Development only.
 
 grant usage on schema better_auth to mb_auth_app;
+
+-- Seller and Admin dashboards query books directly; RLS already limits rows
+-- to approved books, the current seller's own books, or Admin access.
+grant select on public.books to authenticated;
 grant select, insert, update, delete on all tables in schema better_auth to mb_auth_app;
 grant usage, select, update on all sequences in schema better_auth to mb_auth_app;
 alter default privileges in schema better_auth
