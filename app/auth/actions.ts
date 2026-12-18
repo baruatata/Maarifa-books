@@ -143,6 +143,27 @@ export async function requestPasswordReset(formData: FormData) {
   redirect("/auth/sahau-nenosiri?sent=1&email=" + encodeURIComponent(email));
 }
 
+export async function updatePassword(formData: FormData) {
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm_password") ?? "");
+  const token = String(formData.get("token") ?? "");
+  if (password.length < 8) {
+    redirect("/auth/reset-password?error=" + encodeURIComponent("Nenosiri liwe na angalau herufi 8.") + "&token=" + encodeURIComponent(token));
+  }
+  if (password !== confirm) {
+    redirect("/auth/reset-password?error=" + encodeURIComponent("Nenosiri mbili hazifanani.") + "&token=" + encodeURIComponent(token));
+  }
+  if (!token || token.length > 512) {
+    redirect("/auth/sahau-nenosiri?error=" + encodeURIComponent("Kiungo kimeisha muda au si sahihi. Omba kiungo kipya."));
+  }
+  try {
+    await getBetterAuth().api.resetPassword({ body: { newPassword: password, token } });
+  } catch {
+    redirect("/auth/sahau-nenosiri?error=" + encodeURIComponent("Kiungo kimeisha muda au si sahihi. Omba kiungo kipya."));
+  }
+  redirect("/ingia?success=" + encodeURIComponent("Nenosiri limebadilishwa. Sasa ingia kwa nenosiri lako jipya."));
+}
+
 export async function resendSignupEmailLink(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const next = safeNext(String(formData.get("next") ?? ""));
