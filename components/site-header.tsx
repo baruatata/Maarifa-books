@@ -1,6 +1,5 @@
 import Link from "next/link";
 import "./site-header.css";
-import { signOut } from "@/app/auth/actions";
 import { LanguageText } from "@/components/language-provider";
 
 type SiteHeaderProps = {
@@ -21,19 +20,6 @@ export function SiteHeader({ isLoggedIn, role, sellerApproved }: SiteHeaderProps
           <span className="ref-logo-name">Maarifa<span>Books</span></span>
           <small>Soma · Jifunze · Endelea</small>
         </Link>
-        <div className="ref-mobile-actions">
-          <details className="ref-menu">
-            <summary aria-label="Fungua menyu"><span></span><span></span><span></span></summary>
-            <div className="ref-menu-panel">
-              <Link href="/vitabu">Maktaba</Link>
-              <Link href={selfServiceHref}><LanguageText sw="Jihudumie" en="Self-service" /></Link>
-              <Link href={accountHref}><LanguageText sw="Akaunti" en="Account" /></Link>
-              <Link href="/mafunzo"><LanguageText sw="Muongozo" en="Guide" /></Link>
-              <Link href={sellerHref}><LanguageText sw="Uza vitabu" en="Sell books" /></Link>
-              {isLoggedIn && <form action={signOut}><button type="submit">Toka</button></form>}
-            </div>
-          </details>
-        </div>
         <nav className="ref-tabs" aria-label="Menyu kuu">
           <Link className="ref-top-link" href="/vitabu">Maktaba</Link>
           <Link className="ref-top-link" href={selfServiceHref}><LanguageText sw="Jihudumie" en="Self-service" /></Link>
