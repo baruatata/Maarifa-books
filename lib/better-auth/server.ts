@@ -200,7 +200,10 @@ export function getBetterAuth() {
         allowedAttempts: 3,
         storeOTP: "hashed",
         async sendVerificationOTP({ email, otp, type }) {
-          await deliverAuthOtp({ email, otp, type });
+          // Better Auth's callback type also includes change-email, while
+          // the emailOTP delivery helper supports the three configured flows.
+          const deliveryType = type === "change-email" ? "email-verification" : type;
+          await deliverAuthOtp({ email, otp, type: deliveryType });
         },
       }),
       anonymous({
