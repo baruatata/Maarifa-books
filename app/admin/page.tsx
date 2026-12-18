@@ -31,7 +31,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     supabase.from("books").select("id,seller_id,title,author_name,description,format,language,price_tzs,status,created_at").order("created_at", { ascending: false }),
     supabase.from("seller_applications").select("*", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("books").select("id", { count: "exact", head: true }).eq("status", "pending"),
-    supabase.from("profiles").select("*", { count: "exact", head: true }).neq("role", "buyer"),
+    supabase.from("profiles").select("*", { count: "exact", head: true }).eq("role", "seller"),
     supabase.from("profiles").select("id,full_name,email,phone,role,created_at").neq("role", "buyer").order("created_at", { ascending: false }).limit(500),
     supabase.from("book_coupon_requests").select("id,customer_user_id,customer_name,customer_phone,book_id,created_at,payment_status").order("created_at", { ascending: false }).limit(2000),
     supabase.from("book_access_codes").select("id,book_id,redeemed_by,redeemed_at,request_id").not("redeemed_at", "is", null).order("redeemed_at", { ascending: false }).limit(2000),
@@ -145,7 +145,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       </section>
 
       <section className="admin-metric-grid" id="members">
-        <article className="admin-metric"><span className="metric-icon">♙</span><p><LanguageText sw="Jumla ya wanachama" en="Total members"/></p><strong>{memberCount ?? 0}</strong><small><LanguageText sw="Wauzaji na wasimamizi" en="Sellers and administrators"/></small></article>
+        <article className="admin-metric"><span className="metric-icon">♙</span><p><LanguageText sw="Jumla ya wauzaji" en="Total sellers"/></p><strong>{memberCount ?? 0}</strong><small><LanguageText sw="Akaunti za wauzaji zilizoidhinishwa" en="Approved seller accounts"/></small></article>
         <article className="admin-metric"><span className="metric-icon">♧</span><p><LanguageText sw="Maombi ya wauzaji" en="Seller applications"/></p><strong>{sellerCount ?? 0}</strong><small><LanguageText sw="Yanasubiri uamuzi" en="Awaiting decision"/></small></article>
         <article className="admin-metric"><span className="metric-icon">▤</span><p><LanguageText sw="Vitabu vya kukagua" en="Books to review"/></p><strong>{bookCount ?? 0}</strong><small><LanguageText sw="Vinasubiri idhini" en="Awaiting approval"/></small></article>
       </section></>}
