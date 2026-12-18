@@ -8,10 +8,10 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
   return <main className="page" style={{ maxWidth: 620 }}>
     <p className="eyebrow">MAARIFABOOKS / AKAUNTI</p>
     <h1>Umesahau nenosiri?</h1>
-    <p className="lead">Tutakutumia msimbo wa tarakimu 6 kwenye barua pepe yako ili uweze kuweka nenosiri jipya.</p>
+    <p className="lead">Tutakutumia msimbo wa tarakimu 6 kwa SMS kwenye namba ya simu iliyosajiliwa kwenye akaunti yako.</p>
     {params.error && <p className="message" role="alert">{params.error}</p>}
     {params.sent ? <>
-      <p className="notice" role="status">Ikiwa barua pepe hiyo imesajiliwa, tumetuma msimbo wa uthibitishaji. Angalia Inbox na Spam/Junk.</p>
+      <p className="notice" role="status">Ikiwa akaunti hiyo imesajiliwa, msimbo wa uthibitishaji umetumwa kwenye simu iliyounganishwa nayo.</p>
       <form className="panel form" action={resetPasswordWithEmailOtp}>
         <input type="hidden" name="email" value={email} />
         <div className="field"><label htmlFor="recovery-otp">Msimbo wa tarakimu 6</label><input id="recovery-otp" name="otp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required /></div>
