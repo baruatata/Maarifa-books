@@ -1453,3 +1453,96 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;}
 .epub-state{padding:60px 20px;text-align:center;color:#536078}
 .epub-error{color:#9a3030}
 @media(max-width:600px){.epub-reader{margin:12px 0 25px;border-radius:12px}.epub-toolbar{gap:8px;padding:11px 10px}.epub-toolbar-title{font-size:12px}.epub-close{font-size:12px}.epub-tools{gap:4px}.epub-tools button{padding:7px 8px;font-size:12px}.epub-content{min-height:58vh;padding:28px 19px;line-height:1.75}.epub-navigation{padding:12px 10px}.epub-navigation button{padding:9px 8px;font-size:11px}}
+
+
+/* Approved MaarifaBooks mobile storefront direction */
+body>.site-header.ref-bar{background:linear-gradient(110deg,#c90000 0%,#ed0808 52%,#b90000 100%)!important;color:#fff!important;box-shadow:0 4px 16px rgba(122,0,0,.16)}
+body>.site-header .ref-top{max-width:1180px}
+body>.site-header .ref-logo{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;align-items:center;justify-content:center;column-gap:8px;color:#fff!important;font-size:30px!important;font-weight:800!important;line-height:1.05}
+.ref-logo-mark{grid-row:1/3;font-size:42px;line-height:1;color:#ffcf45}
+.ref-logo-name{letter-spacing:-1px}
+.ref-logo-name>span{color:#ffcf45}
+.ref-logo small{grid-column:2;color:#fff;font-size:13px;font-weight:600;letter-spacing:.2px;margin-top:4px}
+.ref-mobile-actions{display:none}
+body>.site-header .ref-tabs{display:flex;align-items:center;justify-content:center;gap:18px}
+body>.site-header .ref-search{background:#fff;border:1px solid #d5d9e2;border-radius:12px;overflow:hidden;box-shadow:0 3px 12px #0000000c}
+body>.site-header .ref-search>span{display:grid;place-items:center;width:44px;color:#34435c;font-size:27px}
+body>.site-header .ref-search input{border-radius:0;color:#172033}
+body>.site-header .ref-search button{width:58px;background:#10234e;color:#fff;font-size:24px}
+.mb-mobile-home{padding-bottom:0!important;background:#fff!important;color:#172033!important}
+.mb-mobile-wrap{max-width:1180px}
+.mb-mobile-hero{position:relative;isolation:isolate;min-height:265px;margin:22px 0 30px;overflow:hidden;border-radius:18px;background:linear-gradient(110deg,#eaf3ff,#fff 62%,#d9e7fa);box-shadow:0 8px 24px #10234e12}
+.mb-mobile-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.mb-mobile-hero-copy{position:relative;max-width:58%;padding:34px 28px;color:#10234e}
+.mb-mobile-hero-copy h1{margin:0 0 10px;font-size:clamp(26px,4vw,40px);line-height:1.12;font-weight:800}
+.mb-mobile-hero-copy p{margin:0 0 20px;font-size:16px;line-height:1.5}
+.mb-mobile-hero-copy a{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:24px;background:#d80000;color:#fff;font-weight:800}
+.mb-mobile-books{padding-top:8px!important}
+.mb-mobile-books .ref-heading{align-items:center;border:0;margin-bottom:18px}
+.mb-mobile-books .ref-heading h2{font-size:clamp(24px,3vw,32px);color:#10234e}
+.mb-see-all{color:#d00000!important;font-weight:800;text-decoration:underline!important;text-underline-offset:4px;white-space:nowrap}
+.mb-mobile-shelf{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.mb-mobile-book{border:0;border-radius:14px;background:#fff;box-shadow:0 5px 18px #10234e12}
+.mb-mobile-cover{height:250px!important;padding:0!important;background:transparent!important;overflow:visible!important}
+.mb-mobile-cover img{object-fit:contain!important;filter:drop-shadow(5px 8px 7px #0d1b342b)}
+.mb-mobile-book-info{align-items:center!important;text-align:center;padding:12px 12px 15px!important}
+.mb-mobile-book-info b{font-size:16px!important;color:#10234e!important}
+.mb-mobile-book-info .ref-author{font-size:13px}
+.mb-mobile-book-info em{align-self:center}
+.mb-read-button{display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;margin-top:10px;border-radius:9px;background:#10234e;color:#fff;font-size:13px;font-weight:800}
+.mb-self-service{max-width:1120px;margin:12px auto 32px;padding:18px 20px;display:flex;align-items:center;gap:16px;border-radius:16px;background:#e5f1ff;color:#10234e}
+.mb-support-icon{flex:0 0 54px;width:54px;height:54px;display:grid;place-items:center;border-radius:50%;background:#d5e8ff;color:#0b3b83;font-size:34px}
+.mb-self-service>div{flex:1;min-width:0}
+.mb-self-service h2{margin:0 0 4px;font-size:19px}
+.mb-self-service p{margin:0;color:#43516b;font-size:14px}
+.mb-self-service>a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 17px;border-radius:10px;background:#102f70;color:#fff;font-weight:800;white-space:nowrap}
+.mb-bottom-nav{display:none}
+@media(max-width:600px){
+ body{overflow-x:hidden}
+ body>.site-header.ref-bar{position:relative}
+ body>.site-header .ref-top{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand actions" "search search";gap:12px!important;padding:12px 14px 14px!important}
+ body>.site-header .ref-logo{grid-area:brand;justify-content:start;text-align:left!important;font-size:22px!important;grid-template-columns:auto auto;column-gap:6px}
+ .ref-logo-mark{font-size:34px}
+ .ref-logo small{font-size:10px}
+ .ref-mobile-actions{grid-area:actions;display:flex;align-items:center;gap:12px}
+ .ref-mobile-actions .language-toggle{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border:0;border-radius:10px;background:transparent;color:#fff;font-size:22px}
+ .ref-menu{position:relative;z-index:100}
+ .ref-menu>summary{width:44px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;list-style:none;cursor:pointer}
+ .ref-menu>summary::-webkit-details-marker{display:none}
+ .ref-menu>summary span{display:block;width:25px;height:3px;border-radius:4px;background:#fff}
+ .ref-menu-panel{position:absolute;top:48px;right:0;display:grid;gap:0;min-width:190px;padding:8px 0;background:transparent;color:#fff;box-shadow:none}
+ .ref-menu-panel a,.ref-menu-panel button{display:block;padding:12px 14px;border:0;background:transparent;color:#fff!important;text-align:left;font:700 14px var(--font-ubuntu),Arial,sans-serif}
+ .ref-menu-panel form{margin:0}
+ body>.site-header .ref-tabs{display:none!important}
+ body>.site-header .ref-search{grid-area:search;width:100%!important;max-width:none!important;margin:0!important}
+ body>.site-header .ref-search input{height:48px;font-size:15px}
+ .mb-mobile-wrap{padding-left:15px;padding-right:15px}
+ .mb-mobile-hero{min-height:205px;margin:15px 0 22px;border-radius:15px}
+ .mb-mobile-hero>img{object-position:62% center;opacity:.9}
+ .mb-mobile-hero-copy{max-width:72%;padding:23px 16px}
+ .mb-mobile-hero-copy h1{font-size:26px}
+ .mb-mobile-hero-copy p{font-size:13px;margin-bottom:13px}
+ .mb-mobile-hero-copy a{min-height:42px;padding:0 13px;font-size:13px}
+ .mb-mobile-books{padding:7px 0 22px!important}
+ .mb-mobile-books .ref-heading{margin-bottom:12px;padding:0}
+ .mb-mobile-books .ref-heading h2{font-size:23px}
+ .mb-mobile-shelf{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 11px!important}
+ .mb-mobile-book{border:1px solid #e8edf4;border-radius:13px}
+ .mb-mobile-cover{height:190px!important;margin:8px 8px 0!important;width:calc(100% - 16px)!important}
+ .mb-mobile-book-info{padding:9px 9px 12px!important}
+ .mb-mobile-book-info b{font-size:14px!important}
+ .mb-mobile-book-info .ref-author{font-size:12px}
+ .mb-mobile-book-info em{font-size:12px!important}
+ .mb-read-button{min-height:40px;margin-top:8px;font-size:12px}
+ .mb-self-service{margin:6px 0 18px;padding:14px 12px;gap:10px}
+ .mb-support-icon{flex-basis:42px;width:42px;height:42px;font-size:27px}
+ .mb-self-service h2{font-size:15px}
+ .mb-self-service p{font-size:11px;line-height:1.4}
+ .mb-self-service>a{min-height:40px;padding:0 10px;font-size:12px}
+ .mb-bottom-nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed!important;left:0;right:0;bottom:0;z-index:1100;padding:7px 5px calc(7px + env(safe-area-inset-bottom))!important;background:#fff!important;border-top:1px solid #e5e9f0!important;box-shadow:0 -8px 22px #10234e12!important;text-align:center}
+ .mb-bottom-nav a{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:4px 1px!important;color:#33415a!important;font-size:10px!important;font-weight:700!important;line-height:1.15}
+ .mb-bottom-nav a.on{color:#d00000!important}
+ .mb-nav-icon{font-size:22px;line-height:1.1}
+ .mb-mobile-home{padding-bottom:82px!important}
+ .mb-mobile-home .ref-more{margin-top:18px}
+}
