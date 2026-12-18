@@ -4,6 +4,12 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getBetterAuth } from "@/lib/better-auth/server";
 
+function appOrigin() {
+  if (process.env.BETTER_AUTH_URL) return process.env.BETTER_AUTH_URL;
+  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
+  return "https://maarifabooks.vercel.app";
+}
+
 function normalizeTanzaniaPhone(value: string) {
   const digits = value.replace(/\D/g, "");
   if (digits.startsWith("0") && digits.length === 10) return "+255" + digits.slice(1);
@@ -33,7 +39,7 @@ export async function signUpSeller(formData: FormData) {
         password,
         phone,
         preferredLanguage: "sw",
-        callbackURL: new URL("/muuzaji/ingia", process.env.BETTER_AUTH_URL || "https://maarifabooks.vercel.app").toString(),
+        callbackURL: new URL("/wauzaji", appOrigin()).toString(),
       },
       headers: await headers(),
     });
@@ -52,7 +58,7 @@ export async function resendSellerSignupEmailLink(formData: FormData) {
     await getBetterAuth().api.sendVerificationEmail({
       body: {
         email,
-        callbackURL: new URL("/muuzaji/ingia", process.env.BETTER_AUTH_URL || "https://maarifabooks.vercel.app").toString(),
+        callbackURL: new URL("/wauzaji", appOrigin()).toString(),
       },
       headers: await headers(),
     });
