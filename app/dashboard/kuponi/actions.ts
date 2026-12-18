@@ -38,15 +38,13 @@ export async function createBookAccessCoupon(_previous: CouponActionState, formD
   const code = String(randomInt(100000, 1000000));
   const codeHash = createHash("sha256").update(code).digest("hex");
 
-  const { error: insertError } = await supabase.from("book_access_codes").insert({
-    book_id: book.id,
-    seller_id: user.id,
-    code_hash: codeHash,
-    request_id: request.id,
+  const { data: couponCreated, error: insertError } = await supabase.rpc("create_book_coupon_for_request", {
+    p_request_id: request.id,
+    p_code_hash: codeHash,
   });
-  if (insertError) {
-    if (insertError.code === "23505") return { error: "Ombi hili tayari lina coupon. Hakikisha hutengenezi nyingine." };
-    return { error: "Imeshindikana kutengeneza coupon. Tafadhali jaribu tena." };
+  if (insertError || couponCreated !== true) {
+    if (insertError?.code === "23505") return { error: "Ombi hili tayari lina coupon. Hakikisha hutengenezi nyingine." };
+    return { error: insertError?.message || "Imeshindikana kutengeneza coupon. Thibitisha malipo na jaribu tena." };
   }
 
   const { error: requestError } = await supabase.from("book_coupon_requests")
