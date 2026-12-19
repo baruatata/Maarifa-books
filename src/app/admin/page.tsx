@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { readSession } from "@/lib/session";
 import { getPool } from "@/lib/db";
+import SellerActions from "./SellerActions";
 
 export default async function AdminPage() {
   const session = await readSession();
@@ -25,7 +26,7 @@ export default async function AdminPage() {
       {error&&<div className="auth-message">{error}</div>}
       <div className="admin-seller-list">{sellers.map(seller=><article key={seller.id}>
         <div><strong>{seller.full_name}</strong><span>{seller.email} · {seller.phone}</span><small>{seller.seller_status}</small></div>
-        <time>{new Date(seller.created_at).toLocaleDateString("sw-TZ")}</time>
+        <time>{new Date(seller.created_at).toLocaleDateString("sw-TZ")}</time><SellerActions id={seller.id} status={seller.seller_status}/>
       </article>)}
       {!error&&sellers.length===0&&<p>Hakuna maombi ya wauzaji kwa sasa.</p>}</div>
     </section>
