@@ -53,7 +53,14 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     const client = await getPool().connect();
     try {
       await client.query("begin");
-      const owned = await client.query("select id from books where id=$1 and seller_id=$2 for update", [id, session.id]);
+      const owned = await client.query(
+        `select b.id from books b
+         join accounts a on a.id=b.seller_id
+         where b.id=$1 and b.seller_id=$2
+           and a.role='seller' and a.seller_status='approved'
+         for update of b`,
+        [id, session.id]
+      );
       if (!owned.rowCount) {
         await client.query("rollback");
         return NextResponse.json({ error: "Kitabu hakijapatikana." }, { status: 404 });
