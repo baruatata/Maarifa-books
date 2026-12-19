@@ -1758,3 +1758,11 @@ body>.site-header.ref-bar .ref-logo img{
 
 .mb-home-self-service-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border:0;border-radius:10px;background:#c8172c;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .mobile-app-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;border:0;background:transparent;color:inherit;font:inherit;font-size:11px;cursor:pointer}
+
+
+/* Auth popup: visible OTP entry and reliable email-login switch */
+.mb-auth-inline-link{display:inline-flex;align-items:center;min-height:44px;padding:6px 10px;border:0;background:transparent;color:#c8172c;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;position:relative;z-index:2}
+.mb-auth-dialog .auth-otp .field input#customer-otp{display:block;width:100%;min-height:58px;padding:14px 16px;border:2px solid #cbd3df;border-radius:12px;background:#fff;color:#172033;font-size:24px;font-weight:800;letter-spacing:.28em;text-align:center;opacity:1;visibility:visible}
+.mb-auth-dialog .auth-otp form{display:block;visibility:visible;opacity:1}
+.mb-auth-dialog .auth-otp .btn{width:100%;min-height:48px;margin-top:10px}
+.mb-auth-dialog .auth-otp .field{display:flex;flex-direction:column;gap:8px;margin:12px 0}
