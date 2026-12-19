@@ -30,6 +30,7 @@ export default async function AdminPage() {
         <time>{new Date(seller.created_at).toLocaleDateString("sw-TZ")}</time><SellerActions id={seller.id} status={seller.seller_status}/>
       </article>)}
       {!error&&sellers.length===0&&<p>Hakuna maombi ya wauzaji kwa sasa.</p>}</div>
+      <AdminBookReview />
     </section>
   </main>;
 }
