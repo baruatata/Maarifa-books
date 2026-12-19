@@ -1766,3 +1766,64 @@ body>.site-header.ref-bar .ref-logo img{
 .mb-auth-dialog .auth-otp form{display:block;visibility:visible;opacity:1}
 .mb-auth-dialog .auth-otp .btn{width:100%;min-height:48px;margin-top:10px}
 .mb-auth-dialog .auth-otp .field{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+
+
+/* MaarifaBooks v2 — refreshed responsive storefront */
+.mb2-home{background:#fff;color:#18202b;min-height:70vh}
+.mb2-container{width:min(1160px,calc(100% - 36px));margin:0 auto}
+.mb2-search-band{background:linear-gradient(112deg,#8f1021 0%,#c8172c 55%,#e22b3c 100%);color:#fff;padding:46px 0 38px;position:relative;overflow:hidden}
+.mb2-search-band:after{content:"";position:absolute;width:360px;height:360px;border:1px solid #ffffff20;border-radius:50%;right:-100px;top:-210px;box-shadow:0 0 0 35px #ffffff0a,0 0 0 75px #ffffff08}
+.mb2-search-band .mb2-container{position:relative;z-index:1}
+.mb2-eyebrow,.mb2-kicker,.mb2-help-kicker{font-size:11px;letter-spacing:.17em;font-weight:900;opacity:.8}
+.mb2-search-band h1{font-size:clamp(30px,5vw,48px);line-height:1.08;max-width:680px;margin:14px 0 10px;font-weight:900;letter-spacing:-.04em}
+.mb2-search-band h1 span{color:#ffe4a8}
+.mb2-search-band p{font-size:15px;line-height:1.6;margin:0 0 25px;color:#fffdf0}
+.mb2-search-form{max-width:700px}
+.mb2-search-label{display:block;font-size:12px;font-weight:800;margin-bottom:8px}
+.mb2-search-row{display:flex;gap:8px;background:#fff;padding:6px;border-radius:14px;box-shadow:0 14px 35px #52071335}
+.mb2-search-row input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#172033;padding:12px 14px;font-size:14px}
+.mb2-search-row button{border:0;border-radius:10px;background:#172033;color:#fff;padding:0 22px;min-height:46px;font-weight:900;cursor:pointer}
+.mb2-search-note{font-size:11px;color:#ffe9e5;margin-top:14px;font-weight:700}
+.mb2-search-note span{color:#ffe4a8;margin-right:5px}
+.mb2-catalogue{padding-top:38px;padding-bottom:42px}
+.mb2-section-head{display:flex;align-items:end;justify-content:space-between;gap:12px}
+.mb2-kicker{color:#c8172c}
+.mb2-section-head h2{font-size:26px;letter-spacing:-.03em;margin:7px 0 0;font-weight:900}
+.mb2-all-link{color:#b51429;font-size:13px;font-weight:900;white-space:nowrap}
+.mb2-categories{display:flex;gap:8px;overflow-x:auto;padding:20px 0 24px;scrollbar-width:none}
+.mb2-categories::-webkit-scrollbar{display:none}
+.mb2-categories a{white-space:nowrap;border:1px solid #e8e8ec;border-radius:999px;padding:9px 15px;font-size:12px;font-weight:800;color:#596171;background:#fff}
+.mb2-categories a.active{background:#c8172c;color:#fff;border-color:#c8172c}
+.mb2-book-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 20px}
+.mb2-book-card{min-width:0;display:block}
+.mb2-cover-wrap{position:relative;width:100%;max-width:190px;margin:0 auto 13px;padding:0 8px 8px 0;perspective:900px}
+.mb2-cover-shadow{position:absolute;left:10px;right:0;bottom:0;height:12px;background:#17203322;filter:blur(7px);border-radius:50%}
+.mb2-cover{height:230px;position:relative;overflow:hidden;border-radius:3px 7px 7px 3px;box-shadow:inset 5px 0 8px #0004,5px 5px 0 #d8d8d8,8px 9px 16px #17203328;transform:rotateY(-5deg);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:16px}
+.mb2-cover:before{content:"";position:absolute;inset:0 auto 0 7px;width:1px;background:#ffffff42;z-index:2}
+.mb2-cover img{object-fit:cover}
+.mb2-cover-format{position:absolute;top:12px;left:14px;font-size:8px;letter-spacing:.12em;opacity:.8}
+.mb2-cover-initial{font-size:54px;font-weight:900;opacity:.85}
+.mb2-cover-title{font-size:12px;font-weight:900;line-height:1.3;max-width:100%;overflow-wrap:anywhere}
+.mb2-audio-tag{position:absolute;bottom:8px;right:8px;border-radius:4px;background:#c8172c;padding:4px 6px;font-size:8px;font-weight:900}
+.mb2-book-meta{max-width:190px;margin:0 auto}
+.mb2-book-meta strong{display:block;font-size:13px;line-height:1.35;font-weight:900;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
+.mb2-book-meta>span{display:block;color:#777f8c;font-size:11px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb2-book-meta>div{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-top:10px}
+.mb2-book-meta b{font-size:11px;font-style:normal}
+.mb2-book-meta b.free{color:#18804a}
+.mb2-book-meta b.paid{color:#c8172c}
+.mb2-book-meta i{font-size:10px;font-style:normal;color:#6a7180;font-weight:800}
+.mb2-empty{border:1px dashed #d9dce2;border-radius:16px;padding:42px 20px;text-align:center;background:#fafafa}
+.mb2-empty-icon{font-size:32px;color:#c8172c}
+.mb2-empty h3{margin:12px 0 6px;font-size:18px}
+.mb2-empty p{margin:0;color:#6d7480;font-size:13px}
+.mb2-empty a{display:inline-block;margin-top:14px;color:#c8172c;font-weight:900}
+.mb2-library-cta{text-align:center;margin-top:34px}
+.mb2-library-cta a{display:inline-flex;align-items:center;gap:12px;border:1px solid #c8172c;color:#c8172c;border-radius:10px;padding:12px 20px;font-size:12px;font-weight:900}
+.mb2-help{background:#f7f5f1;border-top:1px solid #eee9e1;padding:25px 0}
+.mb2-help-inner{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.mb2-help-kicker{color:#c8172c}
+.mb2-help h2{margin:5px 0;font-size:19px}
+.mb2-help p{margin:0;color:#6e7480;font-size:12px}
+@media(max-width:760px){.mb2-search-band{padding:34px 0 28px}.mb2-container{width:calc(100% - 28px)}.mb2-search-band h1{font-size:32px}.mb2-search-row{gap:4px}.mb2-search-row input{padding:10px 8px;font-size:13px}.mb2-search-row button{padding:0 13px;font-size:12px}.mb2-catalogue{padding-top:29px}.mb2-section-head h2{font-size:22px}.mb2-book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}.mb2-cover-wrap,.mb2-book-meta{max-width:170px}.mb2-cover{height:210px}.mb2-help-inner{align-items:flex-start;flex-direction:column}.mb2-help-inner>button,.mb2-help-inner>a{align-self:stretch}.mb2-categories{margin-right:-14px;padding-right:14px}}
+@media(min-width:761px) and (max-width:980px){.mb2-book-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
