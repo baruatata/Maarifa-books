@@ -1,5 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { getPool } from "@/lib/db";
 
 const COOKIE_NAME = "maarifa_session";
 
@@ -36,6 +37,17 @@ export async function readSession(): Promise<SessionUser | null> {
   try {
     const { payload } = await jwtVerify(token, key());
     if (!payload.sub || !["customer", "seller", "admin"].includes(String(payload.role))) return null;
+
+    // Re-check the account on every session read so deleted or suspended accounts
+    // cannot keep using a previously issued seven-day cookie.
+    const result = await getPool().query(
+      "select role,seller_status from accounts where id=$1 limit 1",
+      [payload.sub]
+    );
+    const account = result.rows[0];
+    if (!account || account.role !== payload.role) return null;
+    if (account.role === "seller" && ["suspended", "rejected"].includes(account.seller_status)) return null;
+
     return { id: payload.sub, role: payload.role as SessionUser["role"] };
   } catch {
     return null;
