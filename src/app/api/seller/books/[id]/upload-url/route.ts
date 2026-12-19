@@ -22,7 +22,8 @@ const allowed: Record<string, string[]> = {
   cover: ["image/jpeg", "image/png", "image/webp"]
 };
 
-export async function POST(request: NextRequest, context: { params: { id: string } }) {
+export async function POST(request: NextRequest, context: { params: Promise<{ id: string }> }) {
+  const { id } = await context.params;
   const session = await readSession();
   if (!session || session.role !== "seller") return NextResponse.json({ error: "Ingia kama muuzaji." }, { status: 401 });
 
@@ -38,13 +39,13 @@ export async function POST(request: NextRequest, context: { params: { id: string
     const pool = getPool();
     const book = await pool.query(
       "select id from books where id=$1 and seller_id=$2",
-      [context.params.id, session.id]
+      [id, session.id]
     );
     if (!book.rowCount) return NextResponse.json({ error: "Kitabu hakijapatikana kwenye akaunti yako." }, { status: 404 });
 
     const { bucket } = getStorageConfig();
     const extension = file.fileName.split(".").pop()?.toLowerCase() || "bin";
-    const key = `private/sellers/${session.id}/books/${context.params.id}/${file.kind}-${randomUUID()}.${extension}`;
+    const key = `private/sellers/${session.id}/books/${id}/${file.kind}-${randomUUID()}.${extension}`;
     const command = new PutObjectCommand({
       Bucket: bucket,
       Key: key,
