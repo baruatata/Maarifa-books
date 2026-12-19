@@ -33,6 +33,15 @@ npm run dev
 - Seller password reset, email verification, customer notifications and admin book moderation UI remain to be completed.
 - Sample book cards on the homepage are demonstration content, not live database listings.
 
+
+## Private book file storage
+- Seller upload uses short-lived signed PUT URLs to a private Cloudflare R2 bucket.
+- The API checks seller ownership, file type and size (35 MiB for PDF/EPUB; 5 MiB for cover images), then verifies the stored object before recording its private key.
+- Required environment variables: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, and `R2_BUCKET_NAME`.
+- Apply `database/migrations/002_private_book_storage.sql` to an existing fresh database, or use the updated `database/schema.sql` when creating it.
+- Configure the R2 bucket as private. Set bucket CORS to allow `PUT` from the app origin and allow the `Content-Type` request header; expose no public bucket URL.
+- Uploads are not usable until R2 credentials and the database are configured. The protected reader and short-lived download authorization are still pending.
+
 ## Security and deployment rules
 - Do not connect the legacy Supabase project or deleted Neon project.
 - Do not commit API keys, database credentials, session secrets or OTP values.
