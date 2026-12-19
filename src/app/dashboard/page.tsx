@@ -8,14 +8,14 @@ export default async function SellerDashboard() {
   const session = await readSession();
   if (!session || session.role !== "seller") redirect("/");
   let seller: {full_name:string;seller_status:string} | null = null;
-  let books: Array<{id:string;title:string;author_name:string;category:string;access_type:"free"|"paid";price_tzs:number;status:string;created_at:string}> = [];
+  let books: Array<{id:string;title:string;author_name:string;category:string;access_type:"free"|"paid";price_tzs:number;status:string;created_at:string;has_full_file:boolean;has_sample_file:boolean;has_cover:boolean}> = [];
   let error = "";
   try {
     const pool = getPool();
     const account = await pool.query("select full_name,seller_status from accounts where id=$1 and role='seller'",[session.id]);
     seller = account.rows[0] || null;
     const result = await pool.query(
-      "select id,title,author_name,category,access_type,price_tzs,status,created_at from books where seller_id=$1 order by created_at desc limit 100",
+      "select id,title,author_name,category,access_type,price_tzs,status,created_at,(full_file_key is not null) as has_full_file,(sample_file_key is not null) as has_sample_file,(cover_image_key is not null) as has_cover from books where seller_id=$1 order by created_at desc limit 100",
       [session.id]
     );
     books = result.rows;
