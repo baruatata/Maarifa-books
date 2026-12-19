@@ -71,7 +71,7 @@ export function AuthPopupProvider({ children }: { children: ReactNode }) {
         {title === "jihudumie" ? <>
           <p className="mb-auth-description">{en ? "Customer access uses your Tanzanian phone number and SMS OTP only." : "Jihudumie ni kwa wateja: tumia namba ya simu na OTP ya SMS pekee."}</p>
           <CustomerPhoneAuth key="customer-otp" next="/dashboard/jihudumie" initialMode="signup" hideModeSelect />
-          <p className="muted" style={{textAlign:"center"}}>{en ? "Seller or admin?" : "Wewe ni muuzaji au Admin?"} <button type="button" className="mb-auth-inline-link" onClick={() => {setAudience("seller");setMode("login");setTitle("login");}}>{en ? "Use email login" : "Ingia kwa email"}</button></p>
+          <p className="muted" style={{textAlign:"center"}}>{en ? "Seller or admin?" : "Wewe ni muuzaji au Admin?"} <button type="button" className="mb-auth-inline-link" onClick={() => openAuth("login", "login")}>{en ? "Use email login" : "Ingia kwa email"}</button></p>
         </> : <>
           <p className="mb-auth-description">{en ? "Sign in with your email and password. MaarifaBooks will identify your account role automatically." : "Ingia kwa barua pepe na nenosiri. MaarifaBooks itatambua yenyewe kama wewe ni Admin au muuzaji."}</p>
           {mode === "signup" && audience === "seller" ? <form className="panel form" action={signUpSeller}>
