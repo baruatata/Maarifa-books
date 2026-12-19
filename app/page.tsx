@@ -1,60 +1,73 @@
 import Link from "next/link";
 import { HomeSelfServiceButton } from "@/components/home-self-service-button";
 
-const categories = ["Biashara", "Elimu", "Maendeleo binafsi", "Dini na falsafa", "Fasihi", "Teknolojia"];
+const categories = [
+  { name: "Biashara", icon: "▥", tone: "green" },
+  { name: "Elimu", icon: "▤", tone: "blue" },
+  { name: "Maendeleo binafsi", icon: "✦", tone: "pink" },
+  { name: "Dini na falsafa", icon: "◈", tone: "gold" },
+  { name: "Fasihi", icon: "❝", tone: "lavender" },
+  { name: "Teknolojia", icon: "⌘", tone: "mint" },
+];
+
+function BookStack() {
+  return (
+    <div className="bw-hero-art" aria-label="Vitabu vya MaarifaBooks">
+      <div className="bw-book bw-book-back"><span>MAARIFA</span><strong>Fikra<br/>Mpya</strong><small>SOMA · JIFUNZE</small></div>
+      <div className="bw-book bw-book-mid"><span>MAKTABA YA KIDIJITALI</span><strong>Safari ya<br/>Maarifa</strong><small>MAARIFABOOKS</small></div>
+      <div className="bw-book bw-book-front"><span>MAARIFABOOKS</span><strong>Jifunze.<br/>Kua.</strong><small>SOMA · JIFUNZE · ENDELEA</small></div>
+      <div className="bw-hero-stamp">MAARIFA<br/><b>YANA NGUVU</b></div>
+    </div>
+  );
+}
 
 export default function Home() {
   return (
-    <main className="fresh-home">
-      <section className="fresh-hero">
-        <div className="fresh-container">
-          <span className="fresh-eyebrow">MAKTABA YA KIDIJITALI</span>
-          <h1>Maarifa yanayokufikisha <em>mbali.</em></h1>
-          <p className="fresh-lead">Gundua vitabu, panua fikra na jenga maisha unayotamani — ukurasa mmoja baada ya mwingine.</p>
-          <div className="fresh-hero-links">
-            <Link href="/vitabu">Chunguza maktaba <span>↗</span></Link>
-            <Link href="/wauzaji">Anza kuuza vitabu <span>↗</span></Link>
+    <main className="bw-home">
+      <section className="bw-hero">
+        <div className="bw-hero-copy">
+          <span className="bw-eyebrow">KARIBU MAARIFABOOKS</span>
+          <h1>Hadithi nzuri.<br/><em>Maarifa makubwa.</em></h1>
+          <p>Gundua vitabu vinavyokupa mawazo mapya, kukuza ujuzi na kukusogeza karibu na malengo yako.</p>
+          <div className="bw-hero-actions">
+            <Link className="bw-primary" href="/vitabu">Chunguza vitabu <span>→</span></Link>
+            <Link className="bw-secondary" href="/wauzaji">Uza kitabu chako</Link>
           </div>
+          <div className="bw-trust-line"><span>✓</span> Maktaba ya kidijitali inayokua kila siku</div>
         </div>
-        <div className="fresh-orbit fresh-orbit-one" aria-hidden="true" />
-        <div className="fresh-orbit fresh-orbit-two" aria-hidden="true" />
+        <BookStack />
       </section>
 
-      <section className="fresh-container fresh-discover">
-        <div className="fresh-section-heading">
-          <div><span className="fresh-kicker">MAENEO YA MAARIFA</span><h2>Chagua unachopenda</h2></div>
-          <Link href="/vitabu">Maktaba yote <span>→</span></Link>
-        </div>
-        <div className="fresh-categories">
-          {categories.map((category, index) => (
-            <Link href={`/vitabu?category=${encodeURIComponent(category)}`} key={category}>
-              <span className="fresh-category-number">0{index + 1}</span>
-              <strong>{category}</strong>
-              <span className="fresh-category-arrow">↗</span>
-            </Link>
-          ))}
+      <section className="bw-benefits" aria-label="Faida za MaarifaBooks">
+        <div><span>▣</span><strong>Vitabu vya kidijitali</strong><small>Soma popote ulipo</small></div>
+        <div><span>⌕</span><strong>Tafuta kwa urahisi</strong><small>Pata unachohitaji</small></div>
+        <div><span>♡</span><strong>Jukwaa la waandishi</strong><small>Wauze kazi zako</small></div>
+        <div><span>◉</span><strong>Msaada wa karibu</strong><small>Jihudumie muda wowote</small></div>
+      </section>
+
+      <section className="bw-section bw-category-section">
+        <div className="bw-section-head"><div><span className="bw-overline">VINYWAJI VYA MAARIFA</span><h2>Chagua eneo lako</h2><p>Vitabu kulingana na mambo yanayokuvutia.</p></div><Link href="/vitabu">Makundi yote <span>→</span></Link></div>
+        <div className="bw-categories">
+          {categories.map((category) => <Link className={`bw-category bw-${category.tone}`} href={`/vitabu?category=${encodeURIComponent(category.name)}`} key={category.name}><span className="bw-category-icon">{category.icon}</span><strong>{category.name}</strong><small>Chunguza vitabu <span>↗</span></small></Link>)}
         </div>
       </section>
 
-      <section className="fresh-container fresh-library">
-        <div className="fresh-section-heading">
-          <div><span className="fresh-kicker">MAKTABA MPYA</span><h2>Vitabu vinavyosubiriwa</h2></div>
-          <span className="fresh-soon">INAANDALIWA</span>
-        </div>
-        <div className="fresh-empty">
-          <div className="fresh-empty-mark">MB</div>
-          <h3>Maktaba mpya inaanza hapa.</h3>
-          <p>Sehemu hii inajengwa upya. Vitabu vitaongezwa baada ya mfumo mpya wa wauzaji na usimamizi kukamilika.</p>
-          <Link href="/wauzaji">Jifunze kuhusu kuuza vitabu <span>→</span></Link>
-        </div>
+      <section className="bw-section bw-books-section">
+        <div className="bw-section-head"><div><span className="bw-overline">MAKTABA YETU</span><h2>Vitabu vinavyopatikana</h2><p>Chunguza mkusanyiko wa MaarifaBooks.</p></div><Link href="/vitabu">Tazama maktaba <span>→</span></Link></div>
+        <div className="bw-empty-books"><div className="bw-empty-icon">▤</div><div><h3>Maktaba inaandaliwa</h3><p>Vitabu vitaonekana hapa pindi vitakapothibitishwa na kuwekwa kwenye maktaba. Tembelea ukurasa wa maktaba kuona vilivyopo sasa.</p><Link href="/vitabu">Fungua maktaba <span>→</span></Link></div></div>
       </section>
 
-      <section className="fresh-help">
-        <div className="fresh-container fresh-help-inner">
-          <div><span className="fresh-kicker">TUKO PAMOJA</span><h2>Unahitaji msaada?</h2><p>Jihudumie kwa maswali kuhusu matumizi ya MaarifaBooks.</p></div>
-          <HomeSelfServiceButton />
-        </div>
+      <section className="bw-promo">
+        <div><span className="bw-overline">JIUNGE NA JAMII YA WASOMAJI</span><h2>Kitabu kimoja kinaweza kufungua ulimwengu mpya.</h2><p>Anza safari yako ya kujifunza kupitia MaarifaBooks.</p></div>
+        <Link href="/vitabu">Anza kuchunguza <span>→</span></Link>
       </section>
+
+      <section className="bw-seller">
+        <div><span className="bw-overline">KWA WAANDISHI NA WACHAPISHAJI</span><h2>Una kitabu? Wafikie wasomaji wengi zaidi.</h2><p>Jisajili kama muuzaji, wasilisha kitabu chako na usimamie mauzo yako kupitia dashibodi ya MaarifaBooks.</p></div>
+        <Link href="/wauzaji">Anza kuuza vitabu <span>→</span></Link>
+      </section>
+
+      <section className="bw-help"><div><span className="bw-overline">TUKO HAPA KUKUSAIDIA</span><h2>Unahitaji msaada?</h2><p>Tumia Jihudumie kupata maelekezo kuhusu akaunti, vitabu na huduma za MaarifaBooks.</p></div><HomeSelfServiceButton /></section>
     </main>
   );
 }
