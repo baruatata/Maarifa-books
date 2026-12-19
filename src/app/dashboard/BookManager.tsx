@@ -23,6 +23,7 @@ export default function BookManager({ books, approved }: { books: SellerBook[]; 
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const formElement = event.currentTarget;
     setBusy(true);
     setMessage("");
     setError("");
@@ -47,7 +48,7 @@ export default function BookManager({ books, approved }: { books: SellerBook[]; 
         setError(data.error || "Kitabu hakijahifadhiwa. Jaribu tena.");
         return;
       }
-      event.currentTarget.reset();
+      formElement.reset();
       setAccessType("paid");
       setMessage("Taarifa za kitabu zimehifadhiwa kama rasimu. Faili la PDF/EPUB litaongezwa kwenye hatua ya hifadhi salama.");
       router.refresh();
