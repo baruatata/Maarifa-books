@@ -12,7 +12,7 @@ const bodySchema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
-    const parsed = bodySchema.safeParse(await request.json());
+    const parsed = bodySchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) return NextResponse.json({ error: "Taarifa ulizoingiza si sahihi." }, { status: 400 });
     const { phone, code, fullName } = parsed.data;
     const pool = getPool();
