@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { CustomerPhoneAuth } from "@/components/customer-phone-auth";
 import { useLanguage } from "@/components/language-provider";
 import { signIn } from "@/app/auth/actions";
@@ -28,10 +29,19 @@ export function AuthPopupButton({ mode, title, children, className, style }: {
 
 export function AuthPopupProvider({ children }: { children: ReactNode }) {
   const { en } = useLanguage();
+  const pathname = usePathname();
+  const previousPathname = useRef(pathname);
   const [mode, setMode] = useState<AuthMode>("signup");
   const [audience, setAudience] = useState<AuthAudience>("customer");
   const [title, setTitle] = useState<"jihudumie" | "signup" | "login">("jihudumie");
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (previousPathname.current !== pathname) {
+      previousPathname.current = pathname;
+      setOpen(false);
+    }
+  }, [pathname]);
 
   useEffect(() => {
     if (!open) return;
