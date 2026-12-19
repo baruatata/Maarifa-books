@@ -7,16 +7,17 @@ import { verifyReaderGrant } from "@/lib/reader-grant";
 
 export const runtime = "nodejs";
 
-export async function GET(request: NextRequest, context: { params: { id: string } }) {
-  const token = request.cookies.get(`maarifa_reader_${context.params.id}`)?.value;
+export async function GET(request: NextRequest, context: { params: Promise<{ id: string }> }) {
+  const { id } = await context.params;
+  const token = request.cookies.get(`maarifa_reader_${id}`)?.value;
   if (!token) return NextResponse.json({ error: "Thibitisha coupon ili kusoma kitabu." }, { status: 401 });
-  const phone = await verifyReaderGrant(token, context.params.id);
+  const phone = await verifyReaderGrant(token, id);
   if (!phone) return NextResponse.json({ error: "Ruhusa ya kusoma imeisha. Ingiza coupon tena." }, { status: 401 });
 
   try {
     const result = await getPool().query(
       "select full_file_key,file_format from books where id=$1 and status='published'",
-      [context.params.id]
+      [id]
     );
     const book = result.rows[0];
     if (!book?.full_file_key) return NextResponse.json({ error: "Faili la kitabu halijapatikana." }, { status: 404 });
