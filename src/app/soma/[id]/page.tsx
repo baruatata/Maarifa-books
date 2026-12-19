@@ -5,12 +5,13 @@ import EpubReader from "./EpubReader";
 
 export const dynamic = "force-dynamic";
 
-export default async function ReaderPage({ params }: { params: { id: string } }) {
+export default async function ReaderPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   let book: {id:string;title:string;author_name:string;file_format:string|null;full_file_key:string|null} | null = null;
   try {
     const result = await getPool().query(
       "select id,title,author_name,file_format,full_file_key from books where id=$1 and status='published'",
-      [params.id]
+      [id]
     );
     book = result.rows[0] || null;
   } catch {
