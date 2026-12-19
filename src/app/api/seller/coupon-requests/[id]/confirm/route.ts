@@ -9,7 +9,8 @@ function couponDigest(phone:string,code:string) {
   return createHmac("sha256",secret).update(phone+":"+code).digest("hex");
 }
 
-export async function POST(_request: Request, context:{params:{id:string}}) {
+export async function POST(_request: Request, context: { params: Promise<{ id: string }> }) {
+  const { id } = await context.params;
   const session=await readSession();
   if(!session || session.role!=="seller") return NextResponse.json({error:"Ingia kama muuzaji."},{status:401});
   const client=await getPool().connect();
@@ -18,7 +19,7 @@ export async function POST(_request: Request, context:{params:{id:string}}) {
     const result=await client.query(
       `select r.id,r.book_id,r.customer_phone,r.status from coupon_requests r
        join books b on b.id=r.book_id where r.id=$1 and b.seller_id=$2 for update`,
-      [context.params.id,session.id]
+      [id,session.id]
     );
     const request=result.rows[0];
     if(!request){await client.query("rollback");return NextResponse.json({error:"Ombi halijapatikana."},{status:404});}
