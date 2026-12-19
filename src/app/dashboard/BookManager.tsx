@@ -67,11 +67,13 @@ export default function BookManager({ books, approved }: { books: SellerBook[]; 
     setUploadMessage("");
     setError("");
     try {
-      const details = { kind, fileName: file.name, contentType: file.type, size: file.size };
+      const extension = file.name.split(".").pop()?.toLowerCase();
+      const contentType = file.type || (extension === "pdf" ? "application/pdf" : extension === "epub" ? "application/epub+zip" : extension === "jpg" || extension === "jpeg" ? "image/jpeg" : extension === "png" ? "image/png" : extension === "webp" ? "image/webp" : "application/octet-stream");
+      const details = { kind, fileName: file.name, contentType, size: file.size };
       const signed = await fetch(`/api/seller/books/${bookId}/upload-url`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(details) });
       const signedData = await signed.json();
       if (!signed.ok) throw new Error(signedData.error || "Imeshindikana kuandaa upakiaji.");
-      const put = await fetch(signedData.uploadUrl, { method: "PUT", headers: { "content-type": file.type }, body: file });
+      const put = await fetch(signedData.uploadUrl, { method: "PUT", headers: { "content-type": contentType }, body: file });
       if (!put.ok) throw new Error("Faili halijapakiwa. Hakikisha mipangilio ya CORS ya R2 imewekwa.");
       const confirmed = await fetch(`/api/seller/books/${bookId}/confirm-upload`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...details, key: signedData.key }) });
       const confirmedData = await confirmed.json();
