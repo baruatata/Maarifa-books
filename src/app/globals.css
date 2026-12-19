@@ -44,3 +44,9 @@
 .admin-seller-list article div{display:flex;flex-direction:column;gap:5px;min-width:0}
 .admin-seller-list article span,.admin-seller-list article small,.admin-seller-list time{font-size:12px;color:#718096;overflow-wrap:anywhere}
 @media(max-width:600px){.admin-login-card{padding:26px 20px}.admin-panel>header{padding:0 16px}.admin-panel>header>div>span{display:none}.admin-seller-list article{padding:15px;flex-direction:column}.admin-seller-list time{align-self:flex-start}}
+
+.seller-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.seller-actions button{border:0;border-radius:8px;background:#172b4d;color:#fff;padding:8px 11px;font-size:12px;font-weight:700;cursor:pointer}
+.seller-actions button.reject{background:#f1f3f6;color:#536174}
+.seller-actions button:disabled{opacity:.55;cursor:wait}
+.seller-actions small{width:100%;color:#9b4a3e;font-size:11px}
