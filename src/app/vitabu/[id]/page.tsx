@@ -5,7 +5,8 @@ import BookActions from "./BookActions";
 
 export const dynamic = "force-dynamic";
 
-export default async function BookDetailsPage({ params }: { params: { id: string } }) {
+export default async function BookDetailsPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   let book: {id:string;title:string;author_name:string;description:string;category:string;language:string;access_type:"free"|"paid";price_tzs:number;seller_name:string;seller_phone:string|null;cover_image_key:string|null;cover_image_url:string|null} | null = null;
   try {
     const result = await getPool().query(
@@ -13,7 +14,7 @@ export default async function BookDetailsPage({ params }: { params: { id: string
               b.cover_image_key,case when b.cover_image_key is not null then '/api/books/' || b.id::text || '/cover' else null end as cover_image_url,a.full_name as seller_name,a.phone as seller_phone
        from books b join accounts a on a.id=b.seller_id
        where b.id=$1 and b.status='published'`,
-      [params.id]
+      [id]
     );
     book = result.rows[0] || null;
   } catch {
