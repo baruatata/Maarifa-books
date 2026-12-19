@@ -73,11 +73,7 @@ export function AuthPopupProvider({ children }: { children: ReactNode }) {
           <CustomerPhoneAuth key="customer-otp" next="/dashboard/jihudumie" initialMode="signup" hideModeSelect />
           <p className="muted" style={{textAlign:"center"}}>{en ? "Seller or admin?" : "Wewe ni muuzaji au Admin?"} <button type="button" className="mb-auth-inline-link" onClick={() => {setAudience("seller");setMode("login");setTitle("login");}}>{en ? "Use email login" : "Ingia kwa email"}</button></p>
         </> : <>
-          <div className="mb-auth-switch" role="group" aria-label={en ? "Account type" : "Aina ya akaunti"}>
-            <button type="button" aria-pressed={audience === "seller"} className={audience === "seller" ? "active" : ""} onClick={() => setAudience("seller")}>{en ? "Seller" : "Muuzaji"}</button>
-            <button type="button" aria-pressed={audience === "admin"} className={audience === "admin" ? "active" : ""} onClick={() => {setAudience("admin");setMode("login");}}>{en ? "Admin" : "Admin"}</button>
-          </div>
-          {audience === "admin" && <p className="muted">{en ? "Admin access uses the authorized admin email and password." : "Admin anaingia kwa email na nenosiri la akaunti iliyoidhinishwa."}</p>}
+          <p className="mb-auth-description">{en ? "Sign in with your email and password. MaarifaBooks will identify your account role automatically." : "Ingia kwa barua pepe na nenosiri. MaarifaBooks itatambua yenyewe kama wewe ni Admin au muuzaji."}</p>
           {mode === "signup" && audience === "seller" ? <form className="panel form" action={signUpSeller}>
             <div className="field"><label htmlFor="popup-seller-name">{en ? "Full name" : "Jina kamili"}</label><input id="popup-seller-name" name="full_name" autoComplete="name" required minLength={2}/></div>
             <div className="field"><label htmlFor="popup-seller-email">{en ? "Email address" : "Barua pepe"}</label><input id="popup-seller-email" name="email" type="email" autoComplete="email" required/></div>
