@@ -14,3 +14,33 @@
 .auth-back{border:0;background:transparent;color:#64748b;padding:7px;cursor:pointer;font:inherit;font-size:13px}
 .secondary-choice{background:#fff!important;color:#172b4d!important;border:1px solid #d8dee8!important}
 .auth-submit:disabled{opacity:.65;cursor:wait}
+
+
+/* Admin portal */
+.admin-login-page{min-height:100svh;display:grid;place-items:center;padding:24px;background:linear-gradient(145deg,#f6f3ec,#e8edf2)}
+.admin-login-card{width:min(100%,430px);padding:34px;background:#fff;border:1px solid #e6e9ee;border-radius:22px;box-shadow:0 22px 70px rgba(23,43,77,.12);text-align:center}
+.admin-login-brand{display:flex;justify-content:center;align-items:center;gap:9px;color:#9b7139;font-size:21px;font-weight:800}
+.admin-login-brand strong,.admin-wordmark strong{color:#172b4d}
+.admin-login-icon{width:48px;height:48px;border-radius:15px;background:#f6f0e6;color:#9b7139;display:grid;place-items:center;margin:30px auto 14px}
+.admin-login-card h1{margin:0;color:#172b4d;font-size:28px}
+.admin-login-card>p{color:#718096;font-size:14px;line-height:1.6;margin:9px 0 22px}
+.admin-login-form{display:flex;flex-direction:column;gap:14px;text-align:left}
+.admin-login-form label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;color:#334155}
+.admin-login-form input{border:1px solid #d8dee8;border-radius:10px;padding:12px;font:inherit;min-width:0}
+.admin-login-form button{border:0;border-radius:10px;padding:13px;background:#172b4d;color:white;font:inherit;font-weight:700;display:flex;justify-content:center;align-items:center;gap:9px;cursor:pointer}
+.admin-login-card>a{display:inline-block;margin-top:20px;color:#8a6738;font-size:13px}
+.admin-panel{min-height:100vh;background:#f7f8fa;color:#172b4d}
+.admin-panel>header{height:72px;background:#fff;border-bottom:1px solid #e7eaf0;padding:0 clamp(18px,5vw,70px);display:flex;align-items:center;justify-content:space-between}
+.admin-wordmark{font-size:20px;font-weight:800;color:#a2773e;text-decoration:none}
+.admin-panel>header>div{display:flex;align-items:center;gap:18px;color:#64748b;font-size:13px}
+.admin-panel header button{border:1px solid #d8dee8;background:#fff;border-radius:8px;padding:8px 13px;color:#334155}
+.admin-panel-content{width:min(100% - 36px,1000px);margin:48px auto}
+.admin-panel-content h1{font-size:clamp(27px,4vw,38px);margin:8px 0;color:#172b4d}
+.admin-panel-content>p:not(.admin-eyebrow){color:#718096}
+.admin-eyebrow{font-size:11px;letter-spacing:2px;color:#a2773e;font-weight:800}
+.admin-seller-list{margin-top:26px;background:#fff;border:1px solid #e6e9ee;border-radius:15px;overflow:hidden}
+.admin-seller-list article{display:flex;justify-content:space-between;gap:16px;padding:18px 20px;border-bottom:1px solid #edf0f4}
+.admin-seller-list article:last-child{border-bottom:0}
+.admin-seller-list article div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.admin-seller-list article span,.admin-seller-list article small,.admin-seller-list time{font-size:12px;color:#718096;overflow-wrap:anywhere}
+@media(max-width:600px){.admin-login-card{padding:26px 20px}.admin-panel>header{padding:0 16px}.admin-panel>header>div>span{display:none}.admin-seller-list article{padding:15px;flex-direction:column}.admin-seller-list time{align-self:flex-start}}
