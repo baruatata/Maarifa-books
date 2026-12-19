@@ -27,7 +27,7 @@ export async function GET(request: NextRequest, context: { params: { id: string 
       ResponseContentDisposition: "inline",
       ResponseContentType: book.file_format === "pdf" ? "application/pdf" : "application/epub+zip"
     });
-    const url = await getSignedUrl(getStorageClient(), command, { expiresIn: 60 });
+    const url = await getSignedUrl(getStorageClient(), command, { expiresIn: 300 });
     return NextResponse.redirect(url, 302);
   } catch {
     return NextResponse.json({ error: "Reader haipatikani kwa sasa." }, { status: 503 });
