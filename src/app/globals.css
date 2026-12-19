@@ -97,3 +97,22 @@
 .seller-book-upload-controls input{width:100%;min-width:0;font-size:10px;color:#64748b}
 .seller-book-upload-controls small{grid-column:1/-1;color:#946200;font-size:11px}
 @media(max-width:600px){.seller-book-upload-controls{grid-template-columns:1fr}}
+
+.book-reader-page{height:100dvh;min-height:100dvh;background:#f4f5f7;display:flex;flex-direction:column;overflow:hidden;color:#172b4d}
+.book-reader-header{height:68px;flex:none;display:grid;grid-template-columns:110px minmax(0,1fr) 120px;align-items:center;gap:12px;padding:0 clamp(12px,3vw,28px);background:#fff;border-bottom:1px solid #e5e8ee}
+.book-reader-header>a{color:#9b7139;text-decoration:none;font-size:13px;font-weight:800}
+.book-reader-header>div{display:flex;flex-direction:column;min-width:0;gap:3px;text-align:center}
+.book-reader-header>div strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.book-reader-header>div span{font-size:11px;color:#718096}
+.reader-security-label{text-align:right;font-size:11px;color:#18794e;font-weight:700}
+.pdf-reader-frame{width:100%;height:calc(100dvh - 68px);border:0;background:#e9edf2}
+.epub-reader-shell{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;background:#fff}
+.epub-reader-content{flex:1;min-height:0;overflow:auto;width:100%;max-width:920px;margin:0 auto}
+.epub-reader-controls{height:56px;flex:none;display:flex;justify-content:center;gap:12px;align-items:center;border-top:1px solid #e5e8ee;background:#fff}
+.epub-reader-controls button{border:1px solid #d8dee8;background:#fff;border-radius:9px;padding:9px 18px;color:#172b4d;font:inherit;font-size:13px;font-weight:700}
+.reader-loading,.reader-error{padding:20px;text-align:center;color:#718096;font-size:14px}
+.reader-error{color:#b42318}
+.reader-unavailable{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:#f7f8fa;color:#172b4d}
+.reader-unavailable p{color:#718096}
+.reader-unavailable a{color:#9b7139;font-weight:700}
+@media(max-width:600px){.book-reader-header{height:60px;grid-template-columns:75px minmax(0,1fr) 76px;gap:5px;padding:0 10px}.book-reader-header>a,.reader-security-label{font-size:10px}.book-reader-header>div strong{font-size:12px}.book-reader-header>div span{font-size:10px}.pdf-reader-frame{height:calc(100dvh - 60px)}}
