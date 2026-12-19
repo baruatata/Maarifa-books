@@ -6,11 +6,12 @@ import { getStorageClient, getStorageConfig } from "@/lib/storage";
 
 export const runtime = "nodejs";
 
-export async function GET(_request: NextRequest, context: { params: { id: string } }) {
+export async function GET(_request: NextRequest, context: { params: Promise<{ id: string }> }) {
+  const { id } = await context.params;
   try {
     const result = await getPool().query(
       "select cover_image_key from books where id=$1 and status='published'",
-      [context.params.id]
+      [id]
     );
     const key = result.rows[0]?.cover_image_key;
     if (!key) return NextResponse.json({ error: "Jalada halipatikani." }, { status: 404 });
