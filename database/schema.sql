@@ -28,6 +28,16 @@ create table if not exists accounts (
   )
 );
 
+-- Failed password attempts are counted per role and normalized email.
+create table if not exists password_login_attempts (
+  id bigserial primary key,
+  role account_role not null check (role in ('seller','admin')),
+  email text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists password_login_attempts_lookup_idx
+  on password_login_attempts(role, email, created_at desc);
+
 create table if not exists otp_challenges (
   id uuid primary key default gen_random_uuid(),
   phone text not null,
@@ -88,7 +98,6 @@ create table if not exists book_coupons (
   created_at timestamptz not null default now()
 );
 create index if not exists active_coupon_lookup_idx on book_coupons(book_id, customer_phone, status);
-
 
 -- Coupon verification throttling: limits six-digit code guessing per book and phone.
 create table if not exists coupon_verification_attempts (
