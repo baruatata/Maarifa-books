@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { getPool } from "@/lib/db";
+import { createReaderGrant } from "@/lib/reader-grant";
 
 const schema = z.object({
   customerPhone: z.string().trim().regex(/^\\+?[0-9]{9,15}$/),
@@ -53,15 +54,24 @@ export async function POST(request: NextRequest, context: { params: { id: string
       return NextResponse.json({ error: "Muda wa coupon hii umeisha." }, { status: 410 });
     }
 
+    const grant = await createReaderGrant(context.params.id, parsed.data.customerPhone);
     await client.query(
       "update book_coupons set status='redeemed',redeemed_at=now() where id=$1 and status='active'",
       [coupon.id]
     );
     await client.query("commit");
-    return NextResponse.json({
+    const response = NextResponse.json({
       ok: true,
-      message: "Coupon imethibitishwa na imetumika."
+      message: "Coupon imethibitishwa. Unaweza kuanza kusoma kitabu."
     });
+    response.cookies.set("maarifa_reader_" + context.params.id, grant, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/api/books/" + context.params.id + "/file",
+      maxAge: 60 * 30
+    });
+    return response;
   } catch {
     await client.query("rollback");
     return NextResponse.json({ error: "Imeshindikana kuthibitisha coupon. Jaribu tena." }, { status: 503 });
