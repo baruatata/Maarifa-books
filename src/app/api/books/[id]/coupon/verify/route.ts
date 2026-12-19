@@ -5,7 +5,7 @@ import { getPool } from "@/lib/db";
 import { createReaderGrant } from "@/lib/reader-grant";
 
 const schema = z.object({
-  customerPhone: z.string().trim().regex(/^\+?[0-9]{9,15}$/),
+  customerPhone: z.string().trim().regex(/^\\+?[0-9]{9,15}$/),
   couponCode: z.string().trim().regex(/^[0-9]{6}$/)
 });
 
@@ -32,6 +32,33 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
   const client = await getPool().connect();
   try {
     await client.query("begin");
+
+    // Serialize attempts for this book/phone pair so parallel requests cannot bypass the limit.
+    await client.query(
+      "select pg_advisory_xact_lock(hashtextextended($1, 0))",
+      [id + ":" + parsed.data.customerPhone]
+    );
+    const attempts = await client.query(
+      `select count(*)::int as total
+       from coupon_verification_attempts
+       where book_id=$1 and customer_phone=$2
+         and created_at > now() - interval '15 minutes'`,
+      [id, parsed.data.customerPhone]
+    );
+    if (attempts.rows[0].total >= 5) {
+      await client.query("rollback");
+      return NextResponse.json(
+        { error: "Umejaribu mara nyingi. Subiri dakika 15 kisha ujaribu tena." },
+        { status: 429 }
+      );
+    }
+
+    // Count every verification attempt, including a successful one.
+    await client.query(
+      "insert into coupon_verification_attempts(book_id, customer_phone) values ($1,$2)",
+      [id, parsed.data.customerPhone]
+    );
+
     const result = await client.query(
       `select id, code_hash, expires_at
        from book_coupons
@@ -46,7 +73,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     });
 
     if (!coupon) {
-      await client.query("rollback");
+      await client.query("commit");
       return NextResponse.json({ error: "Coupon si sahihi, imeisha muda au tayari imetumika." }, { status: 404 });
     }
     if (coupon.expires_at && new Date(coupon.expires_at).getTime() <= Date.now()) {
