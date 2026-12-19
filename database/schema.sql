@@ -89,6 +89,17 @@ create table if not exists book_coupons (
 );
 create index if not exists active_coupon_lookup_idx on book_coupons(book_id, customer_phone, status);
 
+
+-- Coupon verification throttling: limits six-digit code guessing per book and phone.
+create table if not exists coupon_verification_attempts (
+  id uuid primary key default gen_random_uuid(),
+  book_id uuid not null references books(id) on delete cascade,
+  customer_phone text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists coupon_verify_attempts_lookup_idx
+  on coupon_verification_attempts(book_id, customer_phone, created_at desc);
+
 create table if not exists notifications (
   id uuid primary key default gen_random_uuid(),
   account_id uuid references accounts(id) on delete cascade,
