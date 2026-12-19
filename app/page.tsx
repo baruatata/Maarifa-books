@@ -1,108 +1,65 @@
 import Link from "next/link";
-import Image from "next/image";
-import { getApprovedBooks, type ApprovedBook } from "@/lib/neon-catalog";
 import { HomeSelfServiceButton } from "@/components/home-self-service-button";
 
-type Book = Pick<ApprovedBook, "id" | "title" | "author_name" | "format" | "price_tzs" | "cover_path" | "category">;
-type HomeProps = { searchParams: Promise<{ q?: string; category?: string }> };
+const categories = ["Biashara", "Elimu", "Maendeleo binafsi", "Dini na falsafa", "Fasihi", "Teknolojia"];
 
-async function loadBooks(q: string, category: string) {
-  try {
-    const allBooks = await getApprovedBooks();
-    const normalizedQuery = q.toLocaleLowerCase();
-    return {
-      books: allBooks.filter((book) => {
-        const matchesQuery = !normalizedQuery ||
-          `${book.title} ${book.author_name ?? ""}`.toLocaleLowerCase().includes(normalizedQuery);
-        const matchesCategory = !category || book.category === category;
-        return matchesQuery && matchesCategory;
-      }).slice(0, q || category ? 1000 : 12),
-      catalogueUnavailable: false,
-    };
-  } catch (error) {
-    console.error("[MaarifaBooks homepage] Catalogue unavailable.", {
-      errorName: error instanceof Error ? error.name : "UnknownError",
-    });
-    return { books: [] as Book[], catalogueUnavailable: true };
-  }
-}
-
-const categories = [
-  { label: "Vyote", value: "" },
-  { label: "Biashara", value: "Biashara" },
-  { label: "Elimu", value: "Elimu" },
-  { label: "Maendeleo binafsi", value: "Maendeleo binafsi" },
-  { label: "Dini na falsafa", value: "Dini na falsafa" },
-  { label: "Fasihi", value: "Fasihi" },
-];
-
-export default async function Home({ searchParams }: HomeProps) {
-  const params = await searchParams;
-  const q = (params.q ?? "").trim().replace(/[%,()]/g, "").slice(0, 80);
-  const category = (params.category ?? "").trim().slice(0, 80);
-  const { books, catalogueUnavailable } = await loadBooks(q, category);
-
+export default function Home() {
   return (
-    <main className="mb2-home">
-      <section className="mb2-search-band">
-        <div className="mb2-container">
-          <div className="mb2-eyebrow">MAKTABA YA KIDIJITALI</div>
-          <h1>Maarifa huanza na <span>ukurasa mmoja.</span></h1>
-          <p>Gundua vitabu, jifunze kitu kipya na endelea kukua kila siku.</p>
-          <form action="/" method="get" className="mb2-search-form">
-            <label className="mb2-search-label" htmlFor="book-search">Tafuta kitabu au mwandishi</label>
-            <div className="mb2-search-row">
-              <input id="book-search" name="q" type="search" defaultValue={q} placeholder="Mfano: biashara, uongozi, elimu..." />
-              <button type="submit">Tafuta vitabu</button>
-            </div>
+    <main className="fresh-home">
+      <section className="fresh-hero">
+        <div className="fresh-container">
+          <span className="fresh-eyebrow">MAKTABA YA KIDIJITALI</span>
+          <h1>Maarifa yanayokufikisha <em>mbali.</em></h1>
+          <p className="fresh-lead">Gundua vitabu, panua fikra na jenga maisha unayotamani — ukurasa mmoja baada ya mwingine.</p>
+          <form className="fresh-search" action="/vitabu" method="get">
+            <label className="fresh-sr-only" htmlFor="fresh-query">Tafuta kitabu au mwandishi</label>
+            <span aria-hidden="true">⌕</span>
+            <input id="fresh-query" name="q" type="search" placeholder="Tafuta kitabu au mwandishi..." />
+            <button type="submit">Tafuta</button>
           </form>
-          <div className="mb2-search-note"><span>✓</span> Vitabu vya kidijitali • Soma popote • Jifunze muda wowote</div>
+          <div className="fresh-hero-links">
+            <Link href="/vitabu">Chunguza maktaba <span>↗</span></Link>
+            <Link href="/wauzaji">Anza kuuza vitabu <span>↗</span></Link>
+          </div>
+        </div>
+        <div className="fresh-orbit fresh-orbit-one" aria-hidden="true" />
+        <div className="fresh-orbit fresh-orbit-two" aria-hidden="true" />
+      </section>
+
+      <section className="fresh-container fresh-discover">
+        <div className="fresh-section-heading">
+          <div><span className="fresh-kicker">MAENEO YA MAARIFA</span><h2>Chagua unachopenda</h2></div>
+          <Link href="/vitabu">Maktaba yote <span>→</span></Link>
+        </div>
+        <div className="fresh-categories">
+          {categories.map((category, index) => (
+            <Link href={`/vitabu?category=${encodeURIComponent(category)}`} key={category}>
+              <span className="fresh-category-number">0{index + 1}</span>
+              <strong>{category}</strong>
+              <span className="fresh-category-arrow">↗</span>
+            </Link>
+          ))}
         </div>
       </section>
 
-      <div className="mb2-container mb2-catalogue">
-        <div className="mb2-section-head">
-          <div><span className="mb2-kicker">CHAGUA UNACHOPENDA</span><h2>{q || category ? "Matokeo ya utafutaji" : "Gundua maktaba"}</h2></div>
-          <Link href="/vitabu" className="mb2-all-link">Maktaba yote <span>→</span></Link>
+      <section className="fresh-container fresh-library">
+        <div className="fresh-section-heading">
+          <div><span className="fresh-kicker">MAKTABA MPYA</span><h2>Vitabu vinavyosubiriwa</h2></div>
+          <span className="fresh-soon">INAANDALIWA</span>
         </div>
-        <nav className="mb2-categories" aria-label="Makundi ya vitabu">
-          {categories.map((item) => (
-            <Link key={item.value || "all"} href={item.value ? `/?category=${encodeURIComponent(item.value)}` : "/"} className={category === item.value ? "active" : ""}>{item.label}</Link>
-          ))}
-        </nav>
+        <div className="fresh-empty">
+          <div className="fresh-empty-mark">MB</div>
+          <h3>Maktaba mpya inaanza hapa.</h3>
+          <p>Sehemu hii inajengwa upya. Vitabu vitaongezwa baada ya mfumo mpya wa wauzaji na usimamizi kukamilika.</p>
+          <Link href="/wauzaji">Jifunze kuhusu kuuza vitabu <span>→</span></Link>
+        </div>
+      </section>
 
-        {books.length === 0 ? (
-          <div className="mb2-empty">
-            <div className="mb2-empty-icon">▤</div>
-            <h3>{catalogueUnavailable ? "Maktaba haipatikani kwa sasa" : q || category ? "Hakuna kitabu kilichopatikana" : "Vitabu vinaandaliwa"}</h3>
-            <p>{catalogueUnavailable ? "Huduma ya maktaba inakaguliwa. Tafadhali jaribu tena baadaye." : q || category ? "Jaribu maneno mengine au chagua kundi tofauti." : "Vitabu vitaonekana hapa mara tu vitakapowasilishwa na kuidhinishwa."}</p>
-            {(q || category) && <Link href="/">Ondoa vichujio</Link>}
-          </div>
-        ) : (
-          <div className="mb2-book-grid">
-            {books.map((book, index) => (
-              <Link className="mb2-book-card" href={`/kitabu/${book.id}`} key={book.id}>
-                <div className="mb2-cover-wrap">
-                  <div className="mb2-cover-shadow" />
-                  <div className="mb2-cover" style={{ background: ["linear-gradient(145deg,#173c54,#071b2b)","linear-gradient(145deg,#8f3e2e,#401b20)","linear-gradient(145deg,#4d477e,#211c48)","linear-gradient(145deg,#3d745c,#153c2b)","linear-gradient(145deg,#a06b30,#51351c)"][index % 5] }}>
-                    {book.cover_path ? <Image src={`/api/book-cover/${book.id}`} alt={`Jalada la ${book.title}`} fill sizes="(max-width: 600px) 42vw, (max-width: 900px) 26vw, 190px" unoptimized /> : <><span className="mb2-cover-format">{book.format.toUpperCase()}</span><span className="mb2-cover-initial">{book.title.trim().charAt(0).toUpperCase()}</span><span className="mb2-cover-title">{book.title}</span></>}
-                    {book.format === "audiobook" && <span className="mb2-audio-tag">AUDIO</span>}
-                  </div>
-                </div>
-                <div className="mb2-book-meta">
-                  <strong>{book.title}</strong>
-                  <span>{book.author_name ?? "Mwandishi"}</span>
-                  <div><b className={book.price_tzs > 0 ? "paid" : "free"}>{book.price_tzs > 0 ? `TSh ${new Intl.NumberFormat("sw-TZ").format(book.price_tzs)}` : "BURE"}</b><i>Soma sasa ↗</i></div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
-        <div className="mb2-library-cta"><Link href="/vitabu">Fungua maktaba yote <span>→</span></Link></div>
-      </div>
-
-      <section className="mb2-help">
-        <div className="mb2-container mb2-help-inner"><div><span className="mb2-help-kicker">TUNAKUSAIDIA</span><h2>Unahitaji msaada?</h2><p>Jihudumie kupata msaada kuhusu akaunti, vitabu na coupon.</p></div><HomeSelfServiceButton /></div>
+      <section className="fresh-help">
+        <div className="fresh-container fresh-help-inner">
+          <div><span className="fresh-kicker">TUKO PAMOJA</span><h2>Unahitaji msaada?</h2><p>Jihudumie kwa maswali kuhusu matumizi ya MaarifaBooks.</p></div>
+          <HomeSelfServiceButton />
+        </div>
       </section>
     </main>
   );
