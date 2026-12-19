@@ -3,7 +3,7 @@
 Fresh rebuild of the MaarifaBooks digital bookstore marketplace for Tanzania.
 
 ## Stack
-- Next.js 14, React and TypeScript
+- Next.js 15, React and TypeScript
 - Mobile-first Swahili storefront
 - PostgreSQL schema for customers, sellers, books, OTP challenges, coupon requests, coupons, notifications and audit events
 - Signed HTTP-only sessions and bcrypt password hashing
