@@ -2,7 +2,7 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { getBetterAuth, getBetterAuthProfileRole, linkAnonymousUserHistory, syncBetterAuthProfileFullName } from "@/lib/better-auth/server";
+import { getBetterAuth, getBetterAuthProfileRole, findBetterAuthUserIdByEmail, linkAnonymousUserHistory, syncBetterAuthProfileFullName } from "@/lib/better-auth/server";
 import { getCurrentUser } from "@/lib/better-auth/current-user";
 
 function authRedirect(path: string, message: string, kind: "error" | "success" = "error") {
