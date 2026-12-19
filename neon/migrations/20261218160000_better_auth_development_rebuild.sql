@@ -156,7 +156,7 @@ declare
   v_profile_id uuid;
 begin
   if p_user_id is null or p_phone is null
-     or p_phone !~ '^\+255[67][0-9]{8}
+     or p_phone !~ '^\+255[67][0-9]{8}$'
     raise exception 'Verified phone details are invalid';
   end if;
   v_profile_id := auth_bridge.get_profile_id_for_better_auth(p_user_id);
