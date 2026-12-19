@@ -105,25 +105,32 @@ export async function signIn(formData: FormData) {
     const params = new URLSearchParams({ error: message, next });
     redirect(path + "?" + params.toString());
   };
+  let destination = "/dashboard";
   try {
     const response = await getBetterAuth().api.signInEmail({
-      body: { email, password, callbackURL: new URL(next, appOrigin()).toString() },
+      body: { email, password, callbackURL: new URL("/dashboard", appOrigin()).toString() },
       headers: await headers(),
       asResponse: true,
     });
     if (!response.ok) {
       const message = await responseError(response);
       if (message.toLowerCase().includes("email not verified") || message.toLowerCase().includes("email_not_verified")) {
-        redirect("/auth/thibitisha-barua-pepe?email=" + encodeURIComponent(email) + "&next=" + encodeURIComponent(next));
+        redirect("/auth/thibitisha-barua-pepe?email=" + encodeURIComponent(email) + "&next=/dashboard");
       }
       fail("Barua pepe au nenosiri si sahihi. Akaunti zilizohamishwa kutoka mfumo wa zamani zinahitaji kuweka nenosiri jipya kupitia sehemu ya “Umesahau nenosiri?”.");
     }
     await applyAuthCookies(response);
+    const userId = await findBetterAuthUserIdByEmail(email);
+    const role = userId ? await getBetterAuthProfileRole(userId) : null;
+    if (role === "admin") destination = "/admin";
+    else if (role === "seller") destination = "/dashboard";
+    else if (role === "buyer") destination = "/dashboard";
+    else fail("Akaunti hii haina ruhusa ya kuingia. Wasiliana na huduma kwa wateja.");
   } catch (error) {
     if (error && typeof error === "object" && "digest" in error) throw error;
     fail(error instanceof Error ? error.message : "Imeshindikana kuingia. Jaribu tena.");
   }
-  redirect(next);
+  redirect(destination);
 }
 
 export async function requestPasswordReset(formData: FormData) {
