@@ -148,3 +148,34 @@
 .seller-coupon-code strong{font-size:26px;letter-spacing:5px;color:#172b4d}
 .seller-coupon-code button{border:1px solid #d8dee8;border-radius:7px;background:#fff;padding:7px 10px;color:#334155;font-size:11px;font-weight:700}
 @media(max-width:600px){.seller-coupon-requests{padding:16px}.seller-coupon-heading{align-items:flex-start;flex-direction:column}}
+
+.book-detail-page{min-height:100vh;background:#f7f8fa;color:#172b4d}
+.book-detail-header{height:68px;background:#fff;border-bottom:1px solid #e7eaf0;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,70px)}
+.book-detail-header>a{color:#9b7139;text-decoration:none;font-size:13px;font-weight:800}
+.book-detail-header>span{font-size:19px;font-weight:800;color:#9b7139}
+.book-detail-header>span strong{color:#172b4d}
+.book-detail-content{width:min(100% - 36px,1040px);margin:48px auto;display:grid;grid-template-columns:minmax(230px,340px) minmax(0,1fr);gap:clamp(24px,5vw,58px);align-items:start}
+.book-detail-cover{aspect-ratio:3/4;max-width:340px;width:100%;padding:14px;background:linear-gradient(145deg,#dfe4eb,#f8f9fb);border-radius:14px;box-shadow:0 20px 55px rgba(23,43,77,.12)}
+.book-detail-cover-inner{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:linear-gradient(145deg,#172b4d,#45668a);color:#fff;border-radius:5px 12px 12px 5px;box-shadow:7px 7px 0 rgba(23,43,77,.18)}
+.book-detail-cover-inner small{font-size:10px;letter-spacing:3px;opacity:.8}
+.book-detail-cover-inner strong{font-family:Georgia,serif;font-size:clamp(25px,4vw,40px);line-height:1.1;margin:35px 0;overflow-wrap:anywhere}
+.book-detail-cover-inner span{font-size:13px}
+.book-detail-cover-inner i{font-style:normal;font-size:9px;letter-spacing:2px;margin-top:auto;opacity:.8}
+.book-detail-copy h1{font-size:clamp(30px,4vw,44px);line-height:1.12;margin:8px 0}
+.book-detail-author,.book-detail-seller{color:#64748b;font-size:14px}
+.book-detail-description{line-height:1.75;color:#536174;margin:22px 0}
+.book-action-panel{display:grid;gap:16px;margin-top:22px}
+.book-direct-payment,.book-action-form{padding:18px;background:#fff;border:1px solid #e6e9ee;border-radius:13px}
+.book-direct-payment{display:flex;flex-direction:column;gap:7px}
+.book-direct-payment span{font-size:12px;color:#718096}
+.book-direct-payment strong{font-size:26px}
+.book-direct-payment a{color:#18794e;font-size:13px;font-weight:800}
+.book-direct-payment small{color:#718096;font-size:12px}
+.book-action-form h3{margin:0;font-size:17px}
+.book-action-form p{color:#718096;font-size:12px;line-height:1.6}
+.book-action-form label{display:flex;flex-direction:column;gap:6px;margin-top:12px;color:#334155;font-size:12px;font-weight:700}
+.book-action-form input{border:1px solid #d8dee8;border-radius:9px;padding:12px;font:inherit;min-width:0}
+.book-action-form button,.book-action-panel>button{width:100%;margin-top:14px;border:0;border-radius:9px;padding:13px;background:#a2773e;color:#fff;font:inherit;font-size:13px;font-weight:800}
+.book-action-form button:disabled,.book-action-panel>button:disabled{opacity:.5}
+.book-action-panel>p{font-size:13px;line-height:1.6}
+@media(max-width:700px){.book-detail-header{padding:0 16px}.book-detail-content{grid-template-columns:1fr;margin:24px auto;gap:22px}.book-detail-cover{max-width:220px;margin:0 auto}.book-detail-copy h1{font-size:30px}}
