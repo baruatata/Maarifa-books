@@ -22,7 +22,55 @@ export default function Home() {
   const [category,setCategory] = useState("Zote");
   const [menu,setMenu] = useState(false);
   const [login,setLogin] = useState(false);
+  const [authMode,setAuthMode] = useState<"choice"|"customer"|"customer-verify"|"seller-login"|"seller-register">("choice");
+  const [authName,setAuthName] = useState("");
+  const [authPhone,setAuthPhone] = useState("");
+  const [authEmail,setAuthEmail] = useState("");
+  const [authPassword,setAuthPassword] = useState("");
+  const [authCode,setAuthCode] = useState("");
+  const [authMessage,setAuthMessage] = useState("");
+  const [authBusy,setAuthBusy] = useState(false);
   const [saved,setSaved] = useState<number[]>([]);
+
+  async function submitAuth(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setAuthBusy(true);
+    setAuthMessage("");
+    try {
+      let endpoint = "";
+      let payload: Record<string,string> = {};
+      if (authMode === "customer") {
+        endpoint = "/api/auth/customer/request-otp";
+        payload = { phone: authPhone };
+      } else if (authMode === "customer-verify") {
+        endpoint = "/api/auth/customer/verify-otp";
+        payload = { phone: authPhone, code: authCode, fullName: authName };
+      } else if (authMode === "seller-login") {
+        endpoint = "/api/auth/seller/login";
+        payload = { email: authEmail, password: authPassword };
+      } else if (authMode === "seller-register") {
+        endpoint = "/api/auth/seller/register";
+        payload = { fullName: authName, email: authEmail, phone: authPhone, password: authPassword };
+      }
+      const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const data = await response.json();
+      if (!response.ok) {
+        setAuthMessage(data.error || "Imeshindikana. Jaribu tena.");
+      } else if (authMode === "customer") {
+        setAuthMode("customer-verify");
+        setAuthMessage(data.message || "Ingiza msimbo uliotumwa.");
+      } else if (authMode === "seller-register") {
+        setAuthMessage(data.message || "Ombi lako limepokelewa.");
+        setAuthMode("seller-login");
+      } else {
+        window.location.href = data.redirectTo || "/dashboard";
+      }
+    } catch {
+      setAuthMessage("Mtandao haupatikani. Jaribu tena.");
+    } finally {
+      setAuthBusy(false);
+    }
+  }
   const filtered = useMemo(()=>books.filter(b=>(category==="Zote"||b.category===category)&&((b.title+" "+b.author+" "+b.category).toLowerCase().includes(query.toLowerCase()))),[query,category]);
   return <main>
     <div className="topline"><span>Karibu MaarifaBooks — maarifa yanakufikisha mbali.</span><span className="top-right"><Globe2 size={13}/> Kiswahili <span className="top-sep">|</span> Huduma kwa wateja</span></div>
@@ -45,6 +93,6 @@ export default function Home() {
     </section>
     <section className="seller-banner" id="wauzaji"><div><div className="eyebrow">JIUNGE NA SOKO LETU</div><h2>Una kitabu cha kushirikisha dunia?</h2><p>Fikia wasomaji wengi zaidi kwa kuweka kitabu chako MaarifaBooks.</p></div><a href="#wauzaji" className="primary-btn">Anza kuuza <ArrowRight size={17}/></a></section>
     <footer id="kuhusu"><div className="footer-main"><a className="logo footer-logo" href="#"><span className="logo-mark"><BookOpen size={22}/></span><span>Maarifa<strong>Books</strong><small>Soma · Jifunze · Endelea</small></span></a><p>Jukwaa la vitabu vya kidijitali linalokuunganisha na maarifa mapya kila siku.</p></div><div className="footer-bottom"><span>© {new Date().getFullYear()} MaarifaBooks. Haki zote zimehifadhiwa.</span><span>MaarifaBooks by <a href="https://lumbwadigital.vercel.app" target="_blank" rel="noreferrer">lumbwadigital</a></span></div></footer>
-    {login&&<div className="modal-backdrop" onClick={()=>setLogin(false)}><div className="modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setLogin(false)}><X/></button><div className="modal-icon"><UserRound/></div><h2>Karibu MaarifaBooks</h2><p>Chagua huduma unayotaka kuendelea nayo.</p><button className="modal-choice" onClick={()=>setLogin(false)}>Jihudumie <ArrowRight size={16}/></button><button className="modal-choice" onClick={()=>setLogin(false)}>Ingia kama muuzaji <ArrowRight size={16}/></button><small>Wasimamizi wanaingia kupitia ukurasa maalum wa usimamizi.</small></div></div>}
+    {login&&<div className="modal-backdrop" onClick={()=>setLogin(false)}><div className="modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setLogin(false)}><X/></button><div className="modal-icon"><UserRound/></div><h2>{authMode==="choice"?"Karibu MaarifaBooks":authMode==="customer"?"Jihudumie":authMode==="customer-verify"?"Thibitisha namba yako":authMode==="seller-register"?"Usajili wa muuzaji":"Ingia kama muuzaji"}</h2><p>{authMode==="choice"?"Chagua huduma unayotaka kuendelea nayo.":authMode==="customer"?"Ingiza namba yako ya simu upokee OTP.":authMode==="customer-verify"?"Ingiza msimbo wa tarakimu sita uliotumwa kwa SMS.":authMode==="seller-register"?"Fungua akaunti ya muuzaji. Akaunti itakaguliwa kabla ya kuanza kuuza.":"Tumia barua pepe na nenosiri la akaunti yako."}</p>{authMode==="choice"?<><button className="modal-choice" onClick={()=>{setAuthMode("customer");setAuthMessage("");}}>Jihudumie kwa simu <ArrowRight size={16}/></button><button className="modal-choice" onClick={()=>{setAuthMode("seller-login");setAuthMessage("");}}>Ingia kama muuzaji <ArrowRight size={16}/></button><button className="modal-choice secondary-choice" onClick={()=>{setAuthMode("seller-register");setAuthMessage("");}}>Jisajili kama muuzaji <ArrowRight size={16}/></button><small>Wasimamizi wanaingia kupitia ukurasa maalum wa usimamizi.</small></>:<form className="auth-form" onSubmit={submitAuth}>{(authMode==="customer-verify"||authMode==="seller-register")&&<label>Jina kamili<input value={authName} onChange={e=>setAuthName(e.target.value)} required minLength={2} autoComplete="name"/></label>}{(authMode==="customer"||authMode==="customer-verify"||authMode==="seller-register")&&<label>Namba ya simu<input value={authPhone} onChange={e=>setAuthPhone(e.target.value)} required inputMode="tel" placeholder="+255..." autoComplete="tel"/></label>}{(authMode==="seller-login"||authMode==="seller-register")&&<label>Barua pepe<input type="email" value={authEmail} onChange={e=>setAuthEmail(e.target.value)} required autoComplete="email"/></label>}{(authMode==="seller-login"||authMode==="seller-register")&&<label>Nenosiri<input type="password" value={authPassword} onChange={e=>setAuthPassword(e.target.value)} required minLength={authMode==="seller-register"?12:1} autoComplete={authMode==="seller-login"?"current-password":"new-password"}/></label>}{authMode==="customer-verify"&&<label>Msimbo wa OTP<input value={authCode} onChange={e=>setAuthCode(e.target.value)} required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} placeholder="000000"/></label>}{authMessage&&<p className="auth-message" role="status">{authMessage}</p>}<button className="modal-choice auth-submit" type="submit" disabled={authBusy}>{authBusy?"Tafadhali subiri...":authMode==="customer"?"Tuma OTP":authMode==="customer-verify"?"Thibitisha na uingie":authMode==="seller-register"?"Tuma ombi la usajili":"Ingia"} <ArrowRight size={16}/></button><button className="auth-back" type="button" onClick={()=>{setAuthMode("choice");setAuthMessage("");}}>Rudi nyuma</button></form>}</div></div>}
   </main>;
 }
