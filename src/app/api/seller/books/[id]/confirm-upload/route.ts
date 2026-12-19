@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { HeadObjectCommand } from "@aws-sdk/client-s3";
+import { GetObjectCommand, HeadObjectCommand } from "@aws-sdk/client-s3";
 import { z } from "zod";
 import { getPool } from "@/lib/db";
 import { readSession } from "@/lib/session";
@@ -14,6 +14,19 @@ const schema = z.object({
   size: z.number().int().positive(),
   contentType: z.string().min(1).max(100)
 });
+
+function matchesFileSignature(kind: "full" | "sample" | "cover", contentType: string, bytes: Uint8Array) {
+  const b = Buffer.from(bytes);
+  if (kind !== "cover") {
+    if (contentType === "application/pdf") return b.subarray(0, 5).toString("ascii") === "%PDF-";
+    if (contentType === "application/epub+zip") return b[0] === 0x50 && b[1] === 0x4b;
+    return false;
+  }
+  if (contentType === "image/jpeg") return b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+  if (contentType === "image/png") return b.subarray(0, 8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]));
+  if (contentType === "image/webp") return b.subarray(0, 4).toString("ascii") === "RIFF" && b.subarray(8, 12).toString("ascii") === "WEBP";
+  return false;
+}
 
 export async function POST(request: NextRequest, context: { params: { id: string } }) {
   const session = await readSession();
@@ -32,6 +45,9 @@ export async function POST(request: NextRequest, context: { params: { id: string
       return NextResponse.json({ error: "Ukubwa wa faili hauendani na taarifa zilizotumwa." }, { status: 400 });
     }
     if (object.ContentType !== data.contentType) return NextResponse.json({ error: "Aina ya faili haijathibitishwa." }, { status: 400 });
+    const firstBytes = await getStorageClient().send(new GetObjectCommand({ Bucket: bucket, Key: data.key, Range: "bytes=0-15" }));
+    const signature = firstBytes.Body ? await firstBytes.Body.transformToByteArray() : new Uint8Array();
+    if (!matchesFileSignature(data.kind, data.contentType, signature)) return NextResponse.json({ error: "Maudhui ya faili hayaendani na aina yake." }, { status: 400 });
 
     const client = await getPool().connect();
     try {
