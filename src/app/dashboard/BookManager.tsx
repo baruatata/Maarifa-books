@@ -12,6 +12,9 @@ type SellerBook = {
   price_tzs: number;
   status: string;
   created_at: string;
+  has_full_file: boolean;
+  has_sample_file: boolean;
+  has_cover: boolean;
 };
 
 export default function BookManager({ books, approved }: { books: SellerBook[]; approved: boolean }) {
@@ -52,12 +55,29 @@ export default function BookManager({ books, approved }: { books: SellerBook[]; 
       }
       formElement.reset();
       setAccessType("paid");
-      setMessage("Taarifa za kitabu zimehifadhiwa kama rasimu. Faili la PDF/EPUB litaongezwa kwenye hatua ya hifadhi salama.");
+      setMessage("Taarifa za kitabu zimehifadhiwa kama rasimu. Sasa pakia faili kamili na utume kwa ukaguzi.");
       router.refresh();
     } catch {
       setError("Imeshindikana kuwasiliana na seva. Jaribu tena.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function submitForReview(bookId: string) {
+    setUploading(bookId + "review");
+    setError("");
+    setUploadMessage("");
+    try {
+      const response = await fetch(`/api/seller/books/${bookId}/submit`, { method: "POST" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Kitabu hakijatumwa kwa ukaguzi.");
+      setUploadMessage(data.message);
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Imeshindikana kutuma kitabu.");
+    } finally {
+      setUploading("");
     }
   }
 
@@ -123,7 +143,9 @@ export default function BookManager({ books, approved }: { books: SellerBook[]; 
             <label>Kitabu kamili (PDF/EPUB)<input type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" disabled={!!uploading} onChange={event => uploadFile(book.id, "full", event.target.files?.[0])} /></label>
             <label>Sample (PDF/EPUB)<input type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" disabled={!!uploading} onChange={event => uploadFile(book.id, "sample", event.target.files?.[0])} /></label>
             <label>Jalada (JPG/PNG/WebP)<input type="file" accept="image/jpeg,image/png,image/webp" disabled={!!uploading} onChange={event => uploadFile(book.id, "cover", event.target.files?.[0])} /></label>
-            {uploading.startsWith(book.id) && <small>Inapakia faili...</small>}
+            <small>{book.has_full_file ? "Faili kamili limepakiwa" : "Faili kamili halijapakiwa"} · {book.has_sample_file ? "Sample ipo" : "Hakuna sample"} · {book.has_cover ? "Jalada lipo" : "Hakuna jalada"}</small>
+            {uploading.startsWith(book.id) && <small>Inapakia...</small>}
+            {(book.status === "draft" || book.status === "rejected") && <button type="button" disabled={!!uploading || !book.has_full_file} onClick={() => submitForReview(book.id)}>Tuma kwa ukaguzi</button>}
           </div>}
         </article>)}
       </div>}
