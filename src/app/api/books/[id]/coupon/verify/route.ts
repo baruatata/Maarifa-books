@@ -15,7 +15,8 @@ function digest(phone: string, code: string) {
   return createHmac("sha256", secret).update(phone + ":" + code).digest();
 }
 
-export async function POST(request: NextRequest, context: { params: { id: string } }) {
+export async function POST(request: NextRequest, context: { params: Promise<{ id: string }> }) {
+  const { id } = await context.params;
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: "Weka namba ya simu na coupon sahihi ya tarakimu sita." }, { status: 400 });
@@ -36,7 +37,7 @@ export async function POST(request: NextRequest, context: { params: { id: string
        from book_coupons
        where book_id=$1 and customer_phone=$2 and status='active'
        for update`,
-      [context.params.id, parsed.data.customerPhone]
+      [id, parsed.data.customerPhone]
     );
 
     const coupon = result.rows.find((row: { code_hash: string }) => {
@@ -54,7 +55,7 @@ export async function POST(request: NextRequest, context: { params: { id: string
       return NextResponse.json({ error: "Muda wa coupon hii umeisha." }, { status: 410 });
     }
 
-    const grant = await createReaderGrant(context.params.id, parsed.data.customerPhone);
+    const grant = await createReaderGrant(id, parsed.data.customerPhone);
     await client.query(
       "update book_coupons set status='redeemed',redeemed_at=now() where id=$1 and status='active'",
       [coupon.id]
@@ -64,11 +65,11 @@ export async function POST(request: NextRequest, context: { params: { id: string
       ok: true,
       message: "Coupon imethibitishwa. Unaweza kuanza kusoma kitabu."
     });
-    response.cookies.set("maarifa_reader_" + context.params.id, grant, {
+    response.cookies.set("maarifa_reader_" + id, grant, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      path: "/api/books/" + context.params.id + "/file",
+      path: "/api/books/" + id + "/file",
       maxAge: 60 * 30
     });
     return response;
