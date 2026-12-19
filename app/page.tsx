@@ -11,12 +11,6 @@ export default function Home() {
           <span className="fresh-eyebrow">MAKTABA YA KIDIJITALI</span>
           <h1>Maarifa yanayokufikisha <em>mbali.</em></h1>
           <p className="fresh-lead">Gundua vitabu, panua fikra na jenga maisha unayotamani — ukurasa mmoja baada ya mwingine.</p>
-          <form className="fresh-search" action="/vitabu" method="get">
-            <label className="fresh-sr-only" htmlFor="fresh-query">Tafuta kitabu au mwandishi</label>
-            <span aria-hidden="true">⌕</span>
-            <input id="fresh-query" name="q" type="search" placeholder="Tafuta kitabu au mwandishi..." />
-            <button type="submit">Tafuta</button>
-          </form>
           <div className="fresh-hero-links">
             <Link href="/vitabu">Chunguza maktaba <span>↗</span></Link>
             <Link href="/wauzaji">Anza kuuza vitabu <span>↗</span></Link>
