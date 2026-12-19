@@ -23,6 +23,7 @@ npm run dev
 - Protected administrator seller review panel at `/admin`.
 - Protected seller dashboard at `/dashboard` with book metadata creation and seller-owned book listing.
 - Admin seller approval/rejection/suspension APIs and audit events.
+- Seller book submission for review and administrator book approval/rejection panel with notifications and audit events.
 - Public book catalog API and seller book metadata API.
 - Customer coupon request API, seller coupon issuance API, and secure one-time coupon verification.
 
