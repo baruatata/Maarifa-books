@@ -52,7 +52,7 @@ create table if not exists books (
   price_tzs integer not null default 0 check (price_tzs >= 0),
   cover_image_url text,
   sample_file_url text,
-  full_file_url text,
+  full_file_url text,\n  full_file_key text,\n  sample_file_key text,\n  cover_image_key text,
   file_format text check (file_format in ('pdf','epub')),
   file_size_bytes bigint check (file_size_bytes is null or file_size_bytes <= 36700160),
   status book_status not null default 'draft',
