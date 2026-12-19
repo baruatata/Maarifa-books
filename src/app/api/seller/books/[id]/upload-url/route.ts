@@ -38,7 +38,10 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
   try {
     const pool = getPool();
     const book = await pool.query(
-      "select id from books where id=$1 and seller_id=$2",
+      `select b.id from books b
+       join accounts a on a.id=b.seller_id
+       where b.id=$1 and b.seller_id=$2
+         and a.role='seller' and a.seller_status='approved'`,
       [id, session.id]
     );
     if (!book.rowCount) return NextResponse.json({ error: "Kitabu hakijapatikana kwenye akaunti yako." }, { status: 404 });
