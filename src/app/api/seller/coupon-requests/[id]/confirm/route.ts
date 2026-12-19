@@ -18,7 +18,10 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
     await client.query("begin");
     const result=await client.query(
       `select r.id,r.book_id,r.customer_phone,r.status from coupon_requests r
-       join books b on b.id=r.book_id where r.id=$1 and b.seller_id=$2 for update`,
+       join books b on b.id=r.book_id
+       join accounts a on a.id=b.seller_id
+       where r.id=$1 and b.seller_id=$2 and a.role='seller' and a.seller_status='approved'
+       for update of r`,
       [id,session.id]
     );
     const request=result.rows[0];
