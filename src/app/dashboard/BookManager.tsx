@@ -20,6 +20,8 @@ export default function BookManager({ books, approved }: { books: SellerBook[]; 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [accessType, setAccessType] = useState<"free" | "paid">("paid");
+  const [uploading, setUploading] = useState("");
+  const [uploadMessage, setUploadMessage] = useState("");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -59,6 +61,30 @@ export default function BookManager({ books, approved }: { books: SellerBook[]; 
     }
   }
 
+  async function uploadFile(bookId: string, kind: "full" | "sample" | "cover", file?: File) {
+    if (!file) return;
+    setUploading(bookId + kind);
+    setUploadMessage("");
+    setError("");
+    try {
+      const details = { kind, fileName: file.name, contentType: file.type, size: file.size };
+      const signed = await fetch(`/api/seller/books/${bookId}/upload-url`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(details) });
+      const signedData = await signed.json();
+      if (!signed.ok) throw new Error(signedData.error || "Imeshindikana kuandaa upakiaji.");
+      const put = await fetch(signedData.uploadUrl, { method: "PUT", headers: { "content-type": file.type }, body: file });
+      if (!put.ok) throw new Error("Faili halijapakiwa. Hakikisha mipangilio ya CORS ya R2 imewekwa.");
+      const confirmed = await fetch(`/api/seller/books/${bookId}/confirm-upload`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...details, key: signedData.key }) });
+      const confirmedData = await confirmed.json();
+      if (!confirmed.ok) throw new Error(confirmedData.error || "Faili halijathibitishwa.");
+      setUploadMessage("Faili limehifadhiwa kwa usalama.");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Upakiaji umeshindikana.");
+    } finally {
+      setUploading("");
+    }
+  }
+
   const statusLabel: Record<string, string> = {
     draft: "Rasimu",
     pending_review: "Inasubiri ukaguzi",
@@ -70,7 +96,7 @@ export default function BookManager({ books, approved }: { books: SellerBook[]; 
   return <div className="seller-book-manager">
     {approved && <section className="seller-book-form-card">
       <h2>Ongeza kitabu</h2>
-      <p>Weka taarifa za msingi za kitabu. Kwa sasa kinahifadhiwa kama rasimu hadi kipengele cha kupakia faili salama kikamilike.</p>
+      <p>Weka taarifa za kitabu kwanza. Baada ya kuhifadhi, utaweza kupakia PDF/EPUB na jalada kwenye hifadhi binafsi.</p>
       <form onSubmit={submit} className="seller-book-form">
         <label>Jina la kitabu<input name="title" required minLength={2} maxLength={180} placeholder="Mfano: Safari ya Maarifa" /></label>
         <label>Jina la mwandishi<input name="authorName" required minLength={2} maxLength={120} placeholder="Jina la mwandishi" /></label>
@@ -91,8 +117,16 @@ export default function BookManager({ books, approved }: { books: SellerBook[]; 
           <div className="seller-book-initial">{book.title.slice(0, 1).toUpperCase()}</div>
           <div className="seller-book-info"><strong>{book.title}</strong><span>{book.author_name} · {book.category}</span><small>{book.access_type === "free" ? "Bure" : `TSh ${Number(book.price_tzs).toLocaleString("en-US")}`}</small></div>
           <span className={`seller-book-status status-${book.status}`}>{statusLabel[book.status] || book.status}</span>
+          {approved && <div className="seller-book-upload-controls">
+            <label>Kitabu kamili (PDF/EPUB)<input type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" disabled={!!uploading} onChange={event => uploadFile(book.id, "full", event.target.files?.[0])} /></label>
+            <label>Sample (PDF/EPUB)<input type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" disabled={!!uploading} onChange={event => uploadFile(book.id, "sample", event.target.files?.[0])} /></label>
+            <label>Jalada (JPG/PNG/WebP)<input type="file" accept="image/jpeg,image/png,image/webp" disabled={!!uploading} onChange={event => uploadFile(book.id, "cover", event.target.files?.[0])} /></label>
+            {uploading.startsWith(book.id) && <small>Inapakia faili...</small>}
+          </div>}
         </article>)}
       </div>}
+      {uploadMessage && <p className="seller-book-success" role="status">{uploadMessage}</p>}
+      {error && <p className="seller-book-error" role="alert">{error}</p>}
     </section>
   </div>;
 }
