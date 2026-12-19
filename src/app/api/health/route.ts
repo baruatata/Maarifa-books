@@ -9,7 +9,7 @@ export async function GET() {
 
   if (process.env.DATABASE_URL) {
     try {
-      await getPool().query({ text: "select 1", query_timeout: 3000 });
+      await getPool().query("select 1");
       database = "connected";
     } catch {
       database = "unavailable";
