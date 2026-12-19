@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { readSession } from "@/lib/session";
 import { getPool } from "@/lib/db";
 import BookManager from "./BookManager";
+import SellerCouponRequests from "./SellerCouponRequests";
 
 export default async function SellerDashboard() {
   const session = await readSession();
@@ -32,6 +33,7 @@ export default async function SellerDashboard() {
       {seller&&<div className="seller-status-card"><span>Hali ya akaunti</span><strong>{seller.seller_status==="approved"?"Imeidhinishwa":seller.seller_status==="pending"?"Inasubiri idhini":seller.seller_status==="rejected"?"Ombi limekataliwa":"Imesimamishwa"}</strong><p>{seller.seller_status==="pending"?"Timu ya MaarifaBooks inakagua ombi lako. Utapokea taarifa baada ya uamuzi.":seller.seller_status==="approved"?"Akaunti yako iko tayari kusimamia vitabu.":"Wasiliana na huduma kwa wateja kwa maelezo zaidi."}</p></div>}
       <div className="seller-stat-grid"><article><span>Vitabu vyako</span><strong>{books.length}</strong></article><article><span>Muundo wa malipo</span><strong>Moja kwa moja</strong></article></div>
       <BookManager books={books} approved={seller?.seller_status === "approved"} />
+      {seller?.seller_status === "approved" && <SellerCouponRequests />}
     </section>
   </main>;
 }
