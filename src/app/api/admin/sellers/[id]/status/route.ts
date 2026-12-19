@@ -5,7 +5,8 @@ import { readSession } from "@/lib/session";
 
 const schema = z.object({ status: z.enum(["approved", "rejected", "suspended"]) });
 
-export async function PATCH(request: NextRequest, context: { params: { id: string } }) {
+export async function PATCH(request: NextRequest, context: { params: Promise<{ id: string }> }) {
+  const { id } = await context.params;
   const session = await readSession();
   if (!session || session.role !== "admin") return NextResponse.json({ error: "Huruhusiwi." }, { status: 403 });
   const parsed = schema.safeParse(await request.json());
@@ -16,7 +17,7 @@ export async function PATCH(request: NextRequest, context: { params: { id: strin
     await client.query("begin");
     const updated = await client.query(
       "update accounts set seller_status=$1, updated_at=now() where id=$2 and role='seller' returning id,full_name,email,phone,seller_status",
-      [parsed.data.status, context.params.id]
+      [parsed.data.status, id]
     );
     if (!updated.rowCount) {
       await client.query("rollback");
