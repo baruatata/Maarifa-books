@@ -34,11 +34,15 @@ export function CustomerPhoneAuth({ next, hideModeSelect = false, initialMode = 
   async function sendOtp() {
     const phone = toE164(phoneInput, en);
     if (mode === "signup" && name.trim().length < 2) throw new Error(en ? "Enter your full name." : "Weka jina lako kamili.");
-    const { error: otpError } = await betterAuthClient.phoneNumber.sendOtp({ phoneNumber: phone });
-    if (otpError) throw new Error(otpError.message || (en ? "Unable to send OTP." : "Imeshindikana kutuma OTP."));
+    // Reveal the OTP field immediately so it is available even if the SMS
+    // provider accepts delivery but the browser receives a delayed response.
     setStep("verify");
+    setCode("");
     setResendCountdown(60);
-    setMessage(en ? "Your OTP request has been sent. Enter the code when you receive it; if delayed, you can request another after 60 seconds." : "Ombi la OTP limetumwa. Ingiza msimbo mara tu unapoupokea; ukichelewa unaweza kuomba mwingine baada ya sekunde 60.");
+    setMessage(en ? "Requesting your OTP. Enter the 6-digit code when it arrives." : "Tunaomba OTP. Ingiza msimbo wa tarakimu 6 ukifika.");
+    const { error: otpError } = await betterAuthClient.phoneNumber.sendOtp({ phoneNumber: phone });
+    if (otpError) throw new Error(otpError.message || (en ? "The OTP field is ready. If the SMS arrived, enter the code; otherwise try sending again." : "Kisanduku cha OTP kiko tayari. Ikiwa SMS imefika, ingiza msimbo; kama haijafika, jaribu kutuma tena."));
+    setMessage(en ? "OTP sent. Enter the 6-digit code below." : "OTP imetumwa. Ingiza msimbo wa tarakimu 6 hapa chini.");
   }
 
   async function requestOtp(e: FormEvent) {
