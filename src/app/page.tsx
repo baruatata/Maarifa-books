@@ -13,8 +13,8 @@ const books = [
 ];
 const categories = ["Zote","Maendeleo binafsi","Biashara","Elimu","Uongozi","Fedha","Riwaya"];
 
-function BookCover({book}:{book:{cover:string;mark:string;author:string}}) {
-  return <div className="book-scene"><div className="book" style={{background:book.cover}}><div className="book-shine"/><div className="book-brand">MAARIFA<span>BOOKS</span></div><div className="book-title">{book.mark}</div><div className="book-rule"/><div className="book-author">{book.author}</div><div className="book-bottom">SOMA · JIFUNZE · ENDELEA</div></div></div>;
+function BookCover({book}:{book:{cover:string;mark:string;author:string;coverUrl?:string|null}}) {
+  return <div className="book-scene"><div className="book" style={{background:book.cover}}>{book.coverUrl ? <img className="book-cover-image" src={book.coverUrl} alt={book.mark}/> : <><div className="book-shine"/><div className="book-brand">MAARIFA<span>BOOKS</span></div><div className="book-title">{book.mark}</div><div className="book-rule"/><div className="book-author">{book.author}</div><div className="book-bottom">SOMA · JIFUNZE · ENDELEA</div></>}</div></div>;
 }
 
 export default function Home() {
@@ -90,6 +90,7 @@ export default function Home() {
     cover: ["linear-gradient(145deg,#172b4d,#41658b)","linear-gradient(145deg,#7a3428,#d58b56)","linear-gradient(145deg,#244b43,#83a58b)","linear-gradient(145deg,#40305e,#9274b2)"][index % 4],
     mark: book.title.toUpperCase(),
     tag: "",
+    coverUrl: book.cover_image_url,
     url: `/vitabu/${book.id}`
   })) : books.map(book => ({ ...book, url: "" })), [liveBooks]);
   const filtered = useMemo(()=>displayBooks.filter(b=>(category==="Zote"||b.category===category)&&((b.title+" "+b.author+" "+b.category).toLowerCase().includes(query.toLowerCase()))),[query,category,displayBooks]);
