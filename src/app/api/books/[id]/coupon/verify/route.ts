@@ -60,7 +60,7 @@ export async function POST(request: NextRequest, context: { params: { id: string
     await client.query("commit");
     return NextResponse.json({
       ok: true,
-      message: "Coupon imethibitishwa. Unaweza kuendelea kusoma kitabu."
+      message: "Coupon imethibitishwa na imetumika."
     });
   } catch {
     await client.query("rollback");
