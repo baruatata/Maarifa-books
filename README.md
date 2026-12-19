@@ -29,7 +29,7 @@ npm run dev
 ## Not yet production-ready
 - eHub SMS sending remains intentionally disabled until the owner confirms the official API URL, request format and credentials.
 - No new PostgreSQL database has been provisioned or connected; schema must be applied to a new database.
-- Private PDF/EPUB storage, sample chapter extraction, secure reader access and coupon-to-reader session handoff are not complete.
+- Private PDF/EPUB storage, seller uploads, one-time coupon redemption, short-lived reader grants, protected file delivery and a full-width PDF/EPUB reader are implemented in code; live use still requires a configured PostgreSQL database and private R2 bucket.
 - Seller password reset, email verification, customer notifications and admin book moderation UI remain to be completed.
 - Sample book cards on the homepage are demonstration content, not live database listings.
 
@@ -39,8 +39,8 @@ npm run dev
 - The API checks seller ownership, file type and size (35 MiB for PDF/EPUB; 5 MiB for cover images), then verifies the stored object before recording its private key.
 - Required environment variables: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, and `R2_BUCKET_NAME`.
 - Apply `database/migrations/002_private_book_storage.sql` to an existing fresh database, or use the updated `database/schema.sql` when creating it.
-- Configure the R2 bucket as private. Set bucket CORS to allow `PUT` from the app origin and allow the `Content-Type` request header; expose no public bucket URL.
-- Uploads are not usable until R2 credentials and the database are configured. The protected reader and short-lived download authorization are still pending.
+- Configure the R2 bucket as private. Set bucket CORS to allow `PUT`, `GET` and `HEAD` from the app origin and allow the `Content-Type` request header; expose no public bucket URL.
+- Uploads and reading are not usable until R2 credentials, bucket CORS and the database are configured. Apply the schema before enabling the app.
 
 ## Security and deployment rules
 - Do not connect the legacy Supabase project or deleted Neon project.
