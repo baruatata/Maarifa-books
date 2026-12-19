@@ -50,3 +50,15 @@ npm run dev
 - Admin access is a separate route and is not advertised in the public login popup.
 - Never expose full book file URLs publicly.
 - Do not deploy to Preview or Production without the owner's explicit approval.
+
+## Fresh database and first administrator
+
+1. Create a brand-new PostgreSQL database. Do not reuse the deleted Neon project or the legacy Supabase project.
+2. Apply `database/schema.sql` to that empty database.
+3. Set `DATABASE_URL` in your private local environment. For hosted PostgreSQL, keep TLS enabled.
+4. Create long random values for `SESSION_SECRET` and `OTP_SECRET` (at least 32 characters each).
+5. Set `ADMIN_EMAIL`, `ADMIN_PASSWORD` (at least 16 characters), and optionally `ADMIN_FULL_NAME` in a secure environment.
+6. Run `npm run db:seed-admin` exactly once. The command refuses to run if an admin account already exists; it never resets an existing administrator.
+7. Remove `ADMIN_PASSWORD` from the environment after the one-time setup. Never commit secrets to Git.
+
+The health endpoint `/api/health` performs a live database connectivity check and reports whether SMS and private storage credentials are present. Credential presence does not prove that the external provider is operational.
