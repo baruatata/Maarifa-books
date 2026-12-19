@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, Menu, ShoppingBag, UserRound, ChevronDown, ArrowRight, BookOpen, Star, Heart, X, Globe2, Headphones, ShieldCheck, Truck, BookMarked } from "lucide-react";
 
 const books = [
@@ -13,7 +13,7 @@ const books = [
 ];
 const categories = ["Zote","Maendeleo binafsi","Biashara","Elimu","Uongozi","Fedha","Riwaya"];
 
-function BookCover({book}:{book:typeof books[number]}) {
+function BookCover({book}:{book:{cover:string;mark:string;author:string}}) {
   return <div className="book-scene"><div className="book" style={{background:book.cover}}><div className="book-shine"/><div className="book-brand">MAARIFA<span>BOOKS</span></div><div className="book-title">{book.mark}</div><div className="book-rule"/><div className="book-author">{book.author}</div><div className="book-bottom">SOMA · JIFUNZE · ENDELEA</div></div></div>;
 }
 
@@ -30,7 +30,15 @@ export default function Home() {
   const [authCode,setAuthCode] = useState("");
   const [authMessage,setAuthMessage] = useState("");
   const [authBusy,setAuthBusy] = useState(false);
-  const [saved,setSaved] = useState<number[]>([]);
+  const [saved,setSaved] = useState<Array<string|number>>([]);
+  const [liveBooks,setLiveBooks] = useState<Array<{id:string;title:string;author_name:string;category:string;access_type:"free"|"paid";price_tzs:number;description:string}>>([]);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/books").then(response => response.ok ? response.json() : Promise.reject()).then(data => {
+      if (active && Array.isArray(data.books)) setLiveBooks(data.books);
+    }).catch(() => {}).finally(() => {});
+    return () => { active = false; };
+  }, []);
 
   async function submitAuth(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -71,7 +79,20 @@ export default function Home() {
       setAuthBusy(false);
     }
   }
-  const filtered = useMemo(()=>books.filter(b=>(category==="Zote"||b.category===category)&&((b.title+" "+b.author+" "+b.category).toLowerCase().includes(query.toLowerCase()))),[query,category]);
+  const displayBooks = useMemo(() => liveBooks.length ? liveBooks.map((book,index) => ({
+    id: book.id,
+    title: book.title,
+    author: book.author_name,
+    category: book.category,
+    price: book.access_type === "free" ? "Bure" : `TSh ${Number(book.price_tzs).toLocaleString("en-US")}`,
+    old: "",
+    rating: "—",
+    cover: ["linear-gradient(145deg,#172b4d,#41658b)","linear-gradient(145deg,#7a3428,#d58b56)","linear-gradient(145deg,#244b43,#83a58b)","linear-gradient(145deg,#40305e,#9274b2)"][index % 4],
+    mark: book.title.toUpperCase(),
+    tag: "",
+    url: `/vitabu/${book.id}`
+  })) : books.map(book => ({ ...book, url: "" })), [liveBooks]);
+  const filtered = useMemo(()=>displayBooks.filter(b=>(category==="Zote"||b.category===category)&&((b.title+" "+b.author+" "+b.category).toLowerCase().includes(query.toLowerCase()))),[query,category,displayBooks]);
   return <main>
     <div className="topline"><span>Karibu MaarifaBooks — maarifa yanakufikisha mbali.</span><span className="top-right"><Globe2 size={13}/> Kiswahili <span className="top-sep">|</span> Huduma kwa wateja</span></div>
     <header className="header">
@@ -88,7 +109,7 @@ export default function Home() {
     <section className="catalog" id="vitabu"><div className="section-heading"><div><div className="eyebrow">MAKTABA YETU</div><h2>Vitabu vinavyokupa <em>mwanga</em></h2><p>Chagua kitabu kinacholingana na safari yako.</p></div><a href="#vitabu" className="view-all">Vitabu vyote <ArrowRight size={16}/></a></div>
       <div className="search-row"><div className="searchbox"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Tafuta kitabu, mwandishi au mada..."/>{query&&<button onClick={()=>setQuery("")}>Futa</button>}</div><button className="filter-btn">Makundi <ChevronDown size={16}/></button></div>
       <div className="chips" id="makundi">{categories.map(c=><button key={c} onClick={()=>setCategory(c)} className={category===c?"chip selected":"chip"}>{c}</button>)}</div>
-      <div className="book-grid">{filtered.map(book=><article className="book-card" key={book.id}><div className="cover-wrap"><BookCover book={book}/>{book.tag&&<span className="book-tag">{book.tag}</span>}<button className={saved.includes(book.id)?"save-btn saved":"save-btn"} aria-label="Hifadhi kitabu" onClick={()=>setSaved(s=>s.includes(book.id)?s.filter(x=>x!==book.id):[...s,book.id])}><Heart size={17} fill={saved.includes(book.id)?"currentColor":"none"}/></button></div><div className="book-info"><small>{book.category}</small><h3>{book.title}</h3><p>{book.author}</p><div className="rating"><Star size={13} fill="currentColor"/> {book.rating} <span>({book.id*17+24} maoni)</span></div><div className="price-row"><b>{book.price}</b>{book.old&&<del>{book.old}</del>}</div><button className="details-btn" onClick={()=>setLogin(true)}>Tazama kitabu <ArrowRight size={15}/></button></div></article>)}</div>
+      <div className="book-grid">{filtered.map(book=><article className="book-card" key={book.id}><div className="cover-wrap"><BookCover book={book}/>{book.tag&&<span className="book-tag">{book.tag}</span>}<button className={saved.includes(book.id)?"save-btn saved":"save-btn"} aria-label="Hifadhi kitabu" onClick={()=>setSaved(s=>s.includes(book.id)?s.filter(x=>x!==book.id):[...s,book.id])}><Heart size={17} fill={saved.includes(book.id)?"currentColor":"none"}/></button></div><div className="book-info"><small>{book.category}</small><h3>{book.title}</h3><p>{book.author}</p><div className="rating"><Star size={13} fill="currentColor"/> {book.rating} <span>({book.id*17+24} maoni)</span></div><div className="price-row"><b>{book.price}</b>{book.old&&<del>{book.old}</del>}</div><button className="details-btn" onClick={()=>book.url ? window.location.assign(book.url) : setLogin(true)}>Tazama kitabu <ArrowRight size={15}/></button></div></article>)}</div>
       {filtered.length===0&&<div className="empty">Hakuna kitabu kilichopatikana. Jaribu neno jingine.</div>}
     </section>
     <section className="seller-banner" id="wauzaji"><div><div className="eyebrow">JIUNGE NA SOKO LETU</div><h2>Una kitabu cha kushirikisha dunia?</h2><p>Fikia wasomaji wengi zaidi kwa kuweka kitabu chako MaarifaBooks.</p></div><a href="#wauzaji" className="primary-btn">Anza kuuza <ArrowRight size={17}/></a></section>
