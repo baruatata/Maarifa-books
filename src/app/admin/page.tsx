@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { readSession } from "@/lib/session";
 import { getPool } from "@/lib/db";
 import SellerActions from "./SellerActions";
+import AdminBookReview from "./AdminBookReview";
 
 export default async function AdminPage() {
   const session = await readSession();
