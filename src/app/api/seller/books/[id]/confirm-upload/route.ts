@@ -28,13 +28,14 @@ function matchesFileSignature(kind: "full" | "sample" | "cover", contentType: st
   return false;
 }
 
-export async function POST(request: NextRequest, context: { params: { id: string } }) {
+export async function POST(request: NextRequest, context: { params: Promise<{ id: string }> }) {
+  const { id } = await context.params;
   const session = await readSession();
   if (!session || session.role !== "seller") return NextResponse.json({ error: "Ingia kama muuzaji." }, { status: 401 });
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Taarifa za faili si sahihi." }, { status: 400 });
   const data = parsed.data;
-  const expectedPrefix = `private/sellers/${session.id}/books/${context.params.id}/${data.kind}-`;
+  const expectedPrefix = `private/sellers/${session.id}/books/${id}/${data.kind}-`;
   if (!data.key.startsWith(expectedPrefix)) return NextResponse.json({ error: "Faili hili haliruhusiwi." }, { status: 403 });
 
   try {
@@ -52,7 +53,7 @@ export async function POST(request: NextRequest, context: { params: { id: string
     const client = await getPool().connect();
     try {
       await client.query("begin");
-      const owned = await client.query("select id from books where id=$1 and seller_id=$2 for update", [context.params.id, session.id]);
+      const owned = await client.query("select id from books where id=$1 and seller_id=$2 for update", [id, session.id]);
       if (!owned.rowCount) {
         await client.query("rollback");
         return NextResponse.json({ error: "Kitabu hakijapatikana." }, { status: 404 });
@@ -64,13 +65,13 @@ export async function POST(request: NextRequest, context: { params: { id: string
       };
       await client.query(
         `update books set ${columns[data.kind]}=$1, updated_at=now() where id=$2`,
-        [data.key, context.params.id]
+        [data.key, id]
       );
       if (data.kind === "full") {
         const format = data.contentType === "application/pdf" ? "pdf" : "epub";
         await client.query(
           "update books set file_format=$1,file_size_bytes=$2 where id=$3",
-          [format, actualSize, context.params.id]
+          [format, actualSize, id]
         );
       }
       await client.query("commit");
