@@ -42,7 +42,8 @@ async function makePdfSample(file: File): Promise<File> {
   const copied = await sample.copyPages(source, pageIndices);
   copied.forEach(page => sample.addPage(page));
   const output = await sample.save();
-  return new File([new Blob([output], { type: "application/pdf" })], file.name.replace(/\\.pdf$/i, "") + "-sample.pdf", { type: "application/pdf" });
+  const arrayBuffer = output.buffer.slice(output.byteOffset, output.byteOffset + output.byteLength) as ArrayBuffer;
+  return new File([arrayBuffer], file.name.replace(/\\.pdf$/i, "") + "-sample.pdf", { type: "application/pdf" });
 }
 
 async function makeEpubSample(file: File): Promise<File> {
