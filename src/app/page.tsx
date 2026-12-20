@@ -30,6 +30,7 @@ export default function Home() {
   const [authCode,setAuthCode] = useState("");
   const [authMessage,setAuthMessage] = useState("");
   const [authBusy,setAuthBusy] = useState(false);
+  const [authenticatedRole,setAuthenticatedRole] = useState<"customer"|"seller"|"admin"|null>(null);
   const [saved,setSaved] = useState<Array<string|number>>([]);
   const [liveBooks,setLiveBooks] = useState<Array<{id:string;title:string;author_name:string;category:string;access_type:"free"|"paid";price_tzs:number;description:string;cover_image_url:string|null}>>([]);
   useEffect(() => {
@@ -39,6 +40,21 @@ export default function Home() {
     }).catch(() => {}).finally(() => {});
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/session", { cache: "no-store" }).then(response => response.ok ? response.json() : null).then(data => {
+      if (active) setAuthenticatedRole(data?.authenticated ? data.user.role : null);
+    }).catch(() => { if (active) setAuthenticatedRole(null); });
+    return () => { active = false; };
+  }, []);
+
+  function openAccount() {
+    if (authenticatedRole === "customer") { window.location.assign("/akaunti"); return; }
+    if (authenticatedRole === "seller") { window.location.assign("/dashboard"); return; }
+    if (authenticatedRole === "admin") { window.location.assign("/admin"); return; }
+    setLogin(true);
+  }
 
   async function submitAuth(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -71,7 +87,7 @@ export default function Home() {
         setAuthMessage(data.message || "Ombi lako limepokelewa.");
         setAuthMode("seller-login");
       } else {
-        window.location.href = data.redirectTo || "/dashboard";
+        window.location.href = authMode === "customer-verify" ? "/akaunti" : (data.redirectTo || "/dashboard");
       }
     } catch {
       setAuthMessage("Mtandao haupatikani. Jaribu tena.");
@@ -100,7 +116,7 @@ export default function Home() {
       <button className="icon-btn mobile-menu" aria-label="Fungua menyu" onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
       <a className="logo" href="#"><span className="logo-mark"><BookOpen size={23}/></span><span>Maarifa<strong>Books</strong><small>Soma · Jifunze · Endelea</small></span></a>
       <nav className={menu?"nav open":"nav"}><a className="active" href="#">Nyumbani</a><a href="#vitabu">Vitabu</a><a href="#makundi">Makundi</a><a href="#wauzaji">Kwa wauzaji</a><a href="#kuhusu">Kuhusu sisi</a></nav>
-      <div className="header-actions"><button className="account-btn" onClick={()=>setLogin(true)}><UserRound size={17}/> <span>Akaunti</span></button><button className="bag-btn" aria-label="Kikapu"><ShoppingBag size={19}/><i>0</i></button></div>
+      <div className="header-actions"><button className="account-btn" onClick={openAccount}><UserRound size={17}/> <span>Akaunti</span></button><button className="bag-btn" aria-label="Kikapu"><ShoppingBag size={19}/><i>0</i></button></div>
     </header>
     <section className="hero">
       <div className="hero-copy"><div className="eyebrow"><span/> MAARIFA NI MTaji WAKO</div><h1>Kitabu kizuri.<br/><em>Fursa mpya.</em></h1><p>Gundua vitabu vinavyokupa maarifa, vinavyokuza fikra na kukusogeza karibu na ndoto zako.</p><div className="hero-cta"><a href="#vitabu" className="primary-btn">Gundua vitabu <ArrowRight size={17}/></a><a href="#makundi" className="text-link">Angalia makundi</a></div><div className="hero-proof"><div className="avatars"><b>JM</b><b>AN</b><b>SK</b></div><span><strong>Maarifa kwa kila mtu</strong><small>Jifunze kwa kusoma kila siku</small></span></div></div>
