@@ -7,6 +7,7 @@ export default function BookActions({ bookId, accessType, priceTzs, sellerPhone,
   accessType: "free" | "paid";
   priceTzs: number;
   sellerPhone: string | null;
+  hasSample: boolean;
 }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
