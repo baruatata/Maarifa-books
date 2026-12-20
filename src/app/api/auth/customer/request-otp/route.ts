@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getPool } from "@/lib/db";
 import { createOtp } from "@/lib/otp";
-import { sendSms } from "@/lib/sms";\nimport { normalizeTanzanianPhone } from "@/lib/phone";
+import { sendSms } from "@/lib/sms";
+import { normalizeTanzanianPhone } from "@/lib/phone";
 
-const bodySchema = z.object({ phone: z.string().trim().regex(/^\\+?[0-9]{9,15}$/) });
+const bodySchema = z.object({ phone: z.string().trim().min(9).max(20) });
 
 export async function POST(request: NextRequest) {
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
@@ -12,7 +13,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Namba ya simu si sahihi." }, { status: 400 });
   }
 
-  const phone = normalizeTanzanianPhone(parsed.data.phone);\n  if (!phone) return NextResponse.json({ error: "Weka namba ya Tanzania kwa mfano 0712345678 au +255712345678." }, { status: 400 });
+  const phone = normalizeTanzanianPhone(parsed.data.phone);
+  if (!phone) return NextResponse.json({ error: "Weka namba ya Tanzania kwa mfano 0712345678 au +255712345678." }, { status: 400 });
   const pool = getPool();
   const client = await pool.connect();
   let challengeId: string | null = null;
