@@ -203,3 +203,10 @@ button,input,textarea,select{font-family:'Ubuntu',sans-serif}
 .rating{font-size:12px}.price-row b{font-size:15px}.price-row del{font-size:11px}.details-btn{font-size:12px}
 .modal p{font-size:13px}.modal-choice{font-size:14px}
 @media(max-width:650px){.logo{font-size:21px}.nav a{font-size:15px}.hero-copy>p{font-size:15px}.benefits b{font-size:11px}.benefits small{font-size:10px}.section-heading p{font-size:11px}.searchbox input{font-size:12px}.chip{font-size:11px}.book-info h3{font-size:16px}.book-info>p{font-size:10px}.details-btn{font-size:10px}}
+
+/* Keep registration and OTP actions reachable on small phone screens. */
+.modal-backdrop{overflow-y:auto;align-items:center;padding:12px}
+.modal{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;width:min(100%,430px);border-radius:16px}
+.auth-form .auth-submit{min-height:48px;height:auto;flex-shrink:0;background:var(--red);color:#fff;border:0;border-radius:10px;justify-content:center;gap:8px;font-size:14px;cursor:pointer}
+.auth-form .auth-back{min-height:42px;flex-shrink:0}
+@media(max-width:650px){.modal-backdrop{padding:10px;place-items:center}.modal{padding:28px 20px 20px;max-height:calc(100dvh - 20px)}.modal h2{font-size:22px}.auth-form{gap:11px}.auth-form label{font-size:14px}.auth-form input{min-height:46px;font-size:16px}.auth-form .auth-submit{min-height:50px;font-size:15px}}
