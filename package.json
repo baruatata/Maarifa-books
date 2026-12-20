@@ -20,7 +20,10 @@
     "zod": "^3.24.1",
     "@aws-sdk/client-s3": "^3.750.0",
     "@aws-sdk/s3-request-presigner": "^3.750.0",
-    "epubjs": "^0.3.93"
+    "epubjs": "^0.3.93",
+    "pdfjs-dist": "^5.4.394",
+    "pdf-lib": "^1.17.1",
+    "jszip": "^3.10.1"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
