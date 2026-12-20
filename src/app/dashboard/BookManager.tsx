@@ -157,6 +157,22 @@ export default function BookManager({ books, approved }: { books: SellerBook[]; 
     }
   }
 
+  async function retrySampleUpload(bookId: string, file?: File) {
+    if (!file) return;
+    setError("");
+    try {
+      setMessage("Mfumo unatengeneza upya sampuli ya sura ya kwanza...");
+      const sample = await createFirstChapterSample(file);
+      const ok = await uploadFile(bookId, "sample", sample);
+      if (ok) {
+        setMessage("Sampuli ya sura ya kwanza imehifadhiwa.");
+        router.refresh();
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Imeshindikana kuandaa sampuli.");
+    }
+  }
+
   async function submitForReview(bookId: string) {
     setUploading(bookId + "review");
     setError("");
@@ -210,7 +226,7 @@ export default function BookManager({ books, approved }: { books: SellerBook[]; 
           <span className={`seller-book-status status-${book.status}`}>{statusLabel[book.status] || book.status}</span>
           {approved && <div className="seller-book-upload-controls">
             {!book.has_full_file && <label>Endelea kupakia kitabu (PDF/EPUB)<input type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" disabled={!!uploading} onChange={event => retryFullUpload(book.id, event.target.files?.[0], book.access_type === "paid") } /></label>}
-            {book.access_type === "paid" && <small>{book.has_sample_file ? "Sampuli ya sura ya kwanza ipo" : "Sampuli itatengenezwa baada ya kupakia kitabu kupitia fomu ya usajili."}</small>}
+            {book.access_type === "paid" && <>{book.has_sample_file ? <small>Sampuli ya sura ya kwanza ipo</small> : book.has_full_file ? <label>Chagua tena PDF/EPUB ili mfumo utengeneze sampuli<input type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" disabled={!!uploading} onChange={event => retrySampleUpload(book.id, event.target.files?.[0])} /></label> : <small>Sampuli itatengenezwa moja kwa moja unapopakia kitabu.</small>}</>}
             {book.has_full_file ? <small>Faili kamili limepakiwa</small> : <small>Faili kamili halijapakiwa</small>}
             {book.has_cover ? <small>Jalada lipo</small> : <label>Ongeza jalada (hiari)<input type="file" accept="image/jpeg,image/png,image/webp" disabled={!!uploading} onChange={event => uploadFile(book.id, "cover", event.target.files?.[0]).then(() => router.refresh())} /></label>}
             {uploading.startsWith(book.id) && <small>Inapakia...</small>}
