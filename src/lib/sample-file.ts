@@ -69,7 +69,6 @@ async function makeEpubSample(file: File): Promise<File> {
   const keepItem = byId.get(keepId || "");
   const keepHref = keepItem?.getAttribute("href");
   if (!keepHref) throw new Error("Sura ya kwanza ya EPUB haipo.");
-  const keepPath = cleanEpubPath(base, keepHref);
 
   for (const ref of refs) {
     if (ref !== firstRef) ref.remove();
