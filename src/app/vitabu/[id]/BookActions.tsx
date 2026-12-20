@@ -70,6 +70,7 @@ export default function BookActions({ bookId, accessType, priceTzs, sellerPhone,
   </div>;
 
   return <div className="book-action-panel">
+    {hasSample && <div className="book-action-form"><h3>Soma kabla ya kununua</h3><p>Soma sampuli ya sura ya kwanza bure kabla ya kufanya malipo.</p><a className="primary-btn" href={`/soma/${bookId}/sampuli`}>Soma sura ya kwanza bure</a></div>}
     <div className="book-direct-payment"><span>Bei ya kitabu</span><strong>TSh {Number(priceTzs).toLocaleString("en-US")}</strong>
       {whatsappUrl ? <a href={whatsappUrl} target="_blank" rel="noreferrer">Wasiliana na muuzaji WhatsApp</a> : <small>Wasiliana na muuzaji kupitia maelekezo utakayopokea.</small>}
     </div>
