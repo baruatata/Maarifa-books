@@ -23,11 +23,12 @@ export async function GET() {
       ? "credentials_present"
       : "not_configured";
 
-  const storage =
-    process.env.R2_ACCOUNT_ID &&
-    process.env.R2_ACCESS_KEY_ID &&
-    process.env.R2_SECRET_ACCESS_KEY &&
-    process.env.R2_BUCKET_NAME
+  const privateStorage =
+    process.env.S3_ENDPOINT &&
+    process.env.S3_REGION &&
+    process.env.S3_ACCESS_KEY_ID &&
+    process.env.S3_SECRET_ACCESS_KEY &&
+    process.env.S3_BUCKET_NAME
       ? "credentials_present"
       : "not_configured";
 
@@ -38,7 +39,7 @@ export async function GET() {
       ok: ready,
       service: "maarifabooks",
       status: ready ? "ready_for_database_operations" : "setup_required",
-      services: { database, sms, privateStorage: storage }
+      services: { database, sms, privateStorage }
     },
     { status: ready ? 200 : 503 }
   );
