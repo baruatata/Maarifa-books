@@ -13,7 +13,7 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
        where b.id=$1 and b.seller_id=$2 and a.id=b.seller_id
          and a.seller_status='approved' and b.status in ('draft','rejected')
          and b.full_file_key is not null
-         and (b.access_type='free' or b.price_tzs>0)
+         and (b.access_type='free' or (b.price_tzs>0 and b.sample_file_key is not null))
        returning b.id,b.title,b.status`,
       [id, session.id]
     );
