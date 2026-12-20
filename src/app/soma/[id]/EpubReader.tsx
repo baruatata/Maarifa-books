@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export default function EpubReader({ bookId }: { bookId: string }) {
+export default function EpubReader({ bookId, endpoint }: { bookId: string; endpoint?: string }) {
   const host = useRef<HTMLDivElement>(null);
   const rendition = useRef<any>(null);
   const [error, setError] = useState("");
@@ -15,7 +15,7 @@ export default function EpubReader({ bookId }: { bookId: string }) {
       try {
         const module = await import("epubjs");
         const ePub = (module as any).default || module;
-        book = ePub(`/api/books/${bookId}/file`);
+        book = ePub(endpoint || `/api/books/${bookId}/file`);
         rendition.current = book.renderTo(host.current, {
           width: "100%",
           height: "100%",
@@ -33,7 +33,7 @@ export default function EpubReader({ bookId }: { bookId: string }) {
       active = false;
       try { book?.destroy(); } catch {}
     };
-  }, [bookId]);
+  }, [bookId, endpoint]);
 
   return <div className="epub-reader-shell">
     {!ready && !error && <div className="reader-loading">Kitabu kinafunguliwa...</div>}
