@@ -19,20 +19,22 @@ async function makePdfSample(file: File): Promise<File> {
   pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.mjs", import.meta.url).toString();
   const bytes = new Uint8Array(await file.arrayBuffer());
   const parsed = await pdfjs.getDocument({ data: bytes, isEvalSupported: false }).promise;
-  const pageTexts: string[] = [];
+  let start = -1;
+  let end = -1;
+  const firstChapter = /(?:chapter|sura(?:h)?|sehemu)(?:\\s+ya)?\\s+(?:1|01|one|i|kwanza)\\b/i;
+  const nextChapter = /(?:chapter|sura(?:h)?|sehemu)(?:\\s+ya)?\\s+(?:2|02|two|ii|pili)\\b/i;
   for (let pageNo = 1; pageNo <= parsed.numPages; pageNo++) {
     const page = await parsed.getPage(pageNo);
     const text = await page.getTextContent();
-    pageTexts.push(text.items.map((item: { str?: string }) => item.str || "").join(" "));
+    const pageText = text.items.map((item: { str?: string }) => item.str || "").join(" ");
+    if (start < 0 && firstChapter.test(pageText)) start = pageNo - 1;
+    else if (start >= 0 && nextChapter.test(pageText)) {
+      end = pageNo - 1;
+      break;
+    }
   }
-
-  const firstChapter = /(?:chapter|sura(?:h)?|sehemu)(?:\\s+ya)?\\s+(?:1|01|one|i|kwanza)\\b/i;
-  const nextChapter = /(?:chapter|sura(?:h)?|sehemu)(?:\\s+ya)?\\s+(?:2|02|two|ii|pili)\\b/i;
-  let start = pageTexts.findIndex(text => firstChapter.test(text));
-  let end = start >= 0 ? pageTexts.findIndex((text, index) => index > start && nextChapter.test(text)) : -1;
   if (start < 0) start = 0;
-  if (end < 0) end = Math.min(parsed.numPages, start + 5);
-  if (end <= start) end = Math.min(parsed.numPages, start + 5);
+  if (end < 0 || end <= start) end = Math.min(parsed.numPages, start + 5);
 
   const source = await PDFDocument.load(bytes, { ignoreEncryption: false });
   const sample = await PDFDocument.create();
