@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getPool } from "@/lib/db";
 import { verifyOtp } from "@/lib/otp";
-import { createSession } from "@/lib/session";
+import { createSession } from "@/lib/session";\nimport { normalizeTanzanianPhone } from "@/lib/phone";
 
 const bodySchema = z.object({
   phone: z.string().trim().regex(/^\+?[0-9]{9,15}$/),
@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
   try {
     const parsed = bodySchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) return NextResponse.json({ error: "Taarifa ulizoingiza si sahihi." }, { status: 400 });
-    const { phone, code, fullName } = parsed.data;
+    const { code, fullName } = parsed.data;\n    const phone = normalizeTanzanianPhone(parsed.data.phone);\n    if (!phone) return NextResponse.json({ error: "Weka namba ya Tanzania kwa mfano 0712345678 au +255712345678." }, { status: 400 });
     const pool = getPool();
     const client = await pool.connect();
     try {
