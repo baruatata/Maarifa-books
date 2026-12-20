@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { hash } from "bcryptjs";
 import { z } from "zod";
-import { getPool } from "@/lib/db";\nimport { normalizeTanzanianPhone } from "@/lib/phone";
+import { getPool } from "@/lib/db";
+import { normalizeTanzanianPhone } from "@/lib/phone";
 
 const schema = z.object({
   fullName: z.string().trim().min(2).max(100),
   email: z.string().trim().email().max(254),
-  phone: z.string().trim().regex(/^\+?[0-9]{9,15}$/),
+  phone: z.string().trim().min(9).max(20),
   password: z.string().min(12).max(128)
 });
 
@@ -14,7 +15,9 @@ export async function POST(request: NextRequest) {
   try {
     const parsed = schema.safeParse(await request.json());
     if (!parsed.success) return NextResponse.json({ error: "Jaza taarifa sahihi. Nenosiri liwe na angalau herufi 12." }, { status: 400 });
-    const { fullName, password } = parsed.data;\n    const phone = normalizeTanzanianPhone(parsed.data.phone);\n    if (!phone) return NextResponse.json({ error: "Weka namba ya Tanzania kwa mfano 0712345678 au +255712345678." }, { status: 400 });
+    const { fullName, password } = parsed.data;
+    const phone = normalizeTanzanianPhone(parsed.data.phone);
+    if (!phone) return NextResponse.json({ error: "Weka namba ya Tanzania kwa mfano 0712345678 au +255712345678." }, { status: 400 });
     const email = parsed.data.email.toLowerCase();
     const passwordHash = await hash(password, 12);
     const result = await getPool().query(
