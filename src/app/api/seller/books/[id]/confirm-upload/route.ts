@@ -90,6 +90,6 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     }
     return NextResponse.json({ ok: true, message: "Faili limehifadhiwa kwenye hifadhi binafsi." });
   } catch {
-    return NextResponse.json({ error: "Imeshindikana kuthibitisha faili. Hakikisha R2 na database vimeunganishwa." }, { status: 503 });
+    return NextResponse.json({ error: "Imeshindikana kuthibitisha faili kwenye Neon Object Storage au database." }, { status: 503 });
   }
 }
