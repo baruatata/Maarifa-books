@@ -21,8 +21,8 @@ async function makePdfSample(file: File): Promise<File> {
   const parsed = await pdfjs.getDocument({ data: bytes, isEvalSupported: false }).promise;
   let start = -1;
   let end = -1;
-  const firstChapter = /(?:chapter|sura(?:h)?|sehemu)(?:\\s+ya)?\\s+(?:1|01|one|i|kwanza)\\b/i;
-  const nextChapter = /(?:chapter|sura(?:h)?|sehemu)(?:\\s+ya)?\\s+(?:2|02|two|ii|pili)\\b/i;
+  const firstChapter = /(?:chapter|sura(?:h)?|sehemu)(?:\s+ya)?\s+(?:1|01|one|i|kwanza)\b/i;
+  const nextChapter = /(?:chapter|sura(?:h)?|sehemu)(?:\s+ya)?\s+(?:2|02|two|ii|pili)\b/i;
   for (let pageNo = 1; pageNo <= parsed.numPages; pageNo++) {
     const page = await parsed.getPage(pageNo);
     const text = await page.getTextContent();
@@ -43,7 +43,7 @@ async function makePdfSample(file: File): Promise<File> {
   copied.forEach(page => sample.addPage(page));
   const output = await sample.save();
   const arrayBuffer = output.buffer.slice(output.byteOffset, output.byteOffset + output.byteLength) as ArrayBuffer;
-  return new File([arrayBuffer], file.name.replace(/\\.pdf$/i, "") + "-sample.pdf", { type: "application/pdf" });
+  return new File([arrayBuffer], file.name.replace(/\.pdf$/i, "") + "-sample.pdf", { type: "application/pdf" });
 }
 
 async function makeEpubSample(file: File): Promise<File> {
@@ -84,15 +84,15 @@ async function makeEpubSample(file: File): Promise<File> {
       if (href) zip.remove(cleanEpubPath(base, href));
       item.remove();
     }
-    if (item.getAttribute("properties")?.split(/\\s+/).includes("nav") && id !== keepId) {
-      const props = (item.getAttribute("properties") || "").split(/\\s+/).filter(value => value !== "nav");
+    if (item.getAttribute("properties")?.split(/\s+/).includes("nav") && id !== keepId) {
+      const props = (item.getAttribute("properties") || "").split(/\s+/).filter(value => value !== "nav");
       if (props.length) item.setAttribute("properties", props.join(" "));
       else item.removeAttribute("properties");
     }
   }
   zip.file(opfPath, new XMLSerializer().serializeToString(opf));
   const output = await zip.generateAsync({ type: "blob", mimeType: "application/epub+zip" });
-  return new File([output], file.name.replace(/\\.epub$/i, "") + "-sample.epub", { type: "application/epub+zip" });
+  return new File([output], file.name.replace(/\.epub$/i, "") + "-sample.epub", { type: "application/epub+zip" });
 }
 
 export async function createFirstChapterSample(file: File): Promise<File> {
