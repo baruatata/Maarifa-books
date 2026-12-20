@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export default function BookActions({ bookId, accessType, priceTzs, sellerPhone }: {
+export default function BookActions({ bookId, accessType, priceTzs, sellerPhone, hasSample }: {
   bookId: string;
   accessType: "free" | "paid";
   priceTzs: number;
