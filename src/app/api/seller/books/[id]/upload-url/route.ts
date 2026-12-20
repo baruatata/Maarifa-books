@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import { PutObjectCommand } from "@aws-sdk/client-s3";
+import { PutBucketCorsCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { z } from "zod";
 import { getPool } from "@/lib/db";
@@ -47,6 +47,19 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     if (!book.rowCount) return NextResponse.json({ error: "Kitabu hakijapatikana kwenye akaunti yako." }, { status: 404 });
 
     const { bucket } = getStorageConfig();
+    const appOrigin = request.nextUrl.origin;
+    await getStorageClient().send(new PutBucketCorsCommand({
+      Bucket: bucket,
+      CORSConfiguration: {
+        CORSRules: [{
+          AllowedOrigins: [appOrigin],
+          AllowedMethods: ["PUT", "GET", "HEAD"],
+          AllowedHeaders: ["*"],
+          ExposeHeaders: ["ETag"],
+          MaxAgeSeconds: 3600
+        }]
+      }
+    }));
     const extension = file.fileName.split(".").pop()?.toLowerCase() || "bin";
     const key = `private/sellers/${session.id}/books/${id}/${file.kind}-${randomUUID()}.${extension}`;
     const command = new PutObjectCommand({
