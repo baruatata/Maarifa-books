@@ -6,7 +6,7 @@ const SEND_PATH = "/api/v1/sms/send";
 function normalizeTanzanianPhone(phone: string): string | null {
   const compact = phone.replace(/[\s()-]/g, "");
   const digits = compact.startsWith("+") ? compact.slice(1) : compact;
-  if (/^0[67][0-9]{8}$/.test(digits)) return \`255\${digits.slice(1)}\`;
+  if (/^0[67][0-9]{8}$/.test(digits)) return "255" + digits.slice(1);
   if (/^255[67][0-9]{8}$/.test(digits)) return digits;
   return null;
 }
@@ -28,10 +28,10 @@ export async function sendSms(phone: string, message: string): Promise<boolean> 
   const baseUrl = (process.env.EHUB_API_URL || DEFAULT_EHUB_BASE_URL).replace(/\/+$/, "");
 
   try {
-    const response = await fetch(\`\${baseUrl}\${SEND_PATH}\`, {
+    const response = await fetch(baseUrl + SEND_PATH, {
       method: "POST",
       headers: {
-        Authorization: \`Bearer \${apiKey}\`,
+        Authorization: "Bearer " + apiKey,
         "X-Timestamp": timestamp,
         "X-Signature": signature,
         "Content-Type": "application/json"
