@@ -17,7 +17,7 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
        returning b.id,b.title,b.status`,
       [id, session.id]
     );
-    if (!result.rowCount) return NextResponse.json({ error: "Hakikisha akaunti imeidhinishwa, umeweka faili kamili na bei ni sahihi." }, { status: 400 });
+    if (!result.rowCount) return NextResponse.json({ error: "Hakikisha akaunti imeidhinishwa, faili kamili na sampuli ya kitabu cha kulipia vimepakiwa, na bei ni sahihi." }, { status: 400 });
     return NextResponse.json({ ok: true, book: result.rows[0], message: "Kitabu kimetumwa kwa ukaguzi wa msimamizi." });
   } catch {
     return NextResponse.json({ error: "Imeshindikana kutuma kitabu kwa ukaguzi." }, { status: 503 });
