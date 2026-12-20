@@ -26,8 +26,8 @@ async function makePdfSample(file: File): Promise<File> {
     pageTexts.push(text.items.map((item: { str?: string }) => item.str || "").join(" "));
   }
 
-  const firstChapter = /(?:chapter|sura(?:h)?|sehemu)\\s+(?:1|01|one|i|kwanza)\\b/i;
-  const nextChapter = /(?:chapter|sura(?:h)?|sehemu)\\s+(?:2|02|two|ii|pili)\\b/i;
+  const firstChapter = /(?:chapter|sura(?:h)?|sehemu)(?:\\s+ya)?\\s+(?:1|01|one|i|kwanza)\\b/i;
+  const nextChapter = /(?:chapter|sura(?:h)?|sehemu)(?:\\s+ya)?\\s+(?:2|02|two|ii|pili)\\b/i;
   let start = pageTexts.findIndex(text => firstChapter.test(text));
   let end = start >= 0 ? pageTexts.findIndex((text, index) => index > start && nextChapter.test(text)) : -1;
   if (start < 0) start = 0;
