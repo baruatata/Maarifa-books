@@ -71,9 +71,8 @@ export default function BookManager({ books, approved }: { books: SellerBook[]; 
       setError("PDF/EPUB isizidi MB 35.");
       return;
     }
-    if (accessType === "paid") setMessage("Mfumo unatengeneza sampuli ya sura ya kwanza...");
     setBusy(true);
-    setMessage("");
+    setMessage(accessType === "paid" ? "Mfumo unatengeneza sampuli ya sura ya kwanza..." : "Inatayarisha usajili wa kitabu...");
     setError("");
     let sampleFile: File | undefined;
     try {
