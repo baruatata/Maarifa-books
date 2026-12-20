@@ -25,7 +25,7 @@ export default function EpubReader({ bookId, endpoint }: { bookId: string; endpo
         await rendition.current.display();
         if (active) setReady(true);
       } catch {
-        if (active) setError("Kitabu hakijafunguka. Thibitisha coupon tena au jaribu baada ya muda.");
+        if (active) setError("Kitabu hakijafunguka. Jaribu tena baada ya muda.");
       }
     }
     openBook();
