@@ -17,8 +17,8 @@ export async function GET() {
   }
 
   const sms =
-    process.env.EHUB_API_URL &&
     process.env.EHUB_API_KEY &&
+    process.env.EHUB_API_SECRET &&
     process.env.EHUB_SENDER_ID
       ? "credentials_present"
       : "not_configured";
