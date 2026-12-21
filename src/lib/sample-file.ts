@@ -26,7 +26,7 @@ async function makePdfSample(file: File): Promise<File> {
   for (let pageNo = 1; pageNo <= parsed.numPages; pageNo++) {
     const page = await parsed.getPage(pageNo);
     const text = await page.getTextContent();
-    const pageText = text.items.map((item: { str?: string }) => item.str || "").join(" ");
+    const pageText = text.items.map(item => ("str" in item ? item.str : "")).join(" ");
     if (start < 0 && firstChapter.test(pageText)) start = pageNo - 1;
     else if (start >= 0 && nextChapter.test(pageText)) {
       end = pageNo - 1;
