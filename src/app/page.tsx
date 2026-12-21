@@ -32,6 +32,7 @@ export default function Home() {
   const [authBusy,setAuthBusy] = useState(false);
   const [authenticatedRole,setAuthenticatedRole] = useState<"customer"|"seller"|"admin"|null>(null);
   const [saved,setSaved] = useState<Array<string|number>>([]);
+  const [heroIndex,setHeroIndex] = useState(0);
   const [liveBooks,setLiveBooks] = useState<Array<{id:string;title:string;author_name:string;category:string;access_type:"free"|"paid";price_tzs:number;description:string;cover_image_url:string|null}>>([]);
   useEffect(() => {
     let active = true;
@@ -110,6 +111,11 @@ export default function Home() {
     url: `/vitabu/${book.id}`
   })) : books.map(book => ({ ...book, url: "" })), [liveBooks]);
   const filtered = useMemo(()=>displayBooks.filter(b=>(category==="Zote"||b.category===category)&&((b.title+" "+b.author+" "+b.category).toLowerCase().includes(query.toLowerCase()))),[query,category,displayBooks]);
+  useEffect(() => {
+    if (displayBooks.length < 2) return;
+    const timer = window.setInterval(() => setHeroIndex(index => (index + 1) % displayBooks.length), 4200);
+    return () => window.clearInterval(timer);
+  }, [displayBooks.length]);
   return <main>
     <div className="topline"><span>Karibu MaarifaBooks — maarifa yanakufikisha mbali.</span><span className="top-right"><Globe2 size={13}/> Kiswahili <span className="top-sep">|</span> Huduma kwa wateja</span></div>
     <header className="header">
@@ -118,9 +124,11 @@ export default function Home() {
       <nav className={menu?"nav open":"nav"}><a className="active" href="#">Nyumbani</a><a href="#vitabu">Vitabu</a><a href="#makundi">Makundi</a><a href="#wauzaji">Kwa wauzaji</a><a href="#kuhusu">Kuhusu sisi</a></nav>
       <div className="header-actions"><button className="account-btn" onClick={openAccount}><UserRound size={17}/> <span>Akaunti</span></button><button className="bag-btn" aria-label="Kikapu"><ShoppingBag size={19}/><i>0</i></button></div>
     </header>
-    <section className="hero">
-      <div className="hero-copy"><div className="eyebrow"><span/> MAARIFA NI MTaji WAKO</div><h1>Kitabu kizuri.<br/><em>Fursa mpya.</em></h1><p>Gundua vitabu vinavyokupa maarifa, vinavyokuza fikra na kukusogeza karibu na ndoto zako.</p><div className="hero-cta"><a href="#vitabu" className="primary-btn">Gundua vitabu <ArrowRight size={17}/></a><a href="#makundi" className="text-link">Angalia makundi</a></div><div className="hero-proof"><div className="avatars"><b>JM</b><b>AN</b><b>SK</b></div><span><strong>Maarifa kwa kila mtu</strong><small>Jifunze kwa kusoma kila siku</small></span></div></div>
-      <div className="hero-art"><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div className="hero-book hero-book-back"><div>MAARIFA<br/>YA MAISHA</div></div><div className="hero-book hero-book-front"><small>MWONGOZO WA</small><strong>MAISHA<br/>YENYE<br/>MAANA</strong><i>SOMA · JIFUNZE · ENDELEA</i></div><div className="floating-note"><Star size={15} fill="currentColor"/> Maarifa hubadilisha maisha</div></div>
+    <section className="hero hero-book-slider" aria-label="Vitabu vinavyoangaziwa">
+      <div className="hero-slider-heading"><div className="eyebrow"><span/> CHAGUO LA WAHARIRI</div><h1>Vitabu vinavyoangaziwa <em>mwezi huu</em></h1><p>Gundua vitabu bora vya kusoma, kujifunza na kuendeleza ndoto zako.</p></div>
+      <div className="hero-slider-stage" aria-live="polite">{[-2,-1,0,1,2].map(offset => { const book = displayBooks[(heroIndex + offset + displayBooks.length) % displayBooks.length]; return <a key={`${book.id}-${offset}`} href={book.url || "#vitabu"} onClick={event => { if (!book.url) { event.preventDefault(); document.getElementById("vitabu")?.scrollIntoView({behavior:"smooth"}); } }} className={`hero-slide ${offset===0?"is-active":""}`} data-position={offset} style={{transform:`translateX(${offset*68}%) scale(${offset===0?1:Math.abs(offset)===1?.82:.66})`,zIndex:5-Math.abs(offset),opacity:Math.abs(offset)===2?.72:1}} aria-label={book.title}><div className="hero-slide-cover"><BookCover book={book}/></div><span className="hero-slide-title">{book.title}</span></a>; })}</div>
+      <div className="hero-slider-caption"><span className="hero-slider-kicker">MAARIFABOOKS INAPENDEKEZA</span><h2>{displayBooks[heroIndex % displayBooks.length]?.title || "Vitabu bora kwa safari yako"}</h2><a href="#vitabu" className="hero-see-more">Tazama vitabu <ArrowRight size={18}/></a></div>
+      <div className="hero-slider-dots" aria-label="Chagua kitabu">{displayBooks.slice(0,Math.min(displayBooks.length,7)).map((book,index)=><button key={book.id} className={index===heroIndex%Math.min(displayBooks.length,7)?"active":""} onClick={()=>setHeroIndex(index)} aria-label={`Onyesha ${book.title}`}/>)}</div>
     </section>
     <section className="benefits"><div><BookMarked/><span><b>Vitabu vilivyochaguliwa</b><small>Maudhui yenye thamani</small></span></div><div><ShieldCheck/><span><b>Usomaji salama</b><small>Ufikiaji kwa coupon</small></span></div><div><Headphones/><span><b>Msaada wa karibu</b><small>Tupo kukusaidia</small></span></div><div><Truck/><span><b>Nunua moja kwa moja</b><small>Wasiliana na muuzaji</small></span></div></section>
     <section className="catalog" id="vitabu"><div className="section-heading"><div><div className="eyebrow">MAKTABA YETU</div><h2>Vitabu vinavyokupa <em>mwanga</em></h2><p>Chagua kitabu kinacholingana na safari yako.</p></div><a href="#vitabu" className="view-all">Vitabu vyote <ArrowRight size={16}/></a></div>
