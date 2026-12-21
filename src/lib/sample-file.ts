@@ -18,7 +18,7 @@ async function makePdfSample(file: File): Promise<File> {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.mjs", import.meta.url).toString();
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const parsed = await pdfjs.getDocument({ data: bytes, isEvalSupported: false }).promise;
+  const parsed = await pdfjs.getDocument({ data: bytes }).promise;
   let start = -1;
   let end = -1;
   const firstChapter = /(?:chapter|sura(?:h)?|sehemu)(?:\s+ya)?\s+(?:1|01|one|i|kwanza)\b/i;
