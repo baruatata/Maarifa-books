@@ -1,9 +1,9 @@
 name: Build
 on:
   push:
-    branches: [main]
+    branches: [main, preview/neon-connection-20261220]
   pull_request:
-    branches: [main]
+    branches: [main, preview/neon-connection-20261220]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -11,6 +11,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - run: npm install
       - run: npm run build
