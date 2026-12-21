@@ -47,12 +47,23 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     if (!book.rowCount) return NextResponse.json({ error: "Kitabu hakijapatikana kwenye akaunti yako." }, { status: 404 });
 
     const { bucket } = getStorageConfig();
-    const appOrigin = request.nextUrl.origin;
+    const allowedOrigins = new Set<string>([
+      request.nextUrl.origin,
+      "https://maarifabooks.vercel.app",
+      "https://maarifabooks-git-preview-neon-c-49e292-baruatata-7134s-projects.vercel.app"
+    ]);
+    try {
+      if (process.env.NEXT_PUBLIC_APP_URL) {
+        allowedOrigins.add(new URL(process.env.NEXT_PUBLIC_APP_URL).origin);
+      }
+    } catch {
+      // Ignore an invalid optional app URL; the explicit production and preview origins remain.
+    }
     await getStorageClient().send(new PutBucketCorsCommand({
       Bucket: bucket,
       CORSConfiguration: {
         CORSRules: [{
-          AllowedOrigins: [appOrigin],
+          AllowedOrigins: [...allowedOrigins],
           AllowedMethods: ["PUT", "GET", "HEAD"],
           AllowedHeaders: ["*"],
           ExposeHeaders: ["ETag"],
