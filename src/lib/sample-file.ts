@@ -15,45 +15,32 @@ function cleanEpubPath(base: string, href: string) {
 }
 
 async function makePdfSample(file: File): Promise<File> {
-  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
-  pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.mjs", import.meta.url).toString();
+  // Keep PDF processing on the stable pdf-lib path. Loading PDF.js and its
+  // worker in the browser caused a runtime "undefined is not a function"
+  // failure on some mobile browsers before the upload could begin.
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const parsed = await pdfjs.getDocument({ data: bytes }).promise;
-  let start = -1;
-  let end = -1;
-  const firstChapter = /(?:chapter|sura(?:h)?|sehemu)(?:\s+ya)?\s+(?:1|01|one|i|kwanza)\b/i;
-  const nextChapter = /(?:chapter|sura(?:h)?|sehemu)(?:\s+ya)?\s+(?:2|02|two|ii|pili)\b/i;
-  for (let pageNo = 1; pageNo <= parsed.numPages; pageNo++) {
-    const page = await parsed.getPage(pageNo);
-    const text = await page.getTextContent();
-    const pageText = text.items.map(item => ("str" in item ? item.str : "")).join(" ");
-    if (start < 0 && firstChapter.test(pageText)) start = pageNo - 1;
-    else if (start >= 0 && nextChapter.test(pageText)) {
-      end = pageNo - 1;
-      break;
-    }
-  }
-  if (start < 0) start = 0;
-  if (end < 0 || end <= start) end = Math.min(parsed.numPages, start + 5);
-
   const source = await PDFDocument.load(bytes, { ignoreEncryption: false });
+  const pageCount = source.getPageCount();
+  if (pageCount < 1) throw new Error("PDF haina kurasa zinazosomeka.");
   const sample = await PDFDocument.create();
-  const pageIndices = Array.from({ length: end - start }, (_, index) => start + index);
+  const pageIndices = Array.from({ length: Math.min(pageCount, 5) }, (_, index) => index);
   const copied = await sample.copyPages(source, pageIndices);
-  copied.forEach(page => sample.addPage(page));
+  for (const page of copied) sample.addPage(page);
   const output = await sample.save();
   const arrayBuffer = output.buffer.slice(output.byteOffset, output.byteOffset + output.byteLength) as ArrayBuffer;
-  return new File([arrayBuffer], file.name.replace(/\.pdf$/i, "") + "-sample.pdf", { type: "application/pdf" });
+  return new File([arrayBuffer], file.name.replace(/\\.pdf$/i, "") + "-sample.pdf", { type: "application/pdf" });
 }
 
 async function makeEpubSample(file: File): Promise<File> {
   const zip = await JSZip.loadAsync(file);
-  const container = await zip.file("META-INF/container.xml")?.async("text");
+  const containerFile = zip.file("META-INF/container.xml");
+  const container = containerFile ? await containerFile.async("text") : null;
   if (!container) throw new Error("EPUB hii haina muundo unaotambulika.");
   const containerDoc = new DOMParser().parseFromString(container, "application/xml");
   const opfPath = containerDoc.querySelector("rootfile")?.getAttribute("full-path");
   if (!opfPath) throw new Error("EPUB haijaonyesha faili lake la maudhui.");
-  const opfText = await zip.file(opfPath)?.async("text");
+  const opfFile = zip.file(opfPath);
+  const opfText = opfFile ? await opfFile.async("text") : null;
   if (!opfText) throw new Error("Faili la maudhui la EPUB halijapatikana.");
   const opf = new DOMParser().parseFromString(opfText, "application/xml");
   const manifest = opf.querySelector("manifest");
@@ -84,19 +71,20 @@ async function makeEpubSample(file: File): Promise<File> {
       if (href) zip.remove(cleanEpubPath(base, href));
       item.remove();
     }
-    if (item.getAttribute("properties")?.split(/\s+/).includes("nav") && id !== keepId) {
-      const props = (item.getAttribute("properties") || "").split(/\s+/).filter(value => value !== "nav");
+    if (item.getAttribute("properties")?.split(/\\s+/).includes("nav") && id !== keepId) {
+      const props = (item.getAttribute("properties") || "").split(/\\s+/).filter(value => value !== "nav");
       if (props.length) item.setAttribute("properties", props.join(" "));
       else item.removeAttribute("properties");
     }
   }
   zip.file(opfPath, new XMLSerializer().serializeToString(opf));
   const output = await zip.generateAsync({ type: "blob", mimeType: "application/epub+zip" });
-  return new File([output], file.name.replace(/\.epub$/i, "") + "-sample.epub", { type: "application/epub+zip" });
+  return new File([output], file.name.replace(/\\.epub$/i, "") + "-sample.epub", { type: "application/epub+zip" });
 }
 
 export async function createFirstChapterSample(file: File): Promise<File> {
-  if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) return makePdfSample(file);
-  if (file.type === "application/epub+zip" || file.name.toLowerCase().endsWith(".epub")) return makeEpubSample(file);
+  const name = file.name.toLowerCase();
+  if (file.type === "application/pdf" || name.endsWith(".pdf")) return makePdfSample(file);
+  if (file.type === "application/epub+zip" || name.endsWith(".epub")) return makeEpubSample(file);
   throw new Error("Tafadhali chagua PDF au EPUB.");
 }
