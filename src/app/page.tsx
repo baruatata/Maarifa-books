@@ -3,14 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Search, Menu, ShoppingBag, UserRound, ChevronDown, ArrowRight, BookOpen, Star, Heart, X, Globe2, Headphones, ShieldCheck, Truck, BookMarked } from "lucide-react";
 
-const books = [
-  {id:1,title:"Nguvu ya Nidhamu",author:"A. M. Mwakalinga",category:"Maendeleo binafsi",price:"TSh 8,000",old:"TSh 12,000",rating:"4.9",cover:"linear-gradient(145deg,#172b4d,#41658b)",mark:"NIDHAMU",tag:"INAYOSOMWA SANA"},
-  {id:2,title:"Sanaa ya Uongozi",author:"Neema Mushi",category:"Uongozi",price:"TSh 10,000",old:"",rating:"4.8",cover:"linear-gradient(145deg,#7a3428,#d58b56)",mark:"UONGOZI",tag:"MPYA"},
-  {id:3,title:"Safari ya Mafanikio",author:"J. K. Mrema",category:"Biashara",price:"TSh 7,500",old:"TSh 9,000",rating:"4.7",cover:"linear-gradient(145deg,#244b43,#83a58b)",mark:"MAFANIKIO",tag:""},
-  {id:4,title:"Akili ya Fedha",author:"Rehema Ally",category:"Fedha",price:"TSh 9,000",old:"",rating:"5.0",cover:"linear-gradient(145deg,#40305e,#9274b2)",mark:"AKILI YA FEDHA",tag:"CHAGUO LA WAHARIRI"},
-  {id:5,title:"Kiswahili kwa Vitendo",author:"Dkt. Saidi Juma",category:"Elimu",price:"Bure",old:"",rating:"4.9",cover:"linear-gradient(145deg,#9b642b,#e7bd77)",mark:"KISWAHILI",tag:"BURE"},
-  {id:6,title:"Fikra za Ubunifu",author:"L. P. Mushi",category:"Ubunifu",price:"TSh 6,000",old:"",rating:"4.6",cover:"linear-gradient(145deg,#203a52,#6a9caa)",mark:"UBUNIFU",tag:""}
-];
+const books: never[] = [];
 const categories = ["Zote","Maendeleo binafsi","Biashara","Elimu","Uongozi","Fedha","Riwaya"];
 
 function BookCover({book}:{book:{cover:string;mark:string;author:string;coverUrl?:string|null}}) {
@@ -96,7 +89,7 @@ export default function Home() {
       setAuthBusy(false);
     }
   }
-  const displayBooks = useMemo(() => liveBooks.length ? liveBooks.map((book,index) => ({
+  const displayBooks = useMemo(() => liveBooks.map((book,index) => ({
     id: book.id,
     title: book.title,
     author: book.author_name,
@@ -109,7 +102,7 @@ export default function Home() {
     tag: "",
     coverUrl: book.cover_image_url,
     url: `/vitabu/${book.id}`
-  })) : books.map(book => ({ ...book, url: "" })), [liveBooks]);
+  })), [liveBooks]);
   const filtered = useMemo(()=>displayBooks.filter(b=>(category==="Zote"||b.category===category)&&((b.title+" "+b.author+" "+b.category).toLowerCase().includes(query.toLowerCase()))),[query,category,displayBooks]);
   useEffect(() => {
     if (displayBooks.length < 2) return;
@@ -124,12 +117,12 @@ export default function Home() {
       <nav className={menu?"nav open":"nav"}><a className="active" href="#">Nyumbani</a><a href="#vitabu">Vitabu</a><a href="#makundi">Makundi</a><a href="#wauzaji">Kwa wauzaji</a><a href="#kuhusu">Kuhusu sisi</a></nav>
       <div className="header-actions"><button className="account-btn" onClick={openAccount}><UserRound size={17}/> <span>Akaunti</span></button><button className="bag-btn" aria-label="Kikapu"><ShoppingBag size={19}/><i>0</i></button></div>
     </header>
-    <section className="hero hero-book-slider" aria-label="Vitabu vinavyoangaziwa">
-      <div className="hero-slider-heading"><div className="eyebrow"><span/> CHAGUO LA WAHARIRI</div><h1>Vitabu vinavyoangaziwa <em>mwezi huu</em></h1><p>Gundua vitabu bora vya kusoma, kujifunza na kuendeleza ndoto zako.</p></div>
+    {displayBooks.length > 0 && <section className="hero hero-book-slider" aria-label="Vitabu vinavyopendekezwa">
+      
       <div className="hero-slider-stage" aria-live="polite">{[-2,-1,0,1,2].map(offset => { const book = displayBooks[(heroIndex + offset + displayBooks.length) % displayBooks.length]; return <a key={`${book.id}-${offset}`} href={book.url || "#vitabu"} onClick={event => { if (!book.url) { event.preventDefault(); document.getElementById("vitabu")?.scrollIntoView({behavior:"smooth"}); } }} className={`hero-slide ${offset===0?"is-active":""}`} data-position={offset} style={{"--slide-offset":offset,"--slide-scale":offset===0?1:Math.abs(offset)===1?.82:.66,"zIndex":5-Math.abs(offset),"opacity":Math.abs(offset)===2?.55:Math.abs(offset)===1?.9:1} as React.CSSProperties} aria-label={book.title}><div className="hero-slide-cover"><BookCover book={book}/></div><span className="hero-slide-title">{book.title}</span></a>; })}</div>
       <div className="hero-slider-caption"><span className="hero-slider-kicker">MAARIFABOOKS INAPENDEKEZA</span><h2>{displayBooks[heroIndex % displayBooks.length]?.title || "Vitabu bora kwa safari yako"}</h2><a href="#vitabu" className="hero-see-more">Tazama vitabu <ArrowRight size={18}/></a></div>
       <div className="hero-slider-dots" aria-label="Chagua kitabu">{displayBooks.slice(0,Math.min(displayBooks.length,7)).map((book,index)=><button key={book.id} className={index===heroIndex%Math.min(displayBooks.length,7)?"active":""} onClick={()=>setHeroIndex(index)} aria-label={`Onyesha ${book.title}`}/>)}</div>
-    </section>
+    </section>}
     <section className="benefits"><div><BookMarked/><span><b>Vitabu vilivyochaguliwa</b><small>Maudhui yenye thamani</small></span></div><div><ShieldCheck/><span><b>Usomaji salama</b><small>Ufikiaji kwa coupon</small></span></div><div><Headphones/><span><b>Msaada wa karibu</b><small>Tupo kukusaidia</small></span></div><div><Truck/><span><b>Nunua moja kwa moja</b><small>Wasiliana na muuzaji</small></span></div></section>
     <section className="catalog" id="vitabu"><div className="section-heading"><div><div className="eyebrow">MAKTABA YETU</div><h2>Vitabu vinavyokupa <em>mwanga</em></h2><p>Chagua kitabu kinacholingana na safari yako.</p></div><a href="#vitabu" className="view-all">Vitabu vyote <ArrowRight size={16}/></a></div>
       <div className="search-row"><div className="searchbox"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Tafuta kitabu, mwandishi au mada..."/>{query&&<button onClick={()=>setQuery("")}>Futa</button>}</div><button className="filter-btn">Makundi <ChevronDown size={16}/></button></div>
