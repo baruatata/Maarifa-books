@@ -58,6 +58,6 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     const uploadUrl = await getSignedUrl(getStorageClient(), command, { expiresIn: 600 });
     return NextResponse.json({ ok: true, uploadUrl, key, expiresIn: 600 });
   } catch {
-    return NextResponse.json({ error: "Hifadhi salama haijaunganishwa. Weka mipangilio ya R2 kwanza." }, { status: 503 });
+    return NextResponse.json({ error: "Hifadhi ya Neon haijaunganishwa. Kagua S3_ENDPOINT, S3_REGION, S3_BUCKET_NAME na funguo za hifadhi." }, { status: 503 });
   }
 }
