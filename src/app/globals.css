@@ -275,3 +275,19 @@ html,body,body *{
 }
 
 .password-field{position:relative;display:flex;align-items:center;width:100%}.password-field input{width:100%;padding-right:46px!important}.password-visibility-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0!important;border-radius:8px!important;background:transparent!important;color:#64748b!important;padding:0!important;display:grid!important;place-items:center;cursor:pointer}.password-visibility-toggle:hover{background:#f1f5f9!important;color:#172b4d!important}
+
+
+/* Admin dashboard navigation tabs */
+.admin-workspace{margin-top:26px}
+.admin-tabs{display:flex;gap:8px;overflow-x:auto;padding:7px;background:#edf0f4;border:1px solid #e3e7ed;border-radius:13px}
+.admin-tabs button{flex:1;min-width:max-content;display:flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:9px;background:transparent;color:#64748b;padding:12px 16px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.admin-tabs button.active{background:#fff;color:#172b4d;box-shadow:0 2px 8px rgba(23,43,77,.08)}
+.admin-tabs button span{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:20px;background:#f3e8d7;color:#8a6738;font-size:10px}
+.admin-tab-panel{margin-top:20px;background:#fff;border:1px solid #e6e9ee;border-radius:15px;padding:22px}
+.admin-section-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.admin-section-heading h2{font-size:22px;margin:5px 0}
+.admin-section-heading p:not(.admin-eyebrow){font-size:13px;color:#718096;margin:5px 0 0;line-height:1.5}
+.admin-section-heading>strong{white-space:nowrap;color:#8a6738;font-size:12px}
+.admin-subheading{font-size:15px;margin:20px 0 10px;color:#334155}
+.admin-tab-empty{padding:20px;text-align:center;color:#718096;font-size:13px}
+@media(max-width:600px){.admin-tabs{gap:4px;padding:5px}.admin-tabs button{padding:11px 12px;font-size:12px}.admin-tab-panel{padding:15px}.admin-section-heading{align-items:flex-start;flex-direction:column}.admin-section-heading h2{font-size:20px}}
