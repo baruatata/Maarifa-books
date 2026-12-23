@@ -37,7 +37,10 @@ export async function PATCH(request: NextRequest) {
     await client.query("begin");
     transactionStarted = true;
     const result = await client.query(
-      `update books b set status=$1,published_at=case when $1='published' then now() else null end,updated_at=now()
+      `update books b
+       set status=$1::book_status,
+           published_at=case when $1::book_status='published'::book_status then now() else null end,
+           updated_at=now()
        from accounts a
        where b.id=$2 and b.seller_id=a.id and b.status='pending_review' and a.seller_status='approved'
        returning b.id,b.title,b.seller_id,b.status`,
