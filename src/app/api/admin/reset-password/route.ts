@@ -18,7 +18,6 @@ export async function POST(request:NextRequest){
   const updated=await client.query("update accounts set password_hash=$1 where role='admin' and lower(email)=$2 returning id",[passwordHash,reset.email]);
   if(!updated.rowCount){await client.query("rollback");return NextResponse.json({error:"Akaunti ya Admin haijapatikana."},{status:404});}
   await client.query("update admin_password_resets set used_at=now() where email=$1 and used_at is null",[reset.email]);
-  await client.query("delete from password_login_attempts where role='admin' and email=$1",[reset.email]);
   await client.query("commit");return NextResponse.json({ok:true,message:"Nenosiri limebadilishwa. Sasa unaweza kuingia."});
  }catch{await client.query("rollback").catch(()=>undefined);return NextResponse.json({error:"Imeshindikana kubadilisha nenosiri. Jaribu tena."},{status:503});}finally{client.release();}
 }
