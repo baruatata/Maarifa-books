@@ -255,3 +255,21 @@ html,body,body *{
  .hero-slider-dots{margin-top:22px;gap:12px}
 }
 @media(prefers-reduced-motion:reduce){.hero-slide,.hero-slider-dots button{transition:none}}
+
+/* Seller book rows: prevent the title column from collapsing on narrow screens. */
+@media(max-width:600px){
+  .seller-book-list article{
+    display:grid;
+    grid-template-columns:42px minmax(0,1fr);
+    align-items:start;
+    column-gap:12px;
+    row-gap:9px;
+  }
+  .seller-book-initial{grid-column:1;grid-row:1}
+  .seller-book-info{grid-column:2;grid-row:1;min-width:0;width:100%}
+  .seller-book-info strong,
+  .seller-book-info span,
+  .seller-book-info small{display:block;max-width:100%;overflow-wrap:anywhere;word-break:normal}
+  .seller-book-status{grid-column:2;grid-row:2;margin:0;justify-self:start}
+  .seller-book-upload-controls{grid-column:1/-1;width:100%;min-width:0}
+}
