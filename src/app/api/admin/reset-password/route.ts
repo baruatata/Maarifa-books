@@ -4,13 +4,13 @@ import { hash } from "bcryptjs";
 import { z } from "zod";
 import { getPool } from "@/lib/db";
 export const runtime="nodejs";
-const schema=z.object({token:z.string().regex(/^[a-f0-9]{64}$/),password:z.string().min(16).max(128)});
+const schema=z.object({token:z.string().regex(/^[a-f0-9]{64}$/),password:z.string().min(8).max(128)});
 export async function POST(request:NextRequest){
  const origin=request.headers.get("origin");
  const requestOrigin=new URL(request.url).origin;
  if(!origin||origin!==requestOrigin)return NextResponse.json({error:"Ombi halijaruhusiwa."},{status:403});
  const parsed=schema.safeParse(await request.json().catch(()=>null));
- if(!parsed.success)return NextResponse.json({error:"Weka nenosiri lenye angalau herufi 16 na kiungo halali."},{status:400});
+ if(!parsed.success)return NextResponse.json({error:"Weka nenosiri lenye angalau herufi 8 na kiungo halali."},{status:400});
  const tokenHash=createHash("sha256").update(parsed.data.token).digest("hex");const passwordHash=await hash(parsed.data.password,12);const client=await getPool().connect();
  try{
   await client.query("begin");
