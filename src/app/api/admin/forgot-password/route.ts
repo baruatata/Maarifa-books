@@ -16,7 +16,7 @@ export async function POST(request:NextRequest){
   const admin=await client.query("select id from accounts where role='admin' and lower(email)=$1 limit 1",[email]);
   if(!admin.rowCount)return NextResponse.json({ok:true,message:"Ikiwa barua pepe hii ni ya Admin, utapokea kiungo cha kubadilisha nenosiri."});
   const recent=await client.query("select count(*)::int as total from admin_password_resets where email=$1 and created_at>now()-interval '1 hour'",[email]);
-  if(recent.rows[0].total>=3)return NextResponse.json({ok:true,message:"Ombi limepokelewa. Subiri kidogo kabla ya kujaribu tena."});
+  if(recent.rows[0].total>=5)return NextResponse.json({ok:true,message:"Ombi limepokelewa. Subiri kidogo kabla ya kujaribu tena."});
   const token=randomBytes(32).toString("hex");const tokenHash=createHash("sha256").update(token).digest("hex");
   await client.query("begin");
   await client.query("update admin_password_resets set used_at=now() where email=$1 and used_at is null",[email]);
