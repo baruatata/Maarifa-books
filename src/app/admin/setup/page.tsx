@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { BookOpen, ShieldCheck } from "lucide-react";
+import { BookOpen, ShieldCheck, Eye, EyeOff } from "lucide-react";
 
 export default function AdminSetupPage() {
   const [email, setEmail] = useState("maarifabooks55@gmail.com");
@@ -9,6 +9,7 @@ export default function AdminSetupPage() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,7 +41,7 @@ export default function AdminSetupPage() {
       <p>Hatua hii inaruhusiwa mara moja tu kwenye Preview. Tumia nenosiri uliloweka kwenye Vercel Environment Variables.</p>
       <form onSubmit={submit} className="admin-login-form">
         <label>Barua pepe<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username" required/></label>
-        <label>Nenosiri la Admin<input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete="new-password" minLength={16} maxLength={128} required/></label>
+        <label>Nenosiri la Admin<div className="password-field"><input type={showPassword?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} autoComplete="new-password" minLength={8} maxLength={128} required/><button className="password-visibility-toggle" type="button" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?"Ficha nenosiri":"Onyesha nenosiri"}>{showPassword?<EyeOff size={18}/>:<Eye size={18}/>}</button></div></label>
         {message&&<div className="auth-message" role="alert">{message}</div>}
         <button type="submit" disabled={busy}>{busy?"Inaunda akaunti...":"Unda akaunti ya Admin"}</button>
       </form>
