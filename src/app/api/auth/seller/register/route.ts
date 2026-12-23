@@ -8,13 +8,13 @@ const schema = z.object({
   fullName: z.string().trim().min(2).max(100),
   email: z.string().trim().email().max(254),
   phone: z.string().trim().min(9).max(20),
-  password: z.string().min(12).max(128)
+  password: z.string().min(8).max(128)
 });
 
 export async function POST(request: NextRequest) {
   try {
     const parsed = schema.safeParse(await request.json());
-    if (!parsed.success) return NextResponse.json({ error: "Jaza taarifa sahihi. Nenosiri liwe na angalau herufi 12." }, { status: 400 });
+    if (!parsed.success) return NextResponse.json({ error: "Jaza taarifa sahihi. Nenosiri liwe na angalau herufi 8." }, { status: 400 });
     const { fullName, password } = parsed.data;
     const phone = normalizeTanzanianPhone(parsed.data.phone);
     if (!phone) return NextResponse.json({ error: "Weka namba ya Tanzania kwa mfano 0712345678 au +255712345678." }, { status: 400 });
