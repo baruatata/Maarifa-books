@@ -1,0 +1,8 @@
+"use client";
+import {FormEvent,useState} from "react";
+import Link from "next/link";
+export default function AdminForgotPasswordPage(){
+ const [email,setEmail]=useState("maarifabooks55@gmail.com");const [message,setMessage]=useState("");const [error,setError]=useState("");const [busy,setBusy]=useState(false);
+ async function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();setBusy(true);setMessage("");setError("");try{const r=await fetch("/api/admin/forgot-password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})});const d=await r.json();if(!r.ok)setError(d.error||"Imeshindikana kutuma kiungo.");else setMessage(d.message||"Ombi limepokelewa. Angalia inbox na spam.");}catch{setError("Huduma haipatikani. Jaribu tena.");}finally{setBusy(false);}}
+ return <main className="admin-login-page"><section className="admin-login-card"><div className="admin-login-brand"><span>Maarifa<strong>Books</strong></span></div><h1>Umesahau nenosiri?</h1><p>Weka barua pepe ya Admin. Tutakutumia kiungo salama cha kubadilisha nenosiri.</p><form onSubmit={submit} className="admin-login-form"><label>Barua pepe<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="email"/></label>{message&&<div className="auth-message" role="status">{message}</div>}{error&&<div className="auth-message" role="alert">{error}</div>}<button type="submit" disabled={busy}>{busy?"Inatuma...":"Tuma kiungo"}</button></form><Link href="/admin/ingia">Rudi kwenye kuingia</Link></section></main>;
+}
