@@ -30,9 +30,12 @@ export async function PATCH(request: NextRequest) {
   if (!session || session.role !== "admin") return NextResponse.json({ error: "Huruhusiwi." }, { status: 403 });
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Taarifa za kitabu si sahihi." }, { status: 400 });
-  const client = await getPool().connect();
+  let client;
+  let transactionStarted = false;
   try {
+    client = await getPool().connect();
     await client.query("begin");
+    transactionStarted = true;
     const result = await client.query(
       `update books b set status=$1,published_at=case when $1='published' then now() else null end,updated_at=now()
        from accounts a
@@ -42,6 +45,7 @@ export async function PATCH(request: NextRequest) {
     );
     if (!result.rowCount) {
       await client.query("rollback");
+      transactionStarted = false;
       return NextResponse.json({ error: "Kitabu hakipo kwenye foleni ya ukaguzi au muuzaji hajaidhinishwa." }, { status: 404 });
     }
     const book = result.rows[0];
@@ -55,10 +59,15 @@ export async function PATCH(request: NextRequest) {
     );
     await client.query("commit");
     return NextResponse.json({ ok: true, book });
-  } catch {
-    await client.query("rollback");
-    return NextResponse.json({ error: "Imeshindikana kuhifadhi uamuzi wa ukaguzi." }, { status: 503 });
+  } catch (error) {
+    console.error("[admin/books] Failed to save review decision:", error);
+    if (client && transactionStarted) {
+      try { await client.query("rollback"); } catch (rollbackError) {
+        console.error("[admin/books] Rollback failed:", rollbackError);
+      }
+    }
+    return NextResponse.json({ error: "Imeshindikana kuhifadhi uamuzi wa ukaguzi. Tafadhali jaribu tena au wasiliana na msimamizi." }, { status: 503 });
   } finally {
-    client.release();
+    client?.release();
   }
 }
