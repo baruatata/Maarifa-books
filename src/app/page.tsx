@@ -6,8 +6,8 @@ import { Search, Menu, ShoppingBag, UserRound, ChevronDown, ArrowRight, BookOpen
 const books: never[] = [];
 const categories = ["Zote","Maendeleo binafsi","Biashara","Elimu","Uongozi","Fedha","Riwaya"];
 
-function BookCover({book}:{book:{cover:string;mark:string;author:string;coverUrl?:string|null}}) {
-  return <div className="book-scene"><div className="book" style={{background:book.cover}}>{book.coverUrl ? <img className="book-cover-image" src={book.coverUrl} alt={book.mark}/> : <><div className="book-shine"/><div className="book-brand">MAARIFA<span>BOOKS</span></div><div className="book-title">{book.mark}</div><div className="book-rule"/><div className="book-author">{book.author}</div><div className="book-bottom">SOMA · JIFUNZE · ENDELEA</div></>}</div></div>;
+function BookCover({book,priority=false}:{book:{cover:string;mark:string;author:string;coverUrl?:string|null};priority?:boolean}) {
+  return <div className="book-scene"><div className="book" style={{background:book.cover}}>{book.coverUrl ? <img className="book-cover-image" src={book.coverUrl} alt={book.mark} loading={priority?"eager":"lazy"} decoding="async" fetchPriority={priority?"high":"auto"}/> : <><div className="book-shine"/><div className="book-brand">MAARIFA<span>BOOKS</span></div><div className="book-title">{book.mark}</div><div className="book-rule"/><div className="book-author">{book.author}</div><div className="book-bottom">SOMA · JIFUNZE · ENDELEA</div></>}</div></div>;
 }
 
 export default function Home() {
@@ -32,7 +32,7 @@ export default function Home() {
     let active = true;
     fetch("/api/books").then(response => response.ok ? response.json() : Promise.reject()).then(data => {
       if (active && Array.isArray(data.books)) setLiveBooks(data.books);
-    }).catch(() => {}).finally(() => {});
+    }).catch(() => {}).finally(() => { if (active) setBooksLoading(false); });
     return () => { active = false; };
   }, []);
 
@@ -110,7 +110,7 @@ export default function Home() {
     const timer = window.setInterval(() => setHeroIndex(index => (index + 1) % displayBooks.length), 4200);
     return () => window.clearInterval(timer);
   }, [displayBooks.length]);
-  return <main>
+  return <main className="home-page">
     <div className="topline"><span>Karibu MaarifaBooks — maarifa yanakufikisha mbali.</span><span className="top-right"><Globe2 size={13}/> Kiswahili <span className="top-sep">|</span> Huduma kwa wateja</span></div>
     <header className="header">
       <button className="icon-btn mobile-menu" aria-label="Fungua menyu" onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
@@ -120,7 +120,7 @@ export default function Home() {
     </header>
     {displayBooks.length > 0 && <section className="hero hero-book-slider" aria-label="Vitabu vinavyopendekezwa">
       
-      <div className="hero-slider-stage" aria-live="polite">{[-2,-1,0,1,2].map(offset => { const book = displayBooks[(heroIndex + offset + displayBooks.length) % displayBooks.length]; return <a key={`${book.id}-${offset}`} href={book.url || "#vitabu"} onClick={event => { if (!book.url) { event.preventDefault(); document.getElementById("vitabu")?.scrollIntoView({behavior:"smooth"}); } }} className={`hero-slide ${offset===0?"is-active":""}`} data-position={offset} style={{"--slide-offset":offset,"--slide-scale":offset===0?1:Math.abs(offset)===1?.82:.66,"zIndex":5-Math.abs(offset),"opacity":Math.abs(offset)===2?.55:Math.abs(offset)===1?.9:1} as React.CSSProperties} aria-label={book.title}><div className="hero-slide-cover"><BookCover book={book}/></div><span className="hero-slide-title">{book.title}</span></a>; })}</div>
+      <div className="hero-slider-stage" aria-live="polite">{[-2,-1,0,1,2].map(offset => { const book = displayBooks[(heroIndex + offset + displayBooks.length) % displayBooks.length]; return <a key={`${book.id}-${offset}`} href={book.url || "#vitabu"} onClick={event => { if (!book.url) { event.preventDefault(); document.getElementById("vitabu")?.scrollIntoView({behavior:"smooth"}); } }} className={`hero-slide ${offset===0?"is-active":""}`} data-position={offset} style={{"--slide-offset":offset,"--slide-scale":offset===0?1:Math.abs(offset)===1?.82:.66,"zIndex":5-Math.abs(offset),"opacity":Math.abs(offset)===2?.55:Math.abs(offset)===1?.9:1} as React.CSSProperties} aria-label={book.title}><div className="hero-slide-cover"><BookCover book={book} priority={offset===0}/></div><span className="hero-slide-title">{book.title}</span></a>; })}</div>
       <div className="hero-slider-caption"><span className="hero-slider-kicker">MAARIFABOOKS INAPENDEKEZA</span><h2>{displayBooks[heroIndex % displayBooks.length]?.title || "Vitabu bora kwa safari yako"}</h2><a href="#vitabu" className="hero-see-more">Tazama vitabu <ArrowRight size={18}/></a></div>
       <div className="hero-slider-dots" aria-label="Chagua kitabu">{displayBooks.slice(0,Math.min(displayBooks.length,7)).map((book,index)=><button key={book.id} className={index===heroIndex%Math.min(displayBooks.length,7)?"active":""} onClick={()=>setHeroIndex(index)} aria-label={`Onyesha ${book.title}`}/>)}</div>
     </section>}
@@ -128,7 +128,7 @@ export default function Home() {
     <section className="catalog" id="vitabu"><div className="section-heading"><div><div className="eyebrow">MAKTABA YETU</div><h2>Vitabu vinavyokupa <em>mwanga</em></h2><p>Chagua kitabu kinacholingana na safari yako.</p></div><a href="#vitabu" className="view-all">Vitabu vyote <ArrowRight size={16}/></a></div>
       <div className="search-row"><div className="searchbox"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Tafuta kitabu, mwandishi au mada..."/>{query&&<button onClick={()=>setQuery("")}>Futa</button>}</div><button className="filter-btn">Makundi <ChevronDown size={16}/></button></div>
       <div className="chips" id="makundi">{categories.map(c=><button key={c} onClick={()=>setCategory(c)} className={category===c?"chip selected":"chip"}>{c}</button>)}</div>
-      <div className="book-grid">{filtered.map((book,index)=><article className="book-card" key={book.id}><div className="cover-wrap"><BookCover book={book}/>{book.tag&&<span className="book-tag">{book.tag}</span>}<button className={saved.includes(book.id)?"save-btn saved":"save-btn"} aria-label="Hifadhi kitabu" onClick={()=>setSaved(s=>s.includes(book.id)?s.filter(x=>x!==book.id):[...s,book.id])}><Heart size={17} fill={saved.includes(book.id)?"currentColor":"none"}/></button></div><div className="book-info"><small>{book.category}</small><h3>{book.title}</h3><p>{book.author}</p><div className="rating"><Star size={13} fill="currentColor"/> {book.rating} <span>(Maoni ya wasomaji)</span></div><div className="price-row"><b>{book.price}</b>{book.old&&<del>{book.old}</del>}</div><button className="details-btn" onClick={()=>book.url ? window.location.assign(book.url) : setLogin(true)}>Tazama kitabu <ArrowRight size={15}/></button></div></article>)}</div>
+      <div className="book-grid">{booksLoading ? Array.from({length:6}).map((_,index)=><article className="book-card book-skeleton" key={`skeleton-${index}`} aria-hidden="true"><div className="cover-wrap"><div className="skeleton-cover"/></div><div className="book-info"><i/><i/><i/></div></article>) : filtered.map((book,index)=><article className="book-card" key={book.id}><div className="cover-wrap"><BookCover book={book}/>{book.tag&&<span className="book-tag">{book.tag}</span>}<button className={saved.includes(book.id)?"save-btn saved":"save-btn"} aria-label="Hifadhi kitabu" onClick={()=>setSaved(s=>s.includes(book.id)?s.filter(x=>x!==book.id):[...s,book.id])}><Heart size={17} fill={saved.includes(book.id)?"currentColor":"none"}/></button></div><div className="book-info"><small>{book.category}</small><h3>{book.title}</h3><p>{book.author}</p><div className="rating"><Star size={13} fill="currentColor"/> {book.rating} <span>(Maoni ya wasomaji)</span></div><div className="price-row"><b>{book.price}</b>{book.old&&<del>{book.old}</del>}</div><button className="details-btn" onClick={()=>book.url ? window.location.assign(book.url) : setLogin(true)}>Tazama kitabu <ArrowRight size={15}/></button></div></article>)}</div>
       {filtered.length===0&&<div className="empty">Hakuna kitabu kilichopatikana. Jaribu neno jingine.</div>}
     </section>
     <section className="seller-banner" id="wauzaji"><div><div className="eyebrow">JIUNGE NA SOKO LETU</div><h2>Una kitabu cha kushirikisha dunia?</h2><p>Fikia wasomaji wengi zaidi kwa kuweka kitabu chako MaarifaBooks.</p></div><a href="#wauzaji" className="primary-btn">Anza kuuza <ArrowRight size={17}/></a></section>
