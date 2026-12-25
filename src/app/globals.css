@@ -320,3 +320,22 @@ html,body,body *{
   .pdf-reader-controls button,.epub-reader-controls button{flex:1;max-width:170px;min-width:0}
   .epub-reader-content{width:100%;max-width:none}
 }
+
+
+/* Reader chapter navigation and narrow-screen layout */
+.pdf-mobile-reader,.epub-reader-shell{width:100%;min-width:0;max-width:100%}
+.pdf-reader-viewport{width:100%;min-width:0}
+.pdf-reader-canvas{max-width:100%;height:auto}
+.pdf-chapter-picker{display:flex;align-items:center;gap:6px;min-width:0}
+.pdf-chapter-picker span{font-size:11px;color:#64748b}
+.pdf-chapter-picker select{max-width:min(42vw,260px);min-width:90px;height:36px;border:1px solid #d7dde6;border-radius:8px;background:#fff;color:#24364b;padding:0 8px;font:inherit;font-size:12px}
+.pdf-no-chapters{margin:0;padding:5px 10px;text-align:center;background:#fff;color:#7b8492;font-size:11px}
+@media(max-width:600px){
+  .book-reader-page{width:100%;max-width:100vw;min-width:0}
+  .pdf-mobile-reader{width:100%;min-width:0}
+  .pdf-reader-viewport{padding-left:8px;padding-right:8px;justify-content:center}
+  .pdf-reader-canvas{max-width:100%;object-fit:contain}
+  .pdf-reader-toolbar{gap:7px;padding:0 8px;font-size:11px}
+  .pdf-chapter-picker{flex:1;justify-content:center}
+  .pdf-chapter-picker select{max-width:36vw;min-width:78px;font-size:11px}
+}
