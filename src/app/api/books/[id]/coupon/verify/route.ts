@@ -5,7 +5,7 @@ import { getPool } from "@/lib/db";
 import { createReaderGrant } from "@/lib/reader-grant";
 
 const schema = z.object({
-  customerPhone: z.string().trim().regex(/^\\+?[0-9]{9,15}$/),
+  customerPhone: z.string().trim().regex(/^\+?[0-9]{9,15}$/),
   couponCode: z.string().trim().regex(/^[0-9]{6}$/)
 });
 
