@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { getPool } from "@/lib/db";
 import { getStorageClient, getStorageConfig } from "@/lib/storage";
 import { verifyReaderGrant } from "@/lib/reader-grant";
@@ -22,15 +21,21 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
     const book = result.rows[0];
     if (!book?.full_file_key) return NextResponse.json({ error: "Faili la kitabu halijapatikana." }, { status: 404 });
     const { bucket } = getStorageConfig();
-    const command = new GetObjectCommand({
-      Bucket: bucket,
-      Key: book.full_file_key,
-      ResponseContentDisposition: "inline",
-      ResponseContentType: book.file_format === "pdf" ? "application/pdf" : "application/epub+zip"
+    const object = await getStorageClient().send(new GetObjectCommand({ Bucket: bucket, Key: book.full_file_key }));
+    if (!object.Body) return NextResponse.json({ error: "Faili la kitabu halijapatikana." }, { status: 404 });
+    const bytes = await object.Body.transformToByteArray();
+    return new NextResponse(bytes, {
+      status: 200,
+      headers: {
+        "Content-Type": book.file_format === "pdf" ? "application/pdf" : "application/epub+zip",
+        "Content-Length": String(bytes.byteLength),
+        "Content-Disposition": "inline",
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff"
+      }
     });
-    const url = await getSignedUrl(getStorageClient(), command, { expiresIn: 300 });
-    return NextResponse.redirect(url, 302);
-  } catch {
+  } catch (error) {
+    console.error("[books/file] Unable to stream reader file:", error);
     return NextResponse.json({ error: "Reader haipatikani kwa sasa." }, { status: 503 });
   }
 }
