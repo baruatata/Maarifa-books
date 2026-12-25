@@ -117,23 +117,6 @@ export default function Home() {
       <a className="active" href="/">Nyumbani</a><a href="#mk-discover">Gundua vitabu</a><a href="/akaunti">Maktaba yangu</a>
     </nav>
     <div className="mk-mobile-search"><Search size={18}/><input aria-label="Tafuta vitabu" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Tafuta kitabu au mwandishi"/>{query&&<button onClick={()=>setQuery("")} aria-label="Futa"><X size={15}/></button>}</div>
-    <section className="soma-hero" aria-label="Karibu MaarifaBooks">
-      <div className="soma-hero-copy">
-        <span className="soma-eyebrow">MAKTABA YA KIDIJITALI</span>
-        <h1>{displayBooks[0] ? <>Endelea na safari ya <em>maarifa</em></> : <>Maarifa yanayoleta <em>maendeleo</em></>}</h1>
-        <p>{displayBooks[0] ? "Gundua vitabu, soma kwa utulivu na panua maarifa yako kila siku." : "Gundua vitabu vya Kiswahili na maarifa mapya katika sehemu moja."}</p>
-        <div className="soma-hero-actions">
-          {displayBooks[0] ? <a className="soma-primary" href={displayBooks[0].url}>Fungua kitabu <ArrowRight size={17}/></a> : <a className="soma-primary" href="#mk-discover">Gundua vitabu <ArrowRight size={17}/></a>}
-          <a className="soma-secondary" href="#mk-discover">Angalia maktaba</a>
-        </div>
-        <div className="soma-hero-note"><BookOpen size={17}/><span>Soma · Jifunze · Endelea</span></div>
-      </div>
-      <div className="soma-hero-art">
-        {displayBooks[0] ? <a href={displayBooks[0].url} className="soma-feature-book"><BookCover book={displayBooks[0]} priority/></a> : <div className="soma-empty-book"><BookOpen size={64}/><strong>MaarifaBooks</strong></div>}
-        {displayBooks[1] && <a href={displayBooks[1].url} className="soma-back-book"><BookCover book={displayBooks[1]}/></a>}
-        <span className="soma-hero-stamp">MAARIFA<br/>YAKO, SAFARI<br/>YAKO</span>
-      </div>
-    </section>
     <section className="mk-category-strip" aria-label="Makundi ya vitabu">{categories.map(cat=><button key={cat} className={category===cat?"active":""} onClick={()=>setCategory(cat)}>{cat}</button>)}</section>
     <section className="mk-section" id="mk-discover">
       <div className="mk-section-heading"><div><span className="mk-eyebrow">MAARIFABOOKS</span><h2>Gundua vitabu</h2></div><span className="mk-result-count">{filtered.length} vitabu</span></div>
