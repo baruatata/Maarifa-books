@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+type Chapter = { title: string; page: number };
+
 export default function PdfReader({ bookId }: { bookId: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
@@ -11,6 +13,7 @@ export default function PdfReader({ bookId }: { bookId: string }) {
   const [pages, setPages] = useState(0);
   const [zoom, setZoom] = useState(1);
   const [width, setWidth] = useState(0);
+  const [chapters, setChapters] = useState<Chapter[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -40,6 +43,24 @@ export default function PdfReader({ bookId }: { bookId: string }) {
         setPages(pdf.numPages);
         setPage(1);
         setError("");
+        const outline = await pdf.getOutline();
+        const found: Chapter[] = [];
+        async function collect(items: any[]) {
+          for (const item of items || []) {
+            if (item.dest) {
+              try {
+                const destination = typeof item.dest === "string" ? await pdf.getDestination(item.dest) : item.dest;
+                if (destination?.[0]) {
+                  const pageIndex = await pdf.getPageIndex(destination[0]);
+                  found.push({ title: String(item.title || `Sura ${pageIndex + 1}`), page: pageIndex + 1 });
+                }
+              } catch {}
+            }
+            if (item.items?.length) await collect(item.items);
+          }
+        }
+        await collect(outline || []);
+        if (active) setChapters(found.sort((a, b) => a.page - b.page));
       } catch {
         if (active) setError("PDF haijafunguka. Hakikisha una ruhusa ya kusoma na ujaribu tena.");
       } finally {
@@ -62,13 +83,12 @@ export default function PdfReader({ bookId }: { bookId: string }) {
       const canvas = canvasRef.current;
       if (!pdf || !canvas || !width) return;
       try {
-        if (renderRef.current) {
-          try { renderRef.current.cancel(); } catch {}
-        }
+        try { renderRef.current?.cancel(); } catch {}
         const pdfPage = await pdf.getPage(page);
         if (!active) return;
         const base = pdfPage.getViewport({ scale: 1 });
-        const fit = Math.max(180, width - 24) / base.width;
+        const availableWidth = Math.max(220, width - 20);
+        const fit = availableWidth / base.width;
         const viewport = pdfPage.getViewport({ scale: fit * zoom });
         const ratio = Math.min(window.devicePixelRatio || 1, 2);
         const context = canvas.getContext("2d");
@@ -91,6 +111,13 @@ export default function PdfReader({ bookId }: { bookId: string }) {
   return <section className="pdf-mobile-reader" aria-label="Kisomaji cha PDF">
     <div className="pdf-reader-toolbar">
       <span>Ukurasa {pages ? page : "—"} / {pages || "—"}</span>
+      {chapters.length > 0 && <label className="pdf-chapter-picker">
+        <span>Sura</span>
+        <select value={chapters.filter(c => c.page <= page).at(-1)?.page ?? ""} onChange={e => setPage(Number(e.target.value))}>
+          <option value="" disabled>Chagua sura</option>
+          {chapters.map((chapter, index) => <option key={`${chapter.page}-${index}`} value={chapter.page}>{chapter.title}</option>)}
+        </select>
+      </label>}
       <div className="pdf-zoom-controls">
         <button type="button" onClick={() => setZoom(v => Math.max(.75, +(v - .15).toFixed(2)))} aria-label="Punguza ukubwa">A−</button>
         <button type="button" onClick={() => setZoom(v => Math.min(2, +(v + .15).toFixed(2)))} aria-label="Ongeza ukubwa">A+</button>
@@ -101,6 +128,7 @@ export default function PdfReader({ bookId }: { bookId: string }) {
       {error && <p className="reader-error">{error}</p>}
       <canvas ref={canvasRef} className="pdf-reader-canvas" />
     </div>
+    {chapters.length === 0 && !loading && <p className="pdf-no-chapters">Kitabu hiki hakina orodha ya sura iliyohifadhiwa ndani ya PDF.</p>}
     <div className="pdf-reader-controls">
       <button type="button" disabled={page <= 1 || loading} onClick={() => setPage(p => Math.max(1, p - 1))}>← Nyuma</button>
       <button type="button" disabled={page >= pages || loading} onClick={() => setPage(p => Math.min(pages, p + 1))}>Mbele →</button>
