@@ -959,3 +959,6 @@ html,body,body *{
  .mk-grid-cover .book-scene{transform:scale(.8)}
  .mk-grid-info{padding-top:9px}
 }
+
+/* Homepage: render cover images as soon as the browser has decoded them; keep the book artwork visible underneath while loading. */
+.mb-kindle .book-cover-image{opacity:1!important;transition:none!important;background:transparent}
