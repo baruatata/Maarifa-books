@@ -28,6 +28,7 @@ export default function Home() {
   const [saved,setSaved] = useState<Array<string|number>>([]);
   const [heroIndex,setHeroIndex] = useState(0);
   const [liveBooks,setLiveBooks] = useState<Array<{id:string;title:string;author_name:string;category:string;access_type:"free"|"paid";price_tzs:number;description:string;cover_image_url:string|null}>>([]);
+  const [booksLoading,setBooksLoading] = useState(true);
   useEffect(() => {
     let active = true;
     fetch("/api/books").then(response => response.ok ? response.json() : Promise.reject()).then(data => {
