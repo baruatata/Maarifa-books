@@ -869,3 +869,93 @@ html,body,body *{
  .mk-book-skeleton{height:205px;width:150px;flex-basis:150px}
  .mk-grid-skeleton{height:255px}
 }
+
+
+/* Soma reference direction: warm editorial library styling. Homepage only. */
+.mb-kindle{background:#f8f6ef!important;color:#253b31!important;font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important;padding-bottom:0!important}
+.mb-kindle *{font-family:inherit}
+.mk-header{height:78px;max-width:1320px;border-bottom:1px solid #dedfd3;background:#fffdf7;padding:0 5%;gap:22px}
+.mk-brand{font:700 31px Georgia,serif!important;letter-spacing:-1.7px;color:#203e30}
+.mk-header-tools{gap:14px}
+.mk-search{background:#fff;border-color:#d6dacd;height:44px}
+.mk-search input{font:400 14px system-ui,sans-serif}
+.mk-account{border:1px solid #c8d4c4;background:#fffdf7;color:#294e39}
+.mk-primary-nav{height:51px;max-width:none;padding:0 max(5%,calc((100vw - 1320px)/2));background:#fffdf7;border-bottom:1px solid #dedfd3;justify-content:flex-end;gap:8px;color:#42584a}
+.mk-primary-nav a{padding:0 15px;border-radius:22px}
+.mk-primary-nav a.active{background:#e4eadc;color:#254732}
+.mk-primary-nav a.active:after{display:none}
+.mk-mobile-search{background:#fffdf7;border-color:#d6dacd}
+.soma-hero{max-width:1320px;min-height:345px;margin:28px auto 0;padding:0 4.5%;border-radius:18px;overflow:hidden;position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1fr;align-items:center;background:#173e30;color:#fff9e9;box-shadow:0 9px 24px #223e2d18}
+.soma-hero:before{content:"";position:absolute;z-index:-1;inset:0 0 0 43%;background:radial-gradient(circle at 70% 28%,#e8d39a 0 5%,transparent 5.3%),linear-gradient(145deg,#789776 0%,#365b48 54%,#244534 100%);clip-path:polygon(0 42%,18% 28%,31% 38%,51% 8%,68% 29%,82% 18%,100% 36%,100% 100%,0 100%)}
+.soma-hero-copy{padding:38px 0;max-width:540px}
+.soma-eyebrow{font-size:10px;letter-spacing:2px;font-weight:750;color:#d7dfaa}
+.soma-hero h1{font:400 clamp(36px,4.4vw,60px)/1.05 Georgia,serif;letter-spacing:-2px;color:#fff6db;margin:14px 0 12px;max-width:520px}
+.soma-hero h1 em{color:#e5d8a8;font-style:italic}
+.soma-hero-copy>p{font-size:15px;line-height:1.7;color:#d6dfca;max-width:420px}
+.soma-hero-actions{display:flex;align-items:center;gap:19px;margin-top:22px;flex-wrap:wrap}
+.soma-primary,.soma-secondary{min-height:43px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 18px;border-radius:24px;font-size:12px;font-weight:700}
+.soma-primary{background:#dce7b6;color:#233d2b}
+.soma-secondary{border:1px solid #8da68b;color:#f6f3dd}
+.soma-hero-note{display:flex;align-items:center;gap:9px;margin-top:27px;color:#d7dfaa;font-size:11px;letter-spacing:.8px}
+.soma-hero-art{height:300px;position:relative;display:flex;align-items:center;justify-content:center}
+.soma-feature-book,.soma-back-book{position:absolute;width:160px;height:230px;display:block;filter:drop-shadow(10px 14px 12px #14251e66)}
+.soma-feature-book{z-index:2;transform:rotate(-7deg);margin-left:-40px}
+.soma-back-book{transform:rotate(8deg) translate(75px,-3px);opacity:.88}
+.soma-feature-book .book-scene,.soma-back-book .book-scene{transform:scale(.83)}
+.soma-hero-stamp{position:absolute;right:0;bottom:18px;color:#f2e6c2;font:10px/1.5 Georgia,serif;letter-spacing:2px;text-align:center;border:1px solid #d7dfaa77;border-radius:50%;width:83px;height:83px;display:grid;place-content:center;transform:rotate(10deg)}
+.soma-empty-book{width:150px;height:210px;background:linear-gradient(145deg,#d7a77e,#50372e);border-left:7px solid #3c3128;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff4d8;box-shadow:12px 15px 20px #14251e66;transform:rotate(-7deg)}
+.soma-empty-book strong{font:22px Georgia,serif}
+.mk-category-strip{max-width:1320px;margin:21px auto 0;padding:0 5% 8px}
+.mk-category-strip button{background:#fffdf7;border-color:#d7dccf;color:#4c6151;font-size:12px}
+.mk-category-strip button.active{background:#294e39;border-color:#294e39}
+.mk-section{max-width:1320px;margin:35px auto 0;padding:0 5%}
+.mk-section-heading{margin-bottom:17px}
+.mk-eyebrow{color:#647b61;font-size:10px;letter-spacing:2px}
+.mk-section-heading h2{font:400 clamp(27px,3vw,36px)/1.15 Georgia,serif;letter-spacing:-1.1px;color:#253b31}
+.mk-result-count{color:#657469;font-size:12px}
+.mk-book-rail{gap:23px;padding:3px 2px 18px}
+.mk-book-item{width:174px;flex:0 0 174px}
+.mk-book-cover{height:238px;background:#f0eee6;border-radius:3px 8px 8px 3px;box-shadow:inset 5px 0 7px #0003,3px 7px 12px #203a2928}
+.mk-book-cover .book-scene{transform:scale(.92)}
+.mk-book-meta h3,.mk-grid-info h3{font:400 17px/1.22 Georgia,serif;color:#253b31}
+.mk-book-meta p,.mk-grid-info p{color:#657469}
+.mk-book-meta strong,.mk-grid-info strong{color:#294e39}
+.mk-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 20px}
+.mk-grid-cover{height:238px;background:#f0eee6;border-radius:3px 8px 8px 3px;box-shadow:inset 5px 0 7px #0002,3px 7px 12px #203a2920}
+.mk-grid-cover .book-scene{transform:scale(.92)}
+.mk-grid-info{padding:11px 1px 0}
+.mk-grid-info h3{font-size:16px}
+.mk-empty{color:#657469}
+@media(max-width:900px){.soma-hero{margin-left:20px;margin-right:20px;padding:0 28px}.mk-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.mk-section{padding-left:22px;padding-right:22px}}
+@media(max-width:620px){
+ .mk-header{height:62px;padding:0 14px;background:#fffdf7}
+ .mk-brand{font-size:24px!important}
+ .mk-primary-nav{height:47px;justify-content:flex-start;gap:14px;padding:0 14px;overflow-x:auto;white-space:nowrap}
+ .mk-primary-nav a{padding:0 11px}
+ .mk-mobile-search{margin:11px 14px 0;height:42px}
+ .soma-hero{display:block;min-height:380px;margin:14px 12px 0;padding:0 20px;border-radius:15px}
+ .soma-hero-copy{padding:23px 0 0;position:relative;z-index:2}
+ .soma-hero h1{font-size:37px;max-width:300px;margin:10px 0}
+ .soma-hero-copy>p{font-size:13px;max-width:290px}
+ .soma-hero-actions{margin-top:14px;gap:8px}
+ .soma-primary,.soma-secondary{min-height:39px;padding:0 13px;font-size:11px}
+ .soma-hero-note{display:none}
+ .soma-hero-art{height:155px;margin-top:-1px;justify-content:center}
+ .soma-feature-book,.soma-back-book{width:102px;height:145px}
+ .soma-feature-book{margin-left:-32px}
+ .soma-back-book{transform:rotate(8deg) translate(50px,-1px)}
+ .soma-feature-book .book-scene,.soma-back-book .book-scene{transform:scale(.53)}
+ .soma-hero-stamp{width:59px;height:59px;font-size:7px;right:3px;bottom:7px}
+ .mk-category-strip{margin-top:17px;padding:0 14px 7px}
+ .mk-section{margin:28px 0 0;padding:0 14px}
+ .mk-section-heading h2{font-size:26px}
+ .mk-book-rail{gap:15px;margin-right:-14px;padding-right:14px}
+ .mk-book-item{width:145px;flex-basis:145px}
+ .mk-book-cover{height:198px}
+ .mk-book-cover .book-scene{transform:scale(.77)}
+ .mk-book-meta h3,.mk-grid-info h3{font-size:14px}
+ .mk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
+ .mk-grid-cover{height:207px}
+ .mk-grid-cover .book-scene{transform:scale(.8)}
+ .mk-grid-info{padding-top:9px}
+}
