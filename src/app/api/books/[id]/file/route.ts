@@ -24,7 +24,9 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
     const object = await getStorageClient().send(new GetObjectCommand({ Bucket: bucket, Key: book.full_file_key }));
     if (!object.Body) return NextResponse.json({ error: "Faili la kitabu halijapatikana." }, { status: 404 });
     const bytes = await object.Body.transformToByteArray();
-    return new NextResponse(bytes, {
+    const body = new ArrayBuffer(bytes.byteLength);
+    new Uint8Array(body).set(bytes);
+    return new NextResponse(body, {
       status: 200,
       headers: {
         "Content-Type": book.file_format === "pdf" ? "application/pdf" : "application/epub+zip",
