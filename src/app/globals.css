@@ -772,3 +772,100 @@ html,body,body *{
  .mk-seller-callout p{font-size:12px}
  .mk-seller-callout button{font-size:11px}
 }
+
+
+/* Clean Kindle-inspired storefront typography and spacing */
+.mb-kindle{font-family:Arial,Helvetica,sans-serif!important;color:#202124;background:#fff;padding:0 0 36px!important}
+.mb-kindle *{font-family:inherit}
+.mk-header{height:76px;max-width:1320px;padding:0 5.2%;display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid #e7e7e7}
+.mk-brand{position:static;transform:none;font-size:29px;font-weight:700;letter-spacing:-1.25px;color:#171717}
+.mk-brand-word{display:block}
+.mk-header-tools{display:flex;align-items:center;gap:18px;min-width:0;flex:1;justify-content:flex-end}
+.mk-search{display:flex;align-items:center;gap:12px;width:min(100%,430px);height:43px;margin:0;padding:0 16px;border:1px solid #bfc4c8;border-radius:24px;background:#fff;color:#565e64}
+.mk-search input,.mk-mobile-search input{font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:400;letter-spacing:0;color:#202124}
+.mk-search input::placeholder,.mk-mobile-search input::placeholder{color:#777f85}
+.mk-search button,.mk-mobile-search button{display:grid;place-items:center}
+.mk-account{width:42px;height:42px;border:1px solid #d9dddf;border-radius:50%;display:grid;place-items:center;padding:0;color:#242a2e}
+.mk-primary-nav{height:54px;max-width:1320px;margin:auto;padding:0 5.2%;display:flex;justify-content:flex-start;gap:36px;border-bottom:1px solid #e7e7e7;font-size:15px;font-weight:500;color:#454b50}
+.mk-primary-nav a{padding:0 1px}
+.mk-primary-nav a.active{font-weight:700;color:#171717}
+.mk-primary-nav a.active:after{height:3px;background:#f2b21b}
+.mk-mobile-search{display:none}
+.mk-category-strip{max-width:1320px;margin:22px auto 0;padding:0 5.2% 8px;gap:9px}
+.mk-category-strip button{padding:9px 16px;border:1px solid #cfd3d5;border-radius:22px;font-size:13px;font-weight:400;color:#30363a;background:#fff}
+.mk-category-strip button.active{background:#252b30;color:#fff;border-color:#252b30}
+.mk-section{max-width:1320px;margin:38px auto 0;padding:0 5.2%}
+.mk-section-heading{margin-bottom:20px}
+.mk-eyebrow{font-size:10px;font-weight:700;letter-spacing:1.5px;color:#7a6a42}
+.mk-section-heading h2{font-family:Arial,Helvetica,sans-serif;font-size:25px;line-height:1.25;font-weight:700;letter-spacing:-.55px;color:#202124;margin:7px 0 0}
+.mk-result-count{font-size:13px;color:#70777c}
+.mk-book-rail{gap:25px;padding:2px 2px 18px}
+.mk-book-item{width:190px;flex:0 0 190px}
+.mk-book-cover{height:258px;background:#f5f5f4;border-radius:2px;box-shadow:0 1px 3px #00000012}
+.mk-book-cover .book-scene{transform:scale(1)}
+.mk-book-cover>span{top:9px;left:9px;padding:6px 8px;font-size:11px;border:1px solid #ececec}
+.mk-book-meta{padding-top:12px}
+.mk-book-meta small,.mk-grid-info>small{font-size:11px;letter-spacing:.2px;color:#737b80;text-transform:none}
+.mk-book-meta h3,.mk-grid-info h3{font-size:15px;line-height:1.38;font-weight:600;letter-spacing:-.15px;margin:6px 0 4px;color:#202124}
+.mk-book-meta p,.mk-grid-info p{font-size:13px;line-height:1.4;font-weight:400;color:#656d72;margin:0 0 7px}
+.mk-book-meta strong,.mk-grid-info strong{font-size:13px;font-weight:700;color:#202124}
+.mk-all-books{margin-top:36px;padding-bottom:8px}
+.mk-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:24px 20px}
+.mk-grid-card{border:0;border-radius:0;background:transparent;overflow:visible}
+.mk-grid-cover{height:260px;background:#f5f5f4;border-radius:2px;box-shadow:0 1px 3px #00000012}
+.mk-grid-cover .book-scene{transform:scale(1)}
+.mk-grid-info{padding:11px 1px 0}
+.mk-grid-info h3{margin:6px 0 4px}
+.mk-grid-info>div{margin-top:8px}
+.mk-grid-info button{width:32px;height:32px;border:1px solid #cfd3d5;border-radius:50%;background:#fff}
+.mk-empty{padding:50px 15px;color:#737b80}
+.mk-empty strong{font-size:15px;font-weight:600;color:#30363a}
+.mk-empty p{font-size:13px}
+.mk-book-skeleton{height:258px;width:190px;flex-basis:190px}
+.mk-grid-skeleton{height:310px;background:#f3f3f2}
+@media(max-width:900px){
+ .mk-header{padding:0 22px}
+ .mk-brand{font-size:26px}
+ .mk-primary-nav{padding:0 22px}
+ .mk-category-strip{padding-left:22px;padding-right:22px}
+ .mk-section{padding-left:22px;padding-right:22px}
+ .mk-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+}
+@media(max-width:620px){
+ .mb-kindle{padding-bottom:24px!important}
+ .mk-header{height:62px;padding:0 14px;gap:10px}
+ .mk-brand{font-size:23px;letter-spacing:-1px}
+ .mk-header-tools{flex:0 0 auto;gap:9px}
+ .mk-search{display:none}
+ .mk-account{width:36px;height:36px;border:0}
+ .mk-account svg{width:21px;height:21px}
+ .mk-primary-nav{height:47px;padding:0 15px;gap:27px;font-size:13px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+ .mk-primary-nav::-webkit-scrollbar{display:none}
+ .mk-mobile-search{display:flex;height:43px;margin:12px 14px 0;padding:0 14px;border-radius:24px}
+ .mk-mobile-search input{font-size:13px}
+ .mk-category-strip{margin:17px 0 0;padding:0 14px 7px;gap:8px}
+ .mk-category-strip button{font-size:12px;padding:8px 13px}
+ .mk-section{margin:29px 0 0;padding:0 14px}
+ .mk-section-heading{margin-bottom:15px}
+ .mk-eyebrow{font-size:9px}
+ .mk-section-heading h2{font-size:21px;letter-spacing:-.35px}
+ .mk-result-count{font-size:11px}
+ .mk-book-rail{gap:16px;margin-right:-14px;padding:1px 14px 16px 1px}
+ .mk-book-item{width:150px;flex:0 0 150px}
+ .mk-book-cover{height:205px}
+ .mk-book-cover .book-scene{transform:scale(.78)}
+ .mk-book-cover>span{font-size:10px}
+ .mk-book-meta{padding-top:9px}
+ .mk-book-meta small,.mk-grid-info>small{font-size:10px}
+ .mk-book-meta h3,.mk-grid-info h3{font-size:13px;line-height:1.35}
+ .mk-book-meta p,.mk-grid-info p{font-size:11px}
+ .mk-book-meta strong,.mk-grid-info strong{font-size:12px}
+ .mk-all-books{margin-top:25px}
+ .mk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 13px}
+ .mk-grid-cover{height:205px}
+ .mk-grid-cover .book-scene{transform:scale(.78)}
+ .mk-grid-info{padding:9px 1px 0}
+ .mk-grid-info button{width:29px;height:29px}
+ .mk-book-skeleton{height:205px;width:150px;flex-basis:150px}
+ .mk-grid-skeleton{height:255px}
+}
