@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPool } from "@/lib/db";
 import EpubReader from "./EpubReader";
+import PdfReader from "./PdfReader";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,6 @@ export default async function ReaderPage({ params }: { params: Promise<{ id: str
     </header>
     {book.file_format === "epub"
       ? <EpubReader bookId={book.id} />
-      : <iframe className="pdf-reader-frame" src={`/api/books/${book.id}/file`} title={book.title} />}
+      : <PdfReader bookId={book.id} />}
   </main>;
 }
