@@ -1007,3 +1007,37 @@ html,body,body *{
  .mk-mobile-tabs .active{color:#171717;font-weight:700}
  .mk-mobile-tabs .active svg{stroke-width:2.5}
 }
+
+
+/* BookVerse-inspired MaarifaBooks storefront — homepage only */
+.mb-bookverse-hero{max-width:1440px;margin:0 auto;min-height:640px;position:relative;overflow:hidden;padding:54px 4.5% 0;background:linear-gradient(180deg,#fff 0%,#fff 36%,#fff2e9 70%,#ff9a54 100%);color:#080808}
+.mb-hero-topline{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gap:5%;align-items:start;position:relative;z-index:2}
+.mb-hero-copy h1{font:800 clamp(46px,5.2vw,78px)/1.02 Arial,Helvetica,sans-serif;letter-spacing:-4px;max-width:800px;margin:12px 0 26px;color:#080808}
+.mb-hero-copy h1 span{color:#ed1717}
+.mb-hero-description{font:400 17px/1.55 Arial,Helvetica,sans-serif;max-width:390px;margin:20px 0 0;color:#181818}
+.mb-hero-cta{height:52px;display:inline-flex;align-items:center;gap:18px;padding:0 20px;border:1px solid #e5e5e5;border-radius:18px;background:#fff;color:#111;font:700 15px Arial,Helvetica,sans-serif;box-shadow:0 3px 10px #00000008}
+.mb-hero-cta svg{color:#ed1717}
+.mb-hero-art{position:absolute;left:11%;right:11%;top:185px;height:400px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.mb-hero-art svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 18px 18px #6c321d24)}
+.mb-book-search{position:relative;z-index:3;display:grid;grid-template-columns:1fr 1fr 1.1fr 164px;gap:12px;align-items:end;margin:360px auto 0;padding:18px 20px 20px;max-width:1280px;border-radius:24px;background:#fff9f5eF;box-shadow:0 10px 35px #7b3b1d18;backdrop-filter:blur(10px)}
+.mb-book-search label{min-width:0;display:flex;flex-direction:column;gap:9px}
+.mb-book-search label span{display:flex;align-items:center;gap:9px;color:#171717;font:700 14px Arial,Helvetica,sans-serif}
+.mb-book-search input{height:54px;min-width:0;width:100%;padding:0 17px;border:1px solid #ededed;border-radius:17px;background:#fff;color:#222;font:400 15px Arial,Helvetica,sans-serif;outline:none}
+.mb-book-search input:focus{border-color:#e51b1b;box-shadow:0 0 0 3px #e51b1b14}
+.mb-book-search>button{height:54px;border:0;border-radius:17px;background:#ed1717;color:#fff;font:700 16px Arial,Helvetica,sans-serif}
+.mb-book-search>button:hover{background:#ca1010}
+@media(max-width:900px){.mb-bookverse-hero{min-height:590px;padding:38px 4% 0}.mb-hero-topline{grid-template-columns:1fr .8fr;gap:22px}.mb-hero-copy h1{font-size:clamp(38px,6vw,56px);letter-spacing:-2.5px}.mb-hero-description{font-size:14px}.mb-hero-art{left:5%;right:5%;top:190px;height:330px}.mb-book-search{grid-template-columns:1fr 1fr;margin-top:320px}.mb-book-search>button{grid-column:span 2}}
+@media(max-width:620px){
+ .mb-bookverse-hero{min-height:620px;padding:25px 16px 0;background:linear-gradient(180deg,#fff 0%,#fff 27%,#fff0e5 63%,#ff9950 100%)}
+ .mb-hero-topline{display:flex;flex-direction:column;gap:8px}
+ .mb-hero-copy h1{font-size:39px;line-height:1.02;letter-spacing:-2px;margin:8px 0 15px;max-width:360px}
+ .mb-hero-cta{height:42px;padding:0 15px;border-radius:14px;font-size:13px}
+ .mb-hero-description{font-size:13px;line-height:1.45;margin:5px 0 0;max-width:350px}
+ .mb-hero-art{top:250px;left:0;right:0;height:235px}
+ .mb-book-search{grid-template-columns:1fr;gap:11px;margin:215px 0 0;padding:15px;border-radius:19px}
+ .mb-book-search label{gap:6px}
+ .mb-book-search label span{font-size:12px}
+ .mb-book-search input{height:43px;border-radius:12px;font-size:13px}
+ .mb-book-search>button{grid-column:auto;height:46px;border-radius:12px}
+ .mk-category-strip{margin-top:18px}
+}

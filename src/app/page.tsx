@@ -12,6 +12,9 @@ function BookCover({book,priority=false}:{book:{cover:string;mark:string;author:
 
 export default function Home() {
   const [query,setQuery] = useState("");
+  const [authorSearch,setAuthorSearch] = useState("");
+  const [titleSearch,setTitleSearch] = useState("");
+  const [keywordSearch,setKeywordSearch] = useState("");
   const [category,setCategory] = useState("Zote");
   const [menu,setMenu] = useState(false);
   const [login,setLogin] = useState(false);
@@ -104,7 +107,10 @@ export default function Home() {
     coverUrl: book.cover_image_url,
     url: `/vitabu/${book.id}`
   })), [liveBooks]);
-  const filtered = useMemo(()=>displayBooks.filter(b=>(category==="Zote"||b.category===category)&&((b.title+" "+b.author+" "+b.category).toLowerCase().includes(query.toLowerCase()))),[query,category,displayBooks]);
+  const filtered = useMemo(()=>displayBooks.filter(b=>{
+    const haystack=(b.title+" "+b.author+" "+b.category).toLowerCase();
+    return (category==="Zote"||b.category===category) && (!query || haystack.includes(query.toLowerCase())) && (!authorSearch || b.author.toLowerCase().includes(authorSearch.toLowerCase())) && (!titleSearch || b.title.toLowerCase().includes(titleSearch.toLowerCase())) && (!keywordSearch || haystack.includes(keywordSearch.toLowerCase()));
+  }),[query,category,displayBooks,authorSearch,titleSearch,keywordSearch]);
   const prioritizedCovers = displayBooks.filter(book=>book.coverUrl).slice(0,6);
   return <main className="mb-kindle">
     {prioritizedCovers.map(book=><link key={book.url} rel="preload" as="image" href={book.coverUrl!} fetchPriority="high"/>)}
@@ -118,7 +124,34 @@ export default function Home() {
     <nav className="mk-primary-nav" aria-label="Menyu kuu">
       <a className="active" href="/">Nyumbani</a><a href="#mk-discover">Gundua vitabu</a><a href="/akaunti">Maktaba yangu</a>
     </nav>
-    <div className="mk-mobile-search"><Search size={18}/><input aria-label="Tafuta vitabu" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Tafuta kitabu au mwandishi"/>{query&&<button onClick={()=>setQuery("")} aria-label="Futa"><X size={15}/></button>}</div>
+    <section className="mb-bookverse-hero" aria-labelledby="mb-hero-title">
+      <div className="mb-hero-topline">
+        <div className="mb-hero-copy">
+          <h1 id="mb-hero-title">Tafuta Kitabu Chako <span>Kizuri</span> Kinachofuata</h1>
+          <a className="mb-hero-cta" href="#mk-discover">Ona Vitabu <ArrowRight size={20}/></a>
+        </div>
+        <p className="mb-hero-description">Gundua vitabu vya aina mbalimbali kutoka kwa waandishi na wauzaji waaminifu. Pata maarifa mapya, vitabu vinavyopendwa na hazina za kusoma — sehemu moja.</p>
+      </div>
+      <div className="mb-hero-art" aria-hidden="true">
+        <svg viewBox="0 0 1100 520" role="img">
+          <defs><linearGradient id="mb-page" x1="0" y1="0" x2="0.2" y2="1"><stop stopColor="#fffdf5"/><stop offset="1" stopColor="#e9c99f"/></linearGradient><linearGradient id="mb-cover" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#075b45"/><stop offset="1" stopColor="#063c32"/></linearGradient></defs>
+          <path d="M550 420 C420 365 280 305 115 220 L120 430 C285 485 420 510 550 492Z" fill="url(#mb-cover)" stroke="#06382e" strokeWidth="10"/>
+          <path d="M550 420 C680 365 820 305 985 220 L980 430 C815 485 680 510 550 492Z" fill="url(#mb-cover)" stroke="#06382e" strokeWidth="10"/>
+          <path d="M550 415 C420 325 275 270 130 205 C210 125 360 180 550 390Z" fill="url(#mb-page)" stroke="#d7a56b" strokeWidth="5"/>
+          <path d="M550 415 C680 325 825 270 970 205 C890 125 740 180 550 390Z" fill="url(#mb-page)" stroke="#d7a56b" strokeWidth="5"/>
+          <path d="M550 390 C435 280 330 220 225 185 M550 390 C665 280 770 220 875 185" fill="none" stroke="#d49a5b" strokeWidth="4" opacity=".8"/>
+          <path d="M120 380 C65 365 42 400 66 456 C88 502 190 520 260 492 L360 465 L275 402 C220 360 165 350 120 380Z" fill="#a85f42"/>
+          <path d="M980 380 C1035 365 1058 400 1034 456 C1012 502 910 520 840 492 L740 465 L825 402 C880 360 935 350 980 380Z" fill="#a85f42"/>
+          <path d="M88 410 C100 370 140 365 155 404 L170 456 M130 400 C145 370 183 375 194 418 L205 466 M970 410 C960 370 920 365 905 404 L890 456 M930 400 C915 370 877 375 866 418 L855 466" fill="none" stroke="#d58d6d" strokeWidth="20" strokeLinecap="round"/>
+        </svg>
+      </div>
+      <form className="mb-book-search" onSubmit={event=>{event.preventDefault();setQuery("");document.getElementById("mk-discover")?.scrollIntoView({behavior:"smooth"});}}>
+        <label><span><UserRound size={17}/> Mwandishi</span><input value={authorSearch} onChange={e=>setAuthorSearch(e.target.value)} placeholder="Ingiza mwandishi"/></label>
+        <label><span><BookOpen size={17}/> Jina la kitabu</span><input value={titleSearch} onChange={e=>setTitleSearch(e.target.value)} placeholder="Ingiza jina la kitabu"/></label>
+        <label><span><Search size={17}/> Neno muhimu au ISBN</span><input value={keywordSearch} onChange={e=>setKeywordSearch(e.target.value)} placeholder="Ingiza neno muhimu au ISBN"/></label>
+        <button type="submit">Tafuta</button>
+      </form>
+    </section>
     <section className="mk-category-strip" aria-label="Makundi ya vitabu">{categories.map(cat=><button key={cat} className={category===cat?"active":""} onClick={()=>setCategory(cat)}>{cat}</button>)}</section>
     <section className="mk-section" id="mk-discover">
       <div className="mk-section-heading"><div><span className="mk-eyebrow">MAARIFABOOKS</span><h2>Gundua vitabu</h2></div><span className="mk-result-count">{filtered.length} vitabu</span></div>
