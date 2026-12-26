@@ -966,3 +966,44 @@ html,body,body *{
 /* Homepage cover placeholders: do not show a tinted block before the actual cover image appears. */
 .mb-kindle .mk-book-cover,.mb-kindle .mk-grid-cover{background:transparent!important}
 .mb-kindle .book-scene:has(.book-cover-image),.mb-kindle .book:has(.book-cover-image){background:transparent!important}
+
+
+/* Mobile Kindle-app navigation and storefront layout. Homepage only. */
+.mk-mobile-tabs{display:none}
+@media(max-width:620px){
+ .mb-kindle{background:#fff!important;color:#202124!important;padding-bottom:82px!important}
+ .mk-header{height:58px;padding:0 16px;border-bottom:1px solid #e7e7e7}
+ .mk-brand{font-family:Arial,Helvetica,sans-serif!important;font-size:23px!important;font-weight:700!important;letter-spacing:-1px!important;color:#171717!important}
+ .mk-header-tools{gap:6px}
+ .mk-account{width:40px;height:40px;border:0;background:transparent}
+ .mk-primary-nav{display:none}
+ .mk-mobile-search{height:44px;margin:10px 16px 0;border:1px solid #c7cbd0;border-radius:24px;background:#f7f8f8;padding:0 14px}
+ .mk-mobile-search input{font-size:14px}
+ .mk-category-strip{margin:15px 0 0;padding:0 16px 7px;gap:8px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+ .mk-category-strip::-webkit-scrollbar{display:none}
+ .mk-category-strip button{flex:0 0 auto;background:#fff;border-color:#d8dadd;color:#30363a;font-size:12px;padding:8px 14px}
+ .mk-category-strip button.active{background:#252b30;border-color:#252b30;color:#fff}
+ .mk-section{margin:26px 0 0;padding:0 16px}
+ .mk-section-heading{margin-bottom:14px}
+ .mk-section-heading h2{font-family:Arial,Helvetica,sans-serif!important;font-size:21px;font-weight:700;letter-spacing:-.45px;color:#202124}
+ .mk-eyebrow{font-size:9px;letter-spacing:1.2px;color:#6b7075}
+ .mk-result-count{font-size:11px;color:#70777c}
+ .mk-book-rail{gap:16px;margin-right:-16px;padding:2px 16px 16px 1px}
+ .mk-book-item{width:154px;flex:0 0 154px}
+ .mk-book-cover{height:214px;background:transparent!important;box-shadow:none;border-radius:0}
+ .mk-book-cover .book-scene{transform:scale(.84)}
+ .mk-book-meta{padding-top:9px}
+ .mk-book-meta h3{font-size:13px;line-height:1.35;font-weight:600}
+ .mk-book-meta p{font-size:11px}
+ .mk-all-books{margin-top:27px}
+ .mk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}
+ .mk-grid-cover{height:214px;background:transparent!important;box-shadow:none;border-radius:0}
+ .mk-grid-cover .book-scene{transform:scale(.84)}
+ .mk-grid-info{padding:9px 1px 0}
+ .mk-grid-info h3{font-size:13px;line-height:1.35;font-weight:600}
+ .mk-grid-info p{font-size:11px}
+ .mk-mobile-tabs{position:fixed;z-index:80;left:0;right:0;bottom:0;height:66px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-around;background:#fff;border-top:1px solid #e1e3e5}
+ .mk-mobile-tabs a,.mk-mobile-tabs button{min-width:62px;min-height:48px;padding:2px 4px;border:0;background:transparent;color:#687078;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:400 10px Arial,Helvetica,sans-serif}
+ .mk-mobile-tabs .active{color:#171717;font-weight:700}
+ .mk-mobile-tabs .active svg{stroke-width:2.5}
+}
