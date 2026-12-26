@@ -962,3 +962,7 @@ html,body,body *{
 
 /* Homepage: render cover images as soon as the browser has decoded them; keep the book artwork visible underneath while loading. */
 .mb-kindle .book-cover-image{opacity:1!important;transition:none!important;background:transparent}
+
+/* Homepage cover placeholders: do not show a tinted block before the actual cover image appears. */
+.mb-kindle .mk-book-cover,.mb-kindle .mk-grid-cover{background:transparent!important}
+.mb-kindle .book-scene:has(.book-cover-image),.mb-kindle .book:has(.book-cover-image){background:transparent!important}
