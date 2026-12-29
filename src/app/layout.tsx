@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./maarifabooks-3d.css";
 
 export const metadata: Metadata = {
   title: "MaarifaBooks — Soma · Jifunze · Endelea",
