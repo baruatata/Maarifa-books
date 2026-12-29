@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 type Chapter = { title: string; page: number };
 
-export default function PdfReader({ bookId }: { bookId: string }) {
+export default function PdfReader({ bookId, endpoint }: { bookId: string; endpoint?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const pdfRef = useRef<any>(null);
@@ -36,7 +36,7 @@ export default function PdfReader({ bookId }: { bookId: string }) {
         setLoading(true);
         const pdfjs = await import("pdfjs-dist");
         pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
-        loadingTask = pdfjs.getDocument({ url: `/api/books/${bookId}/file`, withCredentials: true });
+        loadingTask = pdfjs.getDocument({ url: endpoint || `/api/books/${bookId}/file`, withCredentials: true });
         const pdf = await loadingTask.promise;
         if (!active) { await pdf.destroy(); return; }
         pdfRef.current = pdf;
