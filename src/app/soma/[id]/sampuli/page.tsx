@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPool } from "@/lib/db";
 import EpubReader from "../EpubReader";
+import PdfReader from "../PdfReader";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,7 @@ export default async function SampleReaderPage({ params }: { params: Promise<{ i
     </header>
     {book.file_format === "epub"
       ? <EpubReader bookId={book.id} endpoint={`/api/books/${book.id}/sample`} />
-      : <iframe className="pdf-reader-frame" src={`/api/books/${book.id}/sample`} title={`Sampuli ya ${book.title}`} />}
+      : <PdfReader bookId={book.id} endpoint={`/api/books/${book.id}/sample`} />}
     <div className="sample-purchase-cta">
       <p>Umesoma sampuli ya sura ya kwanza. Ili kuendelea na kitabu kizima, lipa muuzaji kisha omba coupon.</p>
       <Link href={`/vitabu/${id}`}>Nunua kitabu kizima / Omba coupon</Link>
