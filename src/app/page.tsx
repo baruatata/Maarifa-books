@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Search, Menu, ShoppingBag, UserRound, ChevronDown, ArrowRight, BookOpen, Star, Heart, X, Globe2, Headphones, ShieldCheck, Truck, BookMarked, Eye, EyeOff, BriefcaseBusiness, Cpu, GraduationCap, Palette } from "lucide-react";
 
 const books: never[] = [];
-const categories = ["Zote","Maendeleo binafsi","Biashara","Elimu","Uongozi","Fedha","Riwaya"];
+const categories = ["Zote","Maisha","Biashara & Ujasiriamali","Teknolojia & AI","Maendeleo Binafsi","Ubunifu & Sanaa"];
 
 function BookCover({book,priority=false}:{book:{cover:string;mark:string;author:string;coverUrl?:string|null};priority?:boolean}) {
   return <div className="book-scene"><div className="book" style={{background:book.coverUrl?"transparent":book.cover}}>{book.coverUrl ? <img className="book-cover-image" src={book.coverUrl} alt={book.mark} loading={priority?"eager":"lazy"} decoding="async" fetchPriority={priority?"high":"auto"} onLoad={event=>event.currentTarget.classList.add("loaded")} onError={event=>event.currentTarget.classList.add("loaded")}/> : <><div className="book-shine"/><div className="book-brand">MAARIFA<span>BOOKS</span></div><div className="book-title">{book.mark}</div><div className="book-rule"/><div className="book-author">{book.author}</div><div className="book-bottom">SOMA · JIFUNZE · ENDELEA</div></>}</div></div>;
@@ -17,6 +17,7 @@ export default function Home() {
   const [keywordSearch,setKeywordSearch] = useState("");
   const [category,setCategory] = useState("Zote");
   const [sortMode,setSortMode] = useState("featured");
+  const [activeIndex,setActiveIndex] = useState(0);
   const [menu,setMenu] = useState(false);
   const [login,setLogin] = useState(false);
   const [authMode,setAuthMode] = useState<"choice"|"customer"|"customer-verify"|"seller-login"|"seller-register">("choice");
@@ -120,6 +121,22 @@ export default function Home() {
     if (sortMode === "title") items.sort((a,b) => a.title.localeCompare(b.title,"sw"));
     return items;
   },[filtered,sortMode]);
+  useEffect(() => {
+    if (!orderedBooks.length) { setActiveIndex(0); return; }
+    setActiveIndex(index => Math.min(index, orderedBooks.length - 1));
+  }, [orderedBooks.length]);
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (login) return;
+      if (event.key === "ArrowRight") setActiveIndex(index => orderedBooks.length ? (index + 1) % orderedBooks.length : 0);
+      if (event.key === "ArrowLeft") setActiveIndex(index => orderedBooks.length ? (index - 1 + orderedBooks.length) % orderedBooks.length : 0);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [orderedBooks.length, login]);
+  const activeBook = orderedBooks[activeIndex] || orderedBooks[0];
+  const previousBook = orderedBooks.length > 1 ? orderedBooks[(activeIndex - 1 + orderedBooks.length) % orderedBooks.length] : null;
+  const nextBook = orderedBooks.length > 1 ? orderedBooks[(activeIndex + 1) % orderedBooks.length] : null;
   return <main className="mb3d-store">
     <header className="mb3d-header">
       <a href="/" className="mb3d-brand" aria-label="MaarifaBooks nyumbani">
@@ -131,42 +148,64 @@ export default function Home() {
       <button className="mb3d-account" onClick={openAccount}><UserRound size={17}/><span>{authenticatedRole?"Akaunti":"Ingia / Jisajili"}</span></button>
     </header>
 
-    <section className="mb3d-main">
-      <div className="mb3d-intro">
-        <div><span className="mb3d-kicker">MAKTABA YA KIDIJITALI TANZANIA</span><h1>Rafu ya Maarifa</h1><p>Chagua kitabu, chunguza jalada lake, kisha anza kusoma.</p></div>
-        <div className="mb3d-stats"><span><strong>{liveBooks.length}</strong> Vitabu</span><i/><span><strong>{liveBooks.filter(book=>book.access_type==="free").length}</strong> Vya bure</span><i/><span><strong>{liveBooks.filter(book=>book.access_type==="paid").length}</strong> Vya kulipia</span></div>
-      </div>
-
-      <div className="mb3d-controls">
-        <div className="mb3d-categories" aria-label="Chuja kwa kategoria">
-          {categories.map(item=><button key={item} className={category===item?"active":""} onClick={()=>setCategory(item)}>{item}</button>)}
+    <section className="mb3d-bookish-home">
+      <div className="mb3d-bookish-stage">
+        <div className="mb3d-bookish-topline">
+          <span>MAKTABA YA KIDIJITALI</span>
+          <span>{liveBooks.length.toString().padStart(2,"0")} VITABU · LUMBWA DIGITAL</span>
         </div>
-        <label className="mb3d-sort">Panga:
-          <select value={sortMode} onChange={e=>setSortMode(e.target.value)}>
-            <option value="featured">Chaguo</option><option value="newest">Mpya kwanza</option><option value="price-asc">Bei: chini kwenda juu</option><option value="price-desc">Bei: juu kwenda chini</option><option value="title">Jina A–Z</option>
-          </select>
-        </label>
+        {booksLoading ? <div className="mb3d-bookish-loading">Inaandaa rafu ya vitabu...</div> : !activeBook ? <div className="mb3d-bookish-empty"><BookOpen size={34}/><strong>Bado hakuna vitabu vilivyochapishwa</strong><span>Vitabu vitaonekana hapa baada ya kuidhinishwa.</span></div> : <>
+          <div className="mb3d-bookish-carousel" aria-label="Rafu ya vitabu">
+            {previousBook && <button type="button" className="mb3d-bookish-side mb3d-bookish-left" onClick={() => setActiveIndex(index => (index - 1 + orderedBooks.length) % orderedBooks.length)} aria-label={"Kitabu kilichotangulia: " + previousBook.title}>
+              <BookCover book={previousBook}/>
+            </button>}
+            <a className="mb3d-bookish-center" href={activeBook.url} aria-label={"Fungua " + activeBook.title}>
+              <BookCover book={activeBook} priority/>
+            </a>
+            {nextBook && <button type="button" className="mb3d-bookish-side mb3d-bookish-right" onClick={() => setActiveIndex(index => (index + 1) % orderedBooks.length)} aria-label={"Kitabu kinachofuata: " + nextBook.title}>
+              <BookCover book={nextBook}/>
+            </button>}
+          </div>
+          <div className="mb3d-bookish-plank"><span/></div>
+          <div className="mb3d-bookish-focus">
+            <div className="mb3d-bookish-focus-copy">
+              <div className="mb3d-bookish-meta"><span>{activeBook.category}</span><i>•</i><span>{activeBook.author}</span></div>
+              <h1>{activeBook.title}</h1>
+              <p>{activeBook.author}</p>
+            </div>
+            <div className="mb3d-bookish-action">
+              <strong className={activeBook.price === "Bure" ? "is-free" : ""}>{activeBook.price}</strong>
+              <a href={activeBook.url}>Tazama <ArrowRight size={16}/></a>
+            </div>
+          </div>
+          <div className="mb3d-bookish-bottom">
+            <span>VITABU {String(activeIndex + 1).padStart(2,"0")} / {String(orderedBooks.length).padStart(2,"0")}</span>
+            <div className="mb3d-bookish-arrows">
+              <button type="button" onClick={() => setActiveIndex(index => (index - 1 + orderedBooks.length) % orderedBooks.length)} aria-label="Kitabu kilichotangulia">←</button>
+              <button type="button" onClick={() => setActiveIndex(index => (index + 1) % orderedBooks.length)} aria-label="Kitabu kinachofuata">→</button>
+            </div>
+          </div>
+        </>}
       </div>
 
-      <section className="mb3d-shelf-section" id="mb3d-shelf">
-        <div className="mb3d-section-heading"><div><span>CHAGUA KITABU CHAKO</span><h2>Vitabu kwenye rafu</h2></div><small>{orderedBooks.length} matokeo</small></div>
-        {booksLoading?<div className="mb3d-loading"><span/><span/><span/><span/></div>:orderedBooks.length===0?<div className="mb3d-empty"><BookOpen size={34}/><strong>{query||category!=="Zote"?"Hakuna kitabu kilichopatikana":"Bado hakuna vitabu vilivyochapishwa"}</strong><p>{query||category!=="Zote"?"Badili utafutaji au kategoria ujaribu tena.":"Vitabu vitakavyoidhinishwa na kuchapishwa vitaonekana hapa."}</p></div>:<>
-          <div className="mb3d-shelf-viewport"><div className="mb3d-shelf">
-            {orderedBooks.slice(0,10).map((book,index)=><article className="mb3d-book-card" key={book.id}>
-              <a href={book.url} className="mb3d-book-link" aria-label={"Angalia "+book.title}>
-                <div className="mb3d-cover-stage"><BookCover book={book} priority={index<5}/><span className={book.price==="Bure"?"mb3d-price-tag free":"mb3d-price-tag"}>{book.price}</span></div>
-                <div className="mb3d-book-caption"><small>{book.category}</small><strong>{book.title}</strong><span>{book.author}</span></div>
-              </a>
-              <a href={book.url} className="mb3d-open-book">Maelezo ya kitabu <ArrowRight size={14}/></a>
-            </article>)}
-          </div><div className="mb3d-shelf-plank"><span/></div></div>
-        </>}
+      <section className="mb3d-bookish-catalog" id="mb3d-shelf">
+        <div className="mb3d-bookish-catalog-head"><div><span>GUNDUA VITABU</span><h2>Katalogi ya MaarifaBooks</h2></div><span>{orderedBooks.length} vitabu</span></div>
+        <div className="mb3d-bookish-tools">
+          <label className="mb3d-search"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Tafuta kitabu, mwandishi au muuzaji..." aria-label="Tafuta vitabu"/>{query&&<button type="button" onClick={()=>setQuery("")} aria-label="Futa utafutaji"><X size={16}/></button>}</label>
+          <label className="mb3d-sort">Panga:
+            <select value={sortMode} onChange={e=>setSortMode(e.target.value)}>
+              <option value="featured">Chaguo</option><option value="newest">Vipya</option><option value="price-asc">Bei chini–juu</option><option value="title">A–Z</option>
+            </select>
+          </label>
+        </div>
+        <div className="mb3d-categories">{categories.map(item=><button key={item} className={category===item?"active":""} onClick={()=>{setCategory(item);setActiveIndex(0);}}>{item}</button>)}</div>
+        <div className="mb3d-bookish-grid">
+          {orderedBooks.map((book,index)=><button type="button" className="mb3d-bookish-grid-card" key={book.id} onClick={()=>{setActiveIndex(index);window.scrollTo({top:0,behavior:"smooth"});}}>
+            <div className="mb3d-bookish-grid-cover"><BookCover book={book} priority={index<4}/></div>
+            <span>{book.category}</span><strong>{book.title}</strong><small>{book.author}</small><b className={book.price==="Bure"?"is-free":""}>{book.price}</b>
+          </button>)}
+        </div>
       </section>
-
-      {orderedBooks.length>10&&<section className="mb3d-more-section"><div className="mb3d-section-heading"><div><span>ENDELEA KUGUNDUA</span><h2>Vitabu vingine</h2></div><small>{orderedBooks.length-10} vitabu</small></div><div className="mb3d-more-grid">
-        {orderedBooks.slice(10).map((book,index)=><article className="mb3d-more-card" key={book.id}><a href={book.url}><div className="mb3d-more-cover"><BookCover book={book} priority={index<3}/><span className={book.price==="Bure"?"mb3d-price-tag free":"mb3d-price-tag"}>{book.price}</span></div><div><small>{book.category}</small><strong>{book.title}</strong><span>{book.author}</span><b>{book.price}</b></div></a></article>)}
-      </div></section>}
-
       <section className="mb3d-seller-callout"><div><span>UNA KITABU CHA KUSHIRIKI?</span><h2>Weka kitabu chako kwenye rafu.</h2><p>Jiunge kama muuzaji, pakia kitabu chako na uanze kuwafikia wasomaji.</p></div><button onClick={openAccount}>Anza kuuza <ArrowRight size={17}/></button></section>
     </section>
     <footer className="mb3d-footer"><a href="/" className="mb3d-footer-brand">Maarifa<span>Books</span></a><span>Soma · Jifunze · Endelea</span><small>MaarifaBooks by <a href="https://lumbwadigital.vercel.app" target="_blank" rel="noreferrer">Lumbwa Digital</a></small></footer>
