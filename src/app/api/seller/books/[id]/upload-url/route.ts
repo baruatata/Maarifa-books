@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import { PutBucketCorsCommand, PutObjectCommand } from "@aws-sdk/client-s3";
+import { GetBucketCorsCommand, PutBucketCorsCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { z } from "zod";
 import { getPool } from "@/lib/db";
@@ -59,25 +59,40 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     } catch {
       // Ignore an invalid optional app URL; the explicit production and preview origins remain.
     }
-    await getStorageClient().send(new PutBucketCorsCommand({
-      Bucket: bucket,
-      CORSConfiguration: {
-        CORSRules: [{
-          AllowedOrigins: [...allowedOrigins],
-          AllowedMethods: ["PUT", "GET", "HEAD"],
-          AllowedHeaders: ["*"],
-          ExposeHeaders: ["ETag"],
-          MaxAgeSeconds: 3600
-        }]
-      }
-    }));
+    const storage = getStorageClient();
+    let corsRules: Array<{ AllowedOrigins?: string[]; AllowedMethods?: string[]; AllowedHeaders?: string[]; ExposeHeaders?: string[]; MaxAgeSeconds?: number }> = [];
+    try {
+      const currentCors = await storage.send(new GetBucketCorsCommand({ Bucket: bucket }));
+      corsRules = currentCors.CORSRules || [];
+    } catch {
+      corsRules = [];
+    }
+    const corsAlreadyAllowsUpload = corsRules.some(rule =>
+      (rule.AllowedOrigins || []).some(origin => origin === "*" || allowedOrigins.has(origin)) &&
+      (rule.AllowedMethods || []).includes("PUT")
+    );
+    if (!corsAlreadyAllowsUpload) {
+      await storage.send(new PutBucketCorsCommand({
+        Bucket: bucket,
+        CORSConfiguration: {
+          CORSRules: [...corsRules, {
+            AllowedOrigins: [...allowedOrigins],
+            AllowedMethods: ["PUT", "GET", "HEAD"],
+            AllowedHeaders: ["*"],
+            ExposeHeaders: ["ETag"],
+            MaxAgeSeconds: 3600
+          }]
+        }
+      }));
+    }
     const extension = file.fileName.split(".").pop()?.toLowerCase() || "bin";
     const key = `private/sellers/${session.id}/books/${id}/${file.kind}-${randomUUID()}.${extension}`;
     const command = new PutObjectCommand({
       Bucket: bucket,
       Key: key,
       ContentType: file.contentType,
-      ContentLength: file.size
+      ContentLength: file.size,
+      CacheControl: file.kind === "cover" ? "public, max-age=31536000, immutable" : undefined
     });
     const uploadUrl = await getSignedUrl(getStorageClient(), command, { expiresIn: 600 });
     return NextResponse.json({ ok: true, uploadUrl, key, expiresIn: 600 });
