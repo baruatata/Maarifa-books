@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { readSession } from "@/lib/session";
 import { getPool } from "@/lib/db";
 import LibraryBooks, { type LibraryBook } from "./LibraryBooks";
+import CustomerSupport from "./CustomerSupport";
 
 type Account = { full_name: string; phone: string };
 type RequestRow = { id: string; title: string; status: string; created_at: string };
@@ -78,6 +79,7 @@ export default async function CustomerAccountPage() {
           {requests.map(item => <tr key={item.id}><td>{item.title}</td><td>{item.status === "confirmed" ? "Imethibitishwa" : item.status === "cancelled" ? "Imefutwa" : "Inasubiri"}</td><td>{new Date(item.created_at).toLocaleDateString("sw-TZ")}</td></tr>)}
         </tbody></table></div> : <p>Bado hujafanya ombi la coupon. Tembelea maktaba kuchagua kitabu.</p>}
       </div>
+      <CustomerSupport />
       <p><Link href="/" className="primary-btn">Rudi kwenye maktaba</Link></p>
     </section>
   </main>;

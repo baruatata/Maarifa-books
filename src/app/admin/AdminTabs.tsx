@@ -3,6 +3,7 @@
 import { useState } from "react";
 import SellerActions from "./SellerActions";
 import AdminBookReview from "./AdminBookReview";
+import AdminSupportInbox from "./AdminSupportInbox";
 
 type Seller = { id: string; full_name: string; email: string; phone: string; seller_status: string; created_at: string };
 type Customer = { id: string; full_name: string; email: string; phone: string; created_at: string };
@@ -63,6 +64,7 @@ export default function AdminTabs({ sellers, customers, requests, error }: {
         </article>)}
         {!requests.length && <p className="admin-tab-empty">Hakuna maombi ya Jihudumie kwa sasa.</p>}
       </div>
+      <AdminSupportInbox />
     </section>}
   </div>;
 }

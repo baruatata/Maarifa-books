@@ -18,6 +18,37 @@ type SellerBook = {
   has_cover: boolean;
 };
 
+function putFileWithProgress(url: string, file: File, onProgress: (value: number) => void): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", url);
+    xhr.setRequestHeader("Content-Type", file.type);
+    xhr.timeout = 300000;
+    xhr.upload.onprogress = event => { if (event.lengthComputable) onProgress(Math.min(100, Math.round((event.loaded / event.total) * 100))); };
+    xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error("Hifadhi imekataa faili (HTTP " + xhr.status + ")."));
+    xhr.onerror = () => reject(new Error("Muunganisho wa kupakia faili umekatika. Kagua intaneti kisha jaribu tena."));
+    xhr.ontimeout = () => reject(new Error("Upakiaji umechukua muda mrefu. Jaribu tena ukiwa na intaneti imara."));
+    xhr.send(file);
+  });
+}
+
+async function optimizeCover(file: File): Promise<File> {
+  if (file.size < 300 * 1024 || typeof createImageBitmap === "undefined") return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1500 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d");
+    if (!context) { bitmap.close(); return file; }
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height); bitmap.close();
+    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/webp", 0.82));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.slice(0, file.name.lastIndexOf(".")) + ".webp", { type: "image/webp", lastModified: Date.now() });
+  } catch { return file; }
+}
+
 export default function BookManager({ books, approved }: { books: SellerBook[]; approved: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -26,34 +57,35 @@ export default function BookManager({ books, approved }: { books: SellerBook[]; 
   const [accessType, setAccessType] = useState<"free" | "paid">("paid");
   const [uploading, setUploading] = useState("");
   const [uploadMessage, setUploadMessage] = useState("");
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   async function uploadFile(bookId: string, kind: "full" | "sample" | "cover", file?: File): Promise<boolean> {
     if (!file) return true;
     setUploading(bookId + kind);
+    setUploadProgress(0);
     setUploadMessage("");
     setError("");
     try {
-      const extension = file.name.split(".").pop()?.toLowerCase();
-      const contentType = file.type || (extension === "pdf" ? "application/pdf" : extension === "epub" ? "application/epub+zip" : extension === "jpg" || extension === "jpeg" ? "image/jpeg" : extension === "png" ? "image/png" : extension === "webp" ? "image/webp" : "application/octet-stream");
-      const details = { kind, fileName: file.name, contentType, size: file.size };
+      const uploadFileData = kind === "cover" ? await optimizeCover(file) : file;
+      const extension = uploadFileData.name.split(".").pop()?.toLowerCase();
+      const contentType = uploadFileData.type || (extension === "pdf" ? "application/pdf" : extension === "epub" ? "application/epub+zip" : extension === "jpg" || extension === "jpeg" ? "image/jpeg" : extension === "png" ? "image/png" : extension === "webp" ? "image/webp" : "application/octet-stream");
+      const details = { kind, fileName: uploadFileData.name, contentType, size: uploadFileData.size };
       const signed = await fetch(`/api/seller/books/${bookId}/upload-url`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(details) });
       const signedData = await signed.json();
       if (!signed.ok) throw new Error(signedData.error || "Imeshindikana kuandaa upakiaji.");
-      const put = await fetch(signedData.uploadUrl, { method: "PUT", headers: { "content-type": contentType }, body: file });
-      if (!put.ok) {
-        const detail = await put.text().catch(() => "");
-        throw new Error(`Hifadhi imekataa faili (HTTP ${put.status}). ${detail.slice(0, 180)}`);
-      }
+      await putFileWithProgress(signedData.uploadUrl, uploadFileData, setUploadProgress);
       const confirmed = await fetch(`/api/seller/books/${bookId}/confirm-upload`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...details, key: signedData.key }) });
       const confirmedData = await confirmed.json();
       if (!confirmed.ok) throw new Error(confirmedData.error || "Faili halijathibitishwa.");
-      setUploadMessage(kind === "sample" ? "Sampuli ya sura ya kwanza imehifadhiwa." : "Faili limehifadhiwa kwa usalama.");
+      setUploadProgress(100);
+      setUploadMessage(kind === "sample" ? "Sampuli ya sura ya kwanza imehifadhiwa." : kind === "cover" ? "Jalada limepakiwa na kuboreshwa kwa ukubwa." : "Faili limehifadhiwa kwa usalama.");
       return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upakiaji umeshindikana.");
       return false;
     } finally {
       setUploading("");
+      setUploadProgress(0);
     }
   }
 
@@ -229,11 +261,12 @@ export default function BookManager({ books, approved }: { books: SellerBook[]; 
             {book.access_type === "paid" && <>{book.has_sample_file ? <small>Sampuli ya sura ya kwanza ipo</small> : book.has_full_file ? <label>Chagua tena PDF/EPUB ili mfumo utengeneze sampuli<input type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" disabled={!!uploading} onChange={event => retrySampleUpload(book.id, event.target.files?.[0])} /></label> : <small>Sampuli itatengenezwa moja kwa moja unapopakia kitabu.</small>}</>}
             {book.has_full_file ? <small>Faili kamili limepakiwa</small> : <small>Faili kamili halijapakiwa</small>}
             {book.has_cover ? <small>Jalada lipo</small> : <label>Ongeza jalada (hiari)<input type="file" accept="image/jpeg,image/png,image/webp" disabled={!!uploading} onChange={event => uploadFile(book.id, "cover", event.target.files?.[0]).then(() => router.refresh())} /></label>}
-            {uploading.startsWith(book.id) && <small>Inapakia...</small>}
+            {uploading.startsWith(book.id) && <div className="seller-upload-progress"><progress max={100} value={uploadProgress}/><small>{uploadProgress}% — Inapakia...</small></div>}
             {(book.status === "draft" || book.status === "rejected") && <button type="button" disabled={!!uploading || !book.has_full_file || (book.access_type === "paid" && !book.has_sample_file)} onClick={() => submitForReview(book.id)}>Tuma kwa ukaguzi</button>}
           </div>}
         </article>)}
       </div>}
+      {uploading && <div className="seller-upload-progress seller-upload-progress-global"><progress max={100} value={uploadProgress}/><small>{uploadProgress}% ya faili imepakiwa</small></div>}
       {uploadMessage && <p className="seller-book-success" role="status">{uploadMessage}</p>}
       {error && <p className="seller-book-error" role="alert">{error}</p>}
     </section>
