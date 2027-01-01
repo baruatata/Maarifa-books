@@ -18,6 +18,7 @@ export default function SellerCouponRequests() {
   const [busy, setBusy] = useState("");
   const [codes, setCodes] = useState<Record<string,string>>({});
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   async function load() {
     setLoading(true);
@@ -39,11 +40,13 @@ export default function SellerCouponRequests() {
   async function confirmPayment(requestId: string) {
     setBusy(requestId);
     setError("");
+    setNotice("");
     try {
       const response = await fetch(`/api/seller/coupon-requests/${requestId}/confirm`, { method: "POST" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Coupon haijatengenezwa.");
       setCodes(current => ({ ...current, [requestId]: data.couponCode }));
+      setNotice(data.message || (data.smsSent ? "SMS imetumwa." : "Coupon imetengenezwa."));
       setRequests(current => current.map(item => item.id === requestId ? { ...item, status: "confirmed" } : item));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Imeshindikana kuthibitisha malipo.");
@@ -56,6 +59,7 @@ export default function SellerCouponRequests() {
     <div className="seller-coupon-heading"><div><p className="admin-eyebrow">MAOMBI YA WATEJA</p><h2>Maombi ya coupon</h2></div><button type="button" onClick={load} disabled={loading}>Onyesha upya</button></div>
     {loading && <p className="seller-book-empty">Inapakia maombi...</p>}
     {error && <p className="seller-book-error" role="alert">{error}</p>}
+    {notice && <p className="seller-book-success" role="status">{notice}</p>}
     {!loading && !error && requests.length === 0 && <p className="seller-book-empty">Bado hakuna ombi la coupon.</p>}
     <div className="seller-coupon-list">
       {requests.map(item => <article key={item.id}>
