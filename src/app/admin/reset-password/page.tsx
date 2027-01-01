@@ -1,2 +1,2 @@
-import {redirect} from "next/navigation";
-export default function LegacyAdminResetPasswordPage(){redirect("/admin/forgot-password");}
+import AdminEmailResetForm from "@/app/components/AdminEmailResetForm";
+export default async function AdminResetPasswordPage({searchParams}:{searchParams:Promise<{token?:string}>}){const params=await searchParams;return <AdminEmailResetForm token={params.token||""}/>;}
