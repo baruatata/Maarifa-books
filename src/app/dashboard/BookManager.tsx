@@ -45,7 +45,7 @@ async function optimizeCover(file: File): Promise<File> {
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height); bitmap.close();
     const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/webp", 0.82));
     if (!blob || blob.size >= file.size) return file;
-    return new File([blob], file.name.replace(/\\.[^.]+$/, "") + ".webp", { type: "image/webp", lastModified: Date.now() });
+    return new File([blob], file.name.slice(0, file.name.lastIndexOf(".")) + ".webp", { type: "image/webp", lastModified: Date.now() });
   } catch { return file; }
 }
 
