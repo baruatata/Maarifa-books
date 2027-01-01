@@ -29,7 +29,7 @@ export default async function AdminPage() {
   }
 
   return <main className="admin-panel">
-    <header><Link href="/" className="admin-wordmark">Maarifa<strong>Books</strong></Link><div><span>Paneli ya msimamizi</span><form action="/api/auth/logout" method="post"><button type="submit">Toka</button></form></div></header>
+    <header><Link href="/" className="admin-wordmark">Maarifa<strong>Books</strong></Link><div><span>Paneli ya msimamizi</span><Link className="admin-recovery-link" href="/admin/namba-simu">Namba ya SMS</Link><form action="/api/auth/logout" method="post"><button type="submit">Toka</button></form></div></header>
     <section className="admin-panel-content">
       <p className="admin-eyebrow">USIMAMIZI</p><h1>Dashibodi ya msimamizi</h1><p>Chagua sehemu unayotaka kusimamia.</p>
       <AdminTabs sellers={sellers} customers={customers} requests={requests} error={error}/>
