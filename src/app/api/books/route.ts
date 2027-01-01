@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getPool } from "@/lib/db";
-import { GetObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { getStorageClient, getStorageConfig } from "@/lib/storage";
 
 const querySchema = z.object({
   q: z.string().trim().max(100).optional(),
@@ -24,15 +21,12 @@ export async function GET(request: NextRequest) {
        where b.status='published'
          and ($1::text is null or b.title ilike '%' || $1 || '%' or b.author_name ilike '%' || $1 || '%' or b.description ilike '%' || $1 || '%')
          and ($2::text is null or b.category=$2)
-       order by b.published_at desc nulls last limit 60`,
+       order by b.published_at desc nulls last limit 48`,
       [q || null, category || null]
     );
-    const books = await Promise.all(result.rows.map(async (book) => {
-      const { cover_image_key, ...publicBook } = book;
-      if (!cover_image_key) return { ...publicBook, cover_image_url: null };
-      const { bucket } = getStorageConfig();
-      const cover_image_url = await getSignedUrl(getStorageClient(), new GetObjectCommand({ Bucket: bucket, Key: cover_image_key }), { expiresIn: 3600 });
-      return { ...publicBook, cover_image_url };
+    const books = result.rows.map(({ cover_image_key, ...book }) => ({
+      ...book,
+      cover_image_url: cover_image_key ? `/api/books/${book.id}/cover` : null
     }));
     return NextResponse.json({ books }, { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } });
   } catch {
