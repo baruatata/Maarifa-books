@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./maarifabooks-3d.css";
 import "./dashboard-theme.css";
+import "./admin-dashboard-theme.css";
 
 export const metadata: Metadata = {
   title: "MaarifaBooks — Soma · Jifunze · Endelea",
