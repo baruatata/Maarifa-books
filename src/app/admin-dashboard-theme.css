@@ -1,0 +1,58 @@
+/* Admin dashboard visual system aligned with MaarifaBooks storefront. */
+.admin-panel{min-height:100vh;background:#f7f7f5;color:#17263c;font-family:'Ubuntu',sans-serif;font-size:16px}
+.admin-panel *{box-sizing:border-box}
+.admin-panel>header{min-height:76px;padding:12px clamp(16px,4vw,56px);display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff;border-bottom:1px solid #e9e6df}
+.admin-panel .admin-wordmark{font:700 26px 'Ubuntu',sans-serif;color:#17263c;letter-spacing:-.8px}
+.admin-panel .admin-wordmark strong{color:#c83b35}
+.admin-panel>header>div{display:flex;align-items:center;gap:16px;color:#596475;font-size:15px;font-weight:600}
+.admin-panel>header form{margin:0}
+.admin-panel>header button{min-height:42px;padding:9px 17px;border:1px solid #e9e6df;border-radius:7px;background:#fff;color:#17263c;font:700 14px 'Ubuntu',sans-serif}
+.admin-panel>header button:hover{border-color:#c83b35;color:#c83b35}
+.admin-panel-content{width:min(100% - 36px,1180px);margin:34px auto 64px}
+.admin-panel-content>.admin-eyebrow,.admin-section-heading .admin-eyebrow{margin:0 0 8px;color:#c83b35;font-size:13px;font-weight:800;letter-spacing:1.3px}
+.admin-panel-content>h1{margin:6px 0 8px;color:#17263c;font:700 clamp(30px,4vw,40px)/1.2 'Ubuntu',sans-serif;letter-spacing:-.8px}
+.admin-panel-content>p:not(.admin-eyebrow){margin:0 0 24px;color:#778294;font-size:16px;line-height:1.65}
+.admin-workspace{overflow:hidden;border:1px solid #e9e6df;border-radius:12px;background:#fff;box-shadow:0 8px 26px #17263c0a}
+.admin-tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 14px;border-bottom:1px solid #e9e6df;background:#fbfaf8}
+.admin-tabs button{display:flex;align-items:center;gap:9px;min-height:44px;padding:9px 15px;border:1px solid transparent;border-radius:7px;background:transparent;color:#596475;font:700 14px 'Ubuntu',sans-serif;white-space:nowrap}
+.admin-tabs button.active{background:#17263c;color:#fff}
+.admin-tabs button span{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:20px;background:#c83b35;color:#fff;font-size:12px}
+.admin-tab-panel{padding:25px}
+.admin-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:20px}
+.admin-section-heading h2{margin:4px 0 7px;color:#17263c;font:700 24px/1.25 'Ubuntu',sans-serif;letter-spacing:-.3px}
+.admin-section-heading p:not(.admin-eyebrow){margin:0;color:#778294;font-size:15px;line-height:1.6}
+.admin-section-heading>strong{flex:none;padding:8px 12px;border-radius:7px;background:#f8eeeb;color:#c83b35;font-size:14px}
+.admin-subheading{margin:24px 0 12px;color:#17263c;font:700 18px 'Ubuntu',sans-serif}
+.admin-seller-list{display:grid}
+.admin-seller-list>article{display:flex;align-items:center;gap:14px;min-width:0;padding:16px 0;border-top:1px solid #eee}
+.admin-seller-list>article>div{display:flex;flex:1;min-width:0;flex-direction:column;gap:6px}
+.admin-seller-list>article>div strong{color:#17263c;font-size:16px;line-height:1.4}
+.admin-seller-list>article>div span{color:#596475;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.admin-seller-list>article>div small{color:#c18b36;font-size:13px;font-weight:700}
+.admin-seller-list time{flex:none;color:#778294;font-size:13px}
+.admin-tab-empty{padding:26px 15px;border:1px dashed #e2ddd4;border-radius:8px;background:#fbfaf8;color:#778294;text-align:center;font-size:15px}
+.admin-panel .auth-message{margin:12px 0;padding:12px 14px;border-radius:7px;font-size:14px}
+.admin-panel .admin-book-review,.admin-panel .admin-book-review-section{margin-top:22px}
+.seller-forgot-password{display:inline-block;margin:-3px 0 4px;color:#c83b35;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.reset-sms-card .admin-login-form label{font-size:14px}
+.reset-sms-card .admin-login-form input{min-height:48px;font-size:16px}
+.reset-sms-card .admin-login-form button{min-height:48px;font-size:15px}
+.reset-sms-card .reset-change-phone{margin-top:2px;background:#fff!important;color:#17263c!important;border:1px solid #e9e6df!important}
+@media(max-width:650px){
+ .admin-panel>header{min-height:64px;padding:10px 14px}
+ .admin-panel .admin-wordmark{font-size:22px}
+ .admin-panel>header>div{gap:8px;font-size:12px}
+ .admin-panel>header button{min-height:39px;padding:8px 12px;font-size:13px}
+ .admin-panel-content{width:calc(100% - 24px);margin:24px auto 42px}
+ .admin-panel-content>h1{font-size:28px}
+ .admin-panel-content>p:not(.admin-eyebrow){font-size:14px}
+ .admin-tabs{padding:9px;gap:4px}
+ .admin-tabs button{min-height:42px;padding:8px 11px;font-size:13px}
+ .admin-tab-panel{padding:17px 14px}
+ .admin-section-heading{align-items:flex-start;flex-direction:column;gap:10px}
+ .admin-section-heading h2{font-size:21px}
+ .admin-section-heading p:not(.admin-eyebrow){font-size:14px}
+ .admin-seller-list>article{align-items:flex-start;flex-wrap:wrap;gap:8px}
+ .admin-seller-list>article>div{flex-basis:calc(100% - 4px)}
+ .admin-seller-list time{font-size:12px}
+}
