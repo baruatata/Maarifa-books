@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Search, Menu, ShoppingBag, UserRound, ChevronDown, ArrowRight, BookOpen, Star, Heart, X, Globe2, Headphones, ShieldCheck, Truck, BookMarked, Eye, EyeOff, BriefcaseBusiness, Cpu, GraduationCap, Palette } from "lucide-react";
 
 const books: never[] = [];
-const categories = ["Zote","Maisha","Biashara & Ujasiriamali","Teknolojia & AI","Maendeleo Binafsi","Ubunifu & Sanaa"];
+const defaultCategories = ["Zote"];
 
 function BookCover({book,priority=false}:{book:{cover:string;mark:string;author:string;coverUrl?:string|null};priority?:boolean}) {
   return <div className="book-scene"><div className="book" style={{background:book.coverUrl?"transparent":book.cover}}>{book.coverUrl ? <img className="book-cover-image" src={book.coverUrl} alt={book.mark} loading={priority?"eager":"lazy"} decoding="async" fetchPriority={priority?"high":"auto"} onLoad={event=>event.currentTarget.classList.add("loaded")} onError={event=>event.currentTarget.classList.add("loaded")}/> : <><div className="book-shine"/><div className="book-brand">MAARIFA<span>BOOKS</span></div><div className="book-title">{book.mark}</div><div className="book-rule"/><div className="book-author">{book.author}</div><div className="book-bottom">SOMA · JIFUNZE · ENDELEA</div></>}</div></div>;
@@ -16,6 +16,7 @@ export default function Home() {
   const [titleSearch,setTitleSearch] = useState("");
   const [keywordSearch,setKeywordSearch] = useState("");
   const [category,setCategory] = useState("Zote");
+  const [categories,setCategories] = useState<string[]>(defaultCategories);
   const [sortMode,setSortMode] = useState("featured");
   const [activeIndex,setActiveIndex] = useState(0);
   const [menu,setMenu] = useState(false);
@@ -38,6 +39,14 @@ export default function Home() {
     fetch("/api/books").then(response => response.ok ? response.json() : Promise.reject()).then(data => {
       if (active && Array.isArray(data.books)) setLiveBooks(data.books);
     }).catch(() => {}).finally(() => { if (active) setBooksLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/books/categories").then(response => response.ok ? response.json() : Promise.reject()).then(data => {
+      if (active && Array.isArray(data.categories)) setCategories(["Zote", ...data.categories.filter((item:string) => item && item !== "Zote")]);
+    }).catch(() => {});
     return () => { active = false; };
   }, []);
 
@@ -168,7 +177,7 @@ export default function Home() {
           <div className="ub-carousel-dots">{orderedBooks.slice(0,7).map((book,i)=><button key={book.id} className={i===activeIndex?"active":""} onClick={()=>setActiveIndex(i)} aria-label={"Chagua "+book.title}/>)}</div>
         </>}
       </div>
-      <div className="ub-hero-copy"><h1>Karibu kwenye ulimwengu wa vitabu</h1><p>Gundua, soma na nunua vitabu vya Kiswahili vinavyokupa maarifa, msukumo na ujuzi wa kuendelea mbele.</p><strong>Soma · Jifunze · Endelea</strong><a href="#ub-popular" className="ub-hero-cta">Chunguza vitabu</a></div>
+      <div className="ub-hero-copy"><h1>Kitabu kizuri, maarifa mapya.</h1><p>Pata vitabu vizuri vya kusoma, jifunze na kuongeza maarifa kila siku.</p><strong>Soma · Jifunze · Endelea</strong><a href="#ub-popular" className="ub-hero-cta">Fungua Maktaba</a></div>
     </section>
     <section className="ub-content" id="ub-popular">
       <h2>Nunua Vitabu Mtandaoni Tanzania</h2>
