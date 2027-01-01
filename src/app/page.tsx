@@ -134,15 +134,20 @@ export default function Home() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [orderedBooks.length, login]);
+  useEffect(() => {
+    if (orderedBooks.length < 2 || login) return;
+    const timer = window.setInterval(() => setActiveIndex(index => (index + 1) % orderedBooks.length), 6500);
+    return () => window.clearInterval(timer);
+  }, [orderedBooks.length, login]);
   const activeBook = orderedBooks[activeIndex] || orderedBooks[0];
   const previousBook = orderedBooks.length > 1 ? orderedBooks[(activeIndex - 1 + orderedBooks.length) % orderedBooks.length] : null;
   const nextBook = orderedBooks.length > 1 ? orderedBooks[(activeIndex + 1) % orderedBooks.length] : null;
   return <main className="mb3d-store ubuy-home">
-    <div className="ub-promo"><span>Karibu MaarifaBooks — Soma · Jifunze · Endelea</span><a href="#ub-popular">Gundua vitabu <ArrowRight size={14}/></a></div>
+    <div className="ub-promo"><span>Vitabu vya Kiswahili • Maarifa ya kukuza maisha</span><a href="#ub-popular">Vitabu vipya <ArrowRight size={14}/></a></div>
     <header className="ub-header">
       <button className="ub-menu-button" type="button" onClick={()=>setMenu(v=>!v)} aria-label="Fungua menyu"><Menu size={25}/></button>
       <a href="/" className="ub-brand" aria-label="MaarifaBooks nyumbani"><span className="ub-brand-symbol"><BookOpen size={25}/></span><span>Maarifa<span>Books</span></span></a>
-      <nav className="ub-desktop-nav"><a href="#ub-popular">Vitabu</a><a href="/akaunti">Maktaba</a><a href="/dashboard">Uza kitabu</a></nav>
+      <nav className="ub-desktop-nav"><a href="#ub-popular">Vitabu</a><a href="/akaunti">Maktaba Yangu</a><a href="#ub-books">Katalogi</a><a href="/dashboard">Uza Kitabu</a></nav>
       <div className="ub-header-actions">
         <span className="ub-delivery"><Truck size={21}/> <b>TZ</b></span>
         <span className="ub-language"><Globe2 size={22}/> SW</span>
@@ -163,11 +168,11 @@ export default function Home() {
           <div className="ub-carousel-dots">{orderedBooks.slice(0,7).map((book,i)=><button key={book.id} className={i===activeIndex?"active":""} onClick={()=>setActiveIndex(i)} aria-label={"Chagua "+book.title}/>)}</div>
         </>}
       </div>
-      <div className="ub-hero-copy"><h1>Maarifa yanayoleta mabadiliko!</h1><p>Gundua vitabu vya Kiswahili vinavyokupa maarifa, msukumo na ujuzi wa kuendelea mbele.</p><strong>Vitabu vya Maisha, Biashara, Teknolojia na Maendeleo Binafsi</strong><a href="#ub-popular" className="ub-hero-cta">Chunguza vitabu</a></div>
+      <div className="ub-hero-copy"><h1>Karibu kwenye ulimwengu wa vitabu</h1><p>Gundua, soma na nunua vitabu vya Kiswahili vinavyokupa maarifa, msukumo na ujuzi wa kuendelea mbele.</p><strong>Soma · Jifunze · Endelea</strong><a href="#ub-popular" className="ub-hero-cta">Chunguza vitabu</a></div>
     </section>
     <section className="ub-content" id="ub-popular">
       <h2>Nunua Vitabu Mtandaoni Tanzania</h2>
-      <section className="ub-popular"><div className="ub-section-title"><h3>Nunua kwa Umaarufu</h3><a href="#ub-books">Tazama vyote <ArrowRight size={15}/></a></div>
+      <section className="ub-popular"><div className="ub-section-title"><h3>Vitabu vipya na vinavyopendwa</h3><a href="#ub-books">Tazama vyote <ArrowRight size={15}/></a></div>
         <div className="ub-category-list">{categories.filter(x=>x!=="Zote").map(item=><button key={item} className={category===item?"active":""} onClick={()=>{setCategory(item);setActiveIndex(0);}}>{item}</button>)}</div>
       </section>
       <section className="ub-books-section" id="ub-books"><div className="ub-section-title"><h3>{category==="Zote"?"Vitabu vinavyopendekezwa":category}</h3><label>Panga <select value={sortMode} onChange={e=>setSortMode(e.target.value)}><option value="featured">Vilivyochaguliwa</option><option value="newest">Vipya kwanza</option><option value="price-asc">Bei chini–juu</option><option value="title">Jina A–Z</option></select></label></div>
