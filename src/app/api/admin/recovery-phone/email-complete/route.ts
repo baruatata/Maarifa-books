@@ -21,7 +21,7 @@ export async function POST(req:NextRequest){
   const updated=await client.query("update accounts set phone=$1,phone_verified_at=now(),password_hash=$2,updated_at=now() where role='admin' and lower(email)=$3 returning id",[phone,passwordHash,reset.rows[0].email]);
   if(!updated.rowCount){await client.query("rollback");return NextResponse.json({error:"Akaunti ya Admin haijapatikana."},{status:404});}
   await client.query("update otp_challenges set consumed_at=now() where id=$1",[otp.rows[0].id]);await client.query("update admin_password_resets set used_at=now() where email=$1 and used_at is null",[reset.rows[0].email]);
-  await client.query("insert into audit_events(actor_id,action,target_type,target_id,metadata) values($1,'admin_password_and_phone_recovered','account',$1,jsonb_build_object('method','email_link_sms_otp'))",[updated.rows[0].id]);
+  await client.query("insert into audit_events(actor_id,action,target_type,target_id,metadata) values($1,'admin_password_and_phone_recovered','account',$1::text,jsonb_build_object('method','email_link_sms_otp'))",[updated.rows[0].id]);
   await client.query("commit");return NextResponse.json({ok:true,message:"Namba imethibitishwa na nenosiri limebadilishwa. Sasa unaweza kuingia."});
  }catch{await client.query("rollback").catch(()=>undefined);return NextResponse.json({error:"Imeshindikana kukamilisha urejeshaji."},{status:503});}finally{client.release();}
 }
