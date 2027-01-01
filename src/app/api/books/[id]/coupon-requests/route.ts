@@ -4,7 +4,8 @@ import { getPool } from "@/lib/db";
 
 const schema = z.object({
   customerName: z.string().trim().min(2).max(100),
-  customerPhone: z.string().trim().regex(/^\+?[0-9]{9,15}$/)
+  customerPhone: z.string().trim().regex(/^\+?[0-9]{9,15}$/),
+  paymentReference: z.string().trim().min(5).max(80)
 });
 
 export async function POST(request: NextRequest, context: { params: Promise<{ id: string }> }) {
@@ -52,14 +53,14 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     }
 
     const result = await client.query(
-      "insert into coupon_requests(book_id,customer_name,customer_phone) values($1,$2,$3) returning id,created_at",
-      [id, parsed.data.customerName, parsed.data.customerPhone]
+      "insert into coupon_requests(book_id,customer_name,customer_phone,payment_reference) values($1,$2,$3,$4) returning id,created_at",
+      [id, parsed.data.customerName, parsed.data.customerPhone, parsed.data.paymentReference]
     );
     await client.query("commit");
     return NextResponse.json({
       ok: true,
       request: result.rows[0],
-      message: "Ombi lako limetumwa kwa muuzaji. Subiri uthibitisho wa malipo na coupon."
+      message: "Ombi lako na kumbukumbu ya muamala vimetumwa kwa muuzaji. Atakagua malipo kisha akutumie coupon."
     }, { status: 201 });
   } catch {
     await client.query("rollback");
