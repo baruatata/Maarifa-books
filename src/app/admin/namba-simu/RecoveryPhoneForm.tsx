@@ -1,0 +1,11 @@
+"use client";
+import {FormEvent,useState} from "react";
+export default function RecoveryPhoneForm(){
+ const [phone,setPhone]=useState("");const [code,setCode]=useState("");const [step,setStep]=useState<"phone"|"otp">("phone");const [message,setMessage]=useState("");const [error,setError]=useState("");const [busy,setBusy]=useState(false);
+ async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setMessage("");setError("");try{
+  const response=await fetch(step==="phone"?"/api/admin/recovery-phone/request":"/api/admin/recovery-phone/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(step==="phone"?{phone}:{phone,code})});
+  const data=await response.json();if(!response.ok){setError(data.error||"Imeshindikana.");return;}
+  setMessage(data.message||"Imekamilika.");if(step==="phone")setStep("otp");else{setStep("phone");setCode("");}
+ }catch{setError("Mtandao haupatikani.");}finally{setBusy(false);}}
+ return <main className="admin-login-page"><section className="admin-login-card reset-sms-card"><div className="admin-login-brand"><span>Maarifa<strong>Books</strong></span></div><h1>Namba ya kurejesha nenosiri</h1><p>{step==="phone"?"Weka namba yako ya simu ya Tanzania. Tutatuma OTP kuthibitisha kuwa ni yako.":"Ingiza OTP iliyotumwa kwenye simu yako kuthibitisha namba."}</p><form className="admin-login-form" onSubmit={submit}><label>Namba ya simu<input value={phone} onChange={e=>setPhone(e.target.value)} required inputMode="tel" placeholder="0712345678 au +255712345678" disabled={step==="otp"}/></label>{step==="otp"&&<label>OTP<input value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,"").slice(0,6))} required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} placeholder="000000"/></label>}{message&&<div className="auth-message" role="status">{message}</div>}{error&&<div className="auth-message" role="alert">{error}</div>}<button type="submit" disabled={busy}>{busy?"Tafadhali subiri...":step==="phone"?"Tuma OTP":"Thibitisha namba"}</button>{step==="otp"&&<button type="button" className="reset-change-phone" onClick={()=>{setStep("phone");setCode("");setMessage("");setError("");}}>Badili namba</button>}</form><a href="/admin">Rudi kwenye dashboard</a></section></main>;
+}
