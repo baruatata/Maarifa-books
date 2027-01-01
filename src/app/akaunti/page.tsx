@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { readSession } from "@/lib/session";
 import { getPool } from "@/lib/db";
-import LibraryBooks, { LibraryBook } from "./LibraryBooks";
+import LibraryBooks, { type LibraryBook } from "./LibraryBooks";
 
 type Account = { full_name: string; phone: string };
 type RequestRow = { id: string; title: string; status: string; created_at: string };
@@ -37,7 +37,7 @@ export default async function CustomerAccountPage() {
       `select b.id,b.title,b.author_name,b.category,b.access_type,b.price_tzs,
               case when b.cover_image_key is not null then '/api/books/' || b.id::text || '/cover' else null end as cover_image_url
        from books b
-       where b.status='published' and (
+       where b.status='published' and b.full_file_key is not null and (
          b.access_type='free'
          or exists (
            select 1 from book_coupons c
