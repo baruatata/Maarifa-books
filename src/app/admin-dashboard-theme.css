@@ -56,3 +56,5 @@
  .admin-seller-list>article>div{flex-basis:calc(100% - 4px)}
  .admin-seller-list time{font-size:12px}
 }
+.admin-recovery-link{display:inline-flex;align-items:center;min-height:38px;padding:8px 12px;border-radius:7px;background:#f8eeeb;color:#c83b35;font-size:13px;font-weight:700;white-space:nowrap}
+@media(max-width:650px){.admin-panel>header>div>span{display:none}.admin-recovery-link{min-height:36px;padding:7px 9px;font-size:12px}}
