@@ -13,7 +13,7 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
   try {
     const pool = getPool();
     const result = await pool.query(
-      `select a.phone, b.access_type,
+      `select a.phone, b.access_type, b.full_file_key,
               exists (
                 select 1 from book_coupons c
                 where c.book_id=b.id and c.customer_phone=a.phone and c.status='redeemed'
@@ -25,7 +25,7 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
       [session.id, id]
     );
     const access = result.rows[0];
-    if (!access || (access.access_type === "paid" && !access.coupon_redeemed)) {
+    if (!access || !access.full_file_key || (access.access_type === "paid" && !access.coupon_redeemed)) {
       return NextResponse.json({ error: "Kitabu hiki hakipo kwenye Maktaba Yako. Thibitisha coupon kwanza." }, { status: 403 });
     }
 
