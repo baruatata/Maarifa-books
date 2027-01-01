@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
     const passwordHash = await hash(parsed.data.password, 12);
     await client.query("update accounts set password_hash=$1,updated_at=now() where id=$2 and role=$3", [passwordHash, account.rows[0].id, parsed.data.role]);
     await client.query("update otp_challenges set consumed_at=now() where phone=$1 and purpose='password_reset' and consumed_at is null", [phone]);
-    await client.query("insert into audit_events(actor_id,action,target_type,target_id,metadata) values($1,'password_reset','account',$1::text,jsonb_build_object('method','sms_otp'))", [account.rows[0].id]);
+    await client.query("insert into audit_events(actor_id,action,target_type,target_id,metadata) values($1,'password_reset','account',$2,jsonb_build_object('method','sms_otp'))", [account.rows[0].id, account.rows[0].id]);
     await client.query("commit");
     return NextResponse.json({ ok: true, message: "Nenosiri limebadilishwa. Sasa unaweza kuingia kwa nenosiri jipya." });
   } catch {
