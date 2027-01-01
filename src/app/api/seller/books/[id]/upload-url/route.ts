@@ -60,7 +60,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
       // Ignore an invalid optional app URL; the explicit production and preview origins remain.
     }
     const storage = getStorageClient();
-    let corsRules: Array<{ AllowedOrigins?: string[]; AllowedMethods?: string[]; AllowedHeaders?: string[]; ExposeHeaders?: string[]; MaxAgeSeconds?: number }> = [];
+    let corsRules: Array<{ AllowedOrigins?: string[]; AllowedMethods: string[]; AllowedHeaders?: string[]; ExposeHeaders?: string[]; MaxAgeSeconds?: number }> = [];
     try {
       const currentCors = await storage.send(new GetBucketCorsCommand({ Bucket: bucket }));
       corsRules = currentCors.CORSRules || [];
