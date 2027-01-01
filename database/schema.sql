@@ -80,6 +80,7 @@ create table if not exists coupon_requests (
   book_id uuid not null references books(id) on delete cascade,
   customer_name text not null,
   customer_phone text not null,
+  payment_reference text,
   status coupon_request_status not null default 'pending',
   seller_note text,
   created_at timestamptz not null default now(),

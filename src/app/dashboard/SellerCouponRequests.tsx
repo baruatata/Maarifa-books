@@ -6,6 +6,7 @@ type CouponRequest = {
   id: string;
   customer_name: string;
   customer_phone: string;
+  payment_reference: string | null;
   status: string;
   created_at: string;
   book_id: string;
@@ -63,9 +64,9 @@ export default function SellerCouponRequests() {
     {!loading && !error && requests.length === 0 && <p className="seller-book-empty">Bado hakuna ombi la coupon.</p>}
     <div className="seller-coupon-list">
       {requests.map(item => <article key={item.id}>
-        <div className="seller-coupon-info"><strong>{item.title}</strong><span>{item.customer_name} · {item.customer_phone}</span><small>{new Date(item.created_at).toLocaleString("sw-TZ")}</small></div>
+        <div className="seller-coupon-info"><strong>{item.title}</strong><span>{item.customer_name} · {item.customer_phone}</span><small>Kumbukumbu ya muamala: <strong>{item.payment_reference || "Haijawekwa"}</strong></small><small>{new Date(item.created_at).toLocaleString("sw-TZ")}</small></div>
         <span className={`seller-book-status status-${item.status}`}>{item.status === "pending" ? "Inasubiri malipo" : "Imethibitishwa"}</span>
-        {item.status === "pending" && <button type="button" disabled={!!busy} onClick={() => confirmPayment(item.id)}>{busy === item.id ? "Inathibitisha..." : "Thibitisha malipo na toa coupon"}</button>}
+        {item.status === "pending" && <button type="button" disabled={!!busy} onClick={() => confirmPayment(item.id)}>{busy === item.id ? "Inathibitisha..." : "Nimethibitisha malipo — toa coupon"}</button>}
         {codes[item.id] && <div className="seller-coupon-code"><span>Coupon ya mteja (ionekane mara hii tu)</span><strong>{codes[item.id]}</strong><button type="button" onClick={() => navigator.clipboard.writeText(codes[item.id])}>Nakili coupon</button><small>Mtumie mteja kwa SMS au WhatsApp.</small></div>}
       </article>)}
     </div>
