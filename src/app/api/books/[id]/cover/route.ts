@@ -17,7 +17,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
     if (!key) return NextResponse.json({ error: "Jalada halipatikani." }, { status: 404 });
     const { bucket } = getStorageConfig();
     const url = await getSignedUrl(getStorageClient(), new GetObjectCommand({ Bucket: bucket, Key: key }), { expiresIn: 300 });
-    return NextResponse.redirect(url, 302);
+    return NextResponse.redirect(url, { status: 302, headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" } });
   } catch {
     return NextResponse.json({ error: "Jalada halipatikani kwa sasa." }, { status: 503 });
   }
