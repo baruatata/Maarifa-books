@@ -4,7 +4,7 @@ import { getPool } from "@/lib/db";
 
 const schema = z.object({
   customerName: z.string().trim().min(2).max(100),
-  customerPhone: z.string().trim().regex(/^\\+?[0-9]{9,15}$/)
+  customerPhone: z.string().trim().regex(/^\+?[0-9]{9,15}$/)
 });
 
 export async function POST(request: NextRequest, context: { params: Promise<{ id: string }> }) {
