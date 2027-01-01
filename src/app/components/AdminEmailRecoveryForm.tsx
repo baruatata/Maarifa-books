@@ -1,0 +1,8 @@
+"use client";
+import {FormEvent,useState} from "react";
+import Link from "next/link";
+export default function AdminEmailRecoveryForm(){
+ const [email,setEmail]=useState("maarifabooks55@gmail.com");const [message,setMessage]=useState("");const [error,setError]=useState("");const [busy,setBusy]=useState(false);
+ async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError("");setMessage("");try{const r=await fetch("/api/admin/forgot-password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})});const d=await r.json();if(!r.ok){setError(d.error||"Imeshindikana kutuma kiungo.");return;}setMessage(d.message||"Ombi limepokelewa. Angalia barua pepe yako pamoja na Spam/Junk.");}catch{setError("Mtandao haupatikani. Jaribu tena.");}finally{setBusy(false);}}
+ return <main className="admin-login-page"><section className="admin-login-card reset-sms-card"><div className="admin-login-brand"><span>Maarifa<strong>Books</strong></span></div><h1>Rejesha akaunti ya Admin</h1><p>Weka barua pepe ya Admin. Tutakutumia kiungo salama cha kuthibitisha akaunti na kusajili namba ya simu.</p><form className="admin-login-form" onSubmit={submit}><label>Barua pepe ya Admin<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="email" placeholder="admin@example.com"/></label>{message&&<div className="auth-message" role="status">{message}<p>Usipoiona Inbox, angalia Spam/Junk au Promotions.</p></div>}{error&&<div className="auth-message" role="alert">{error}</div>}<button type="submit" disabled={busy}>{busy?"Inatuma...":"Tuma kiungo kwenye email"}</button></form><Link href="/admin/ingia">Rudi kwenye kuingia</Link></section></main>;
+}
