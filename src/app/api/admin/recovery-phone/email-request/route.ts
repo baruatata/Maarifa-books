@@ -1,17 +1,20 @@
 import {NextRequest,NextResponse} from "next/server";
 import {createHash} from "node:crypto";
-import {z} from "zod";
 import {getPool} from "@/lib/db";
 import {createOtp} from "@/lib/otp";
 import {sendSms} from "@/lib/sms";
 import {normalizeTanzanianPhone} from "@/lib/phone";
 export const runtime="nodejs";
-const schema=z.object({token:z.string().regex(/^[a-f0-9]{64}$/),phone:z.string().trim().min(9).max(20)});
 export async function POST(req:NextRequest){
  const origin=req.headers.get("origin");if(!origin||origin!==new URL(req.url).origin)return NextResponse.json({error:"Ombi halijaruhusiwa."},{status:403});
- const p=schema.safeParse(await req.json().catch(()=>null));if(!p.success)return NextResponse.json({error:"Weka namba sahihi."},{status:400});
- const phone=normalizeTanzanianPhone(p.data.phone);if(!phone)return NextResponse.json({error:"Weka namba ya Tanzania, mfano 0712345678."},{status:400});
- const tokenHash=createHash("sha256").update(p.data.token).digest("hex");const pool=getPool();const client=await pool.connect();let challengeId:string|null=null;
+ const body=await req.json().catch(()=>null);
+ if(!body||typeof body!=="object")return NextResponse.json({error:"Taarifa za ombi hazijasomeka. Fungua tena kiungo cha email."},{status:400});
+ const token=typeof body.token==="string"?body.token.trim():"";
+ if(!/^[a-f0-9]{64}$/.test(token))return NextResponse.json({error:"Kiungo cha email hakijasomeka au si sahihi. Fungua kiungo kipya kutoka kwenye email."},{status:400});
+ const rawPhone=typeof body.phone==="string"?body.phone.trim():"";
+ const phone=normalizeTanzanianPhone(rawPhone);
+ if(!phone)return NextResponse.json({error:"Namba ya simu si sahihi. Tumia tarakimu 10, mfano 0712345678."},{status:400});
+ const tokenHash=createHash("sha256").update(token).digest("hex");const pool=getPool();const client=await pool.connect();let challengeId:string|null=null;
  try{
   await client.query("begin");const reset=await client.query("select email from admin_password_resets where token_hash=$1 and used_at is null and expires_at>now() for update",[tokenHash]);
   if(!reset.rowCount||reset.rows[0].email!=="maarifabooks55@gmail.com"){await client.query("rollback");return NextResponse.json({error:"Kiungo cha email kimeisha muda au tayari kimetumika. Omba kingine."},{status:400});}
