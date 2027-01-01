@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import { GetBucketCorsCommand, PutBucketCorsCommand, PutObjectCommand } from "@aws-sdk/client-s3";
+import { GetBucketCorsCommand, PutBucketCorsCommand, PutObjectCommand, type CORSRule } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { z } from "zod";
 import { getPool } from "@/lib/db";
@@ -60,7 +60,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
       // Ignore an invalid optional app URL; the explicit production and preview origins remain.
     }
     const storage = getStorageClient();
-    let corsRules: Array<{ AllowedOrigins?: string[]; AllowedMethods: string[]; AllowedHeaders?: string[]; ExposeHeaders?: string[]; MaxAgeSeconds?: number }> = [];
+    let corsRules: CORSRule[] = [];
     try {
       const currentCors = await storage.send(new GetBucketCorsCommand({ Bucket: bucket }));
       corsRules = currentCors.CORSRules || [];
