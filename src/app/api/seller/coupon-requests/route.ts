@@ -12,7 +12,7 @@ export async function GET() {
       return NextResponse.json({ error: "Akaunti yako bado haijaidhinishwa au imesimamishwa." }, { status: 403 });
     }
     const result = await pool.query(
-      `select r.id,r.customer_name,r.customer_phone,r.status,r.created_at,b.id as book_id,b.title
+      `select r.id,r.customer_name,r.customer_phone,r.payment_reference,r.status,r.created_at,b.id as book_id,b.title
        from coupon_requests r join books b on b.id=r.book_id
        where b.seller_id=$1 order by r.created_at desc limit 100`,
       [session.id]
